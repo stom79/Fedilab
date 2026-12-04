@@ -1967,7 +1967,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     public void onLayoutChange(View view, int left, int top, int right, int bottom, int oldLeft, int oldTop, int oldRight, int oldBottom) {
                         view.removeOnLayoutChangeListener(this);
                         if (holder.binding.statusContent.getLineCount() > 1) {
-                            resizeContent(context, holder, statusToDeal, adapter);
+                            view.post(() -> resizeContent(context, holder, statusToDeal, adapter));
                         }
                     }
                 });
