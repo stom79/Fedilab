@@ -1800,7 +1800,11 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
         if (activityManager == null) {
             return;
         }
+        long lastAnrTimestamp = sharedpreferences.getLong(getString(R.string.SET_LAST_ANR_TIMESTAMP), 0);
         for (ApplicationExitInfo exitInfo : activityManager.getHistoricalProcessExitReasons(null, 0, 0)) {
+            if (exitInfo.getTimestamp() <= lastAnrTimestamp) {
+                return;
+            }
             if (exitInfo.getReason() == ApplicationExitInfo.REASON_CRASH_NATIVE) {
                 continue;
             }
@@ -1820,6 +1824,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                         anrTrace.append(threadBlock).append("\n\n");
                     }
                 }
+                sharedpreferences.edit().putLong(getString(R.string.SET_LAST_ANR_TIMESTAMP), exitInfo.getTimestamp()).apply();
                 Exception anrException = new Exception("ANR: " + exitInfo.getDescription() + "\n" + anrTrace);
                 anrException.setStackTrace(new StackTraceElement[0]);
                 ACRA.getErrorReporter().handleException(anrException);

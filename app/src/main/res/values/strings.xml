@@ -1106,6 +1106,7 @@
     <string name="SET_HOME_FETCH_LAST_SUCCESS" translatable="false">SET_HOME_FETCH_LAST_SUCCESS</string>
 
     <string name="SET_SEND_CRASH_REPORTS" translatable="false">SET_SEND_CRASH_REPORTS</string>
+    <string name="SET_LAST_ANR_TIMESTAMP" translatable="false">SET_LAST_ANR_TIMESTAMP</string>
     <string name="SET_DISABLE_RELEASE_NOTES_ALERT" translatable="false">SET_DISABLE_RELEASE_NOTES_ALERT</string>
     <string name="SET_DISABLE_GIF" translatable="false">SET_DISABLE_GIF</string>
     <string name="SET_JAVASCRIPT" translatable="false">SET_JAVASCRIPT</string>
