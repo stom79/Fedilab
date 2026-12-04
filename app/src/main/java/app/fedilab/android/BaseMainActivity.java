@@ -31,6 +31,8 @@ import static app.fedilab.android.peertube.activities.PeertubeMainActivity.typeO
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.app.ApplicationExitInfo;
 import android.app.SearchManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -71,6 +73,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.view.ActionMode;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
@@ -112,12 +115,16 @@ import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 
+import org.acra.ACRA;
+import org.acra.file.ReportLocator;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.ref.WeakReference;
 import java.net.IDN;
 import java.util.ArrayList;
@@ -1782,6 +1789,46 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
     }
 
     private static boolean expiredBoostChecked = false;
+    private static boolean anrReportChecked = false;
+
+    @RequiresApi(api = Build.VERSION_CODES.R)
+    private void reportLastAnr() {
+        if (new ReportLocator(BaseMainActivity.this).getUnapprovedReports().length > 0) {
+            return;
+        }
+        ActivityManager activityManager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        if (activityManager == null) {
+            return;
+        }
+        for (ApplicationExitInfo exitInfo : activityManager.getHistoricalProcessExitReasons(null, 0, 0)) {
+            if (exitInfo.getReason() == ApplicationExitInfo.REASON_CRASH_NATIVE) {
+                continue;
+            }
+            try (InputStream traceStream = exitInfo.getTraceInputStream()) {
+                if (traceStream == null) {
+                    continue;
+                }
+                ByteArrayOutputStream trace = new ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                int length;
+                while ((length = traceStream.read(buffer)) != -1) {
+                    trace.write(buffer, 0, length);
+                }
+                StringBuilder anrTrace = new StringBuilder();
+                for (String threadBlock : trace.toString("UTF-8").split("\n\n")) {
+                    if (threadBlock.startsWith("\"main\" ") || threadBlock.contains("\n\"main\" ") || threadBlock.contains("app.fedilab.android")) {
+                        anrTrace.append(threadBlock).append("\n\n");
+                    }
+                }
+                Exception anrException = new Exception("ANR: " + exitInfo.getDescription() + "\n" + anrTrace);
+                anrException.setStackTrace(new StackTraceElement[0]);
+                ACRA.getErrorReporter().handleException(anrException);
+                return;
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
     @Override
     protected void onResume() {
@@ -1792,6 +1839,12 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
             fetchUnreadConversations();
         }
         fetchAnnouncements();
+        if (!anrReportChecked) {
+            anrReportChecked = true;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && sharedpreferences.getBoolean(getString(R.string.SET_SEND_CRASH_REPORTS), false)) {
+                new Thread(this::reportLastAnr).start();
+            }
+        }
         if (!expiredBoostChecked) {
             expiredBoostChecked = true;
             new Thread(() -> {
