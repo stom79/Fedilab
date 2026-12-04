@@ -444,12 +444,14 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
                     updateAccount();
                 }
             });
-            accountsVM.getFamiliarFollowers(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, accountListToCheck).observe(ProfileActivity.this, familiarFollowersList -> {
-                if (familiarFollowersList != null && !familiarFollowersList.isEmpty()) {
-                    this.familiarFollowers = familiarFollowersList.get(0);
-                    updateAccount();
-                }
-            });
+            if (account.id != null && !account.id.equals(BaseMainActivity.currentUserID)) {
+                accountsVM.getFamiliarFollowers(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, accountListToCheck).observe(ProfileActivity.this, familiarFollowersList -> {
+                    if (familiarFollowersList != null && !familiarFollowersList.isEmpty()) {
+                        this.familiarFollowers = familiarFollowersList.get(0);
+                        updateAccount();
+                    }
+                });
+            }
 
             //Retrieve identity proofs
             accountsVM.getIdentityProofs(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, account.id).observe(ProfileActivity.this, identityProofs -> {
@@ -892,7 +894,7 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
 
         if (familiarFollowers != null && familiarFollowers.accounts != null && !familiarFollowers.accounts.isEmpty()) {
             binding.relatedAccounts.removeAllViews();
-            for (Account account : familiarFollowers.accounts) {
+            for (Account account : familiarFollowers.accounts.subList(0, Math.min(familiarFollowers.accounts.size(), 20))) {
                 NotificationsRelatedAccountsBinding notificationsRelatedAccountsBinding = NotificationsRelatedAccountsBinding.inflate(LayoutInflater.from(ProfileActivity.this));
                 MastodonHelper.loadProfileMediaMastodonRound(ProfileActivity.this, notificationsRelatedAccountsBinding.profilePicture, account);
                 notificationsRelatedAccountsBinding.acc.setText(account.username);
