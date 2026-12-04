@@ -1496,6 +1496,8 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                         markerId = timelineStatuses.get(anchor).id;
                     } else if (timelineStatuses.get(0).id != null && timelineStatuses.get(0).id.equals(markerRestoreTopId)) {
                         return;
+                    } else if (reverseTimeline) {
+                        markerId = status.id;
                     } else {
                         markerId = null;
                     }
