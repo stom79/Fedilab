@@ -1,5 +1,10 @@
 [
   {
+    "version": "3.46.0",
+    "code": "573",
+    "note": "Added:\n- Send a report when the app freezes (when crash reports are enabled)\n\nImproved:\n- Pick working Nitter, Invidious and Redlib instances automatically\n\nFixed:\n- Fix a freeze when opening your profile\n- Fix a freeze on profiles with many followers in common\n- Fix \"Display more\" missing or slow on long messages\n- Fix the reading position lost after a restart in reverse order\n- Fix Nitter timelines showing no messages\n- Fix Nitter timelines showing messages from other accounts\n- Fix long press on tabs placed after a hidden timeline\n"
+  },
+  {
     "version": "3.45.1",
     "code": "572",
     "note": "Fixed:\n- Fix a crash on launch with media only or Pixelfed timelines\n- Fix hidden media that could not be shown with descriptions enabled\n- Fix media descriptions shown on unrelated messages\n"
