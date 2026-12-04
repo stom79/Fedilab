@@ -66,6 +66,7 @@ import app.fedilab.android.mastodon.client.entities.misskey.MisskeyNote;
 import app.fedilab.android.mastodon.client.entities.nitter.Nitter;
 import app.fedilab.android.mastodon.client.entities.peertube.PeertubeVideo;
 import app.fedilab.android.mastodon.exception.DBException;
+import app.fedilab.android.mastodon.helper.AlternativeHostsHelper;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.helper.TimelineHelper;
@@ -360,23 +361,22 @@ public class TimelinesVM extends AndroidViewModel {
             String max_position) {
         MutableLiveData<Statuses> statusesMutableLiveData = new MutableLiveData<>();
         Context context = getApplication().getApplicationContext();
-        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        final String nitterInstance = sharedpreferences.getString(context.getString(R.string.SET_NITTER_HOST), context.getString(R.string.DEFAULT_NITTER_HOST)).toLowerCase();
-        final String fedilabInstance =  "nitter.fedilab.app";
+        final String nitterInstance = AlternativeHostsHelper.getHost(context, R.string.SET_NITTER_HOST, R.string.DEFAULT_NITTER_HOST, "Twitter", true);
 
         String cursor = max_position == null ? "" : max_position;
         String url;
         accountsStr = accountsStr.replaceAll("\\s", ",").replaceAll(",,",",");
         if(instanceType == RemoteInstance.InstanceType.NITTER) {
-            url = "https://"+fedilabInstance+"/" + accountsStr + "/with_replies" +cursor;
+            url = "https://"+nitterInstance+"/" + accountsStr + "/with_replies" +cursor;
         } else {
             String[] tags = accountsStr.split(",");
             StringBuilder tagsQuery = new StringBuilder();
             for(String tag: tags) {
                 tagsQuery.append("%23").append(tag).append("+or+");
             }
-            url  = "https://"+fedilabInstance+"/search?f=tweets&q=" + tagsQuery +"&e-nativeretweets=on&" +cursor;
+            url  = "https://"+nitterInstance+"/search?f=tweets&q=" + tagsQuery +"&e-nativeretweets=on&" +cursor;
         }
+        final String timelineAccounts = "," + accountsStr.toLowerCase() + ",";
         Request request = new Request.Builder()
                 .header("User-Agent", context.getString(R.string.app_name) + "/" + BuildConfig.VERSION_NAME + "/" + BuildConfig.VERSION_CODE)
                 .url(url)
@@ -400,6 +400,9 @@ public class TimelinesVM extends AndroidViewModel {
                         List<Status> statusList = new ArrayList<>();
                         for(Element timelineItem: timelineItems) {
                             if(!timelineItem.select(".unavailable").html().isEmpty() || timelineItem.select(".tweet-link").attr("href").isEmpty()) {
+                                continue;
+                            }
+                            if (timelineItem.hasClass("thread") && !timelineItem.hasClass("thread-last") && !timelineAccounts.contains("," + timelineItem.attr("data-username").toLowerCase() + ",")) {
                                 continue;
                             }
                             //RT

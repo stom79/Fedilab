@@ -55,6 +55,7 @@ import app.fedilab.android.mastodon.client.entities.app.PinnedTimeline;
 import app.fedilab.android.mastodon.client.entities.app.RemoteInstance;
 import app.fedilab.android.mastodon.client.entities.app.Timeline;
 import app.fedilab.android.mastodon.exception.DBException;
+import app.fedilab.android.mastodon.helper.AlternativeHostsHelper;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.PinnedTimelineHelper;
 import app.fedilab.android.mastodon.helper.itemtouchhelper.OnStartDragListener;
@@ -190,6 +191,7 @@ public class ReorderTimelinesActivity extends BaseBarActivity implements OnStart
         });
         dialogBuilder.setPositiveButton(R.string.validate, (dialog, id) -> {
             String instanceName = popupSearchInstanceBinding.searchInstance.getText().toString().trim().replace("@", "");
+            String nitterHost = AlternativeHostsHelper.getHost(ReorderTimelinesActivity.this, R.string.SET_NITTER_HOST, R.string.DEFAULT_NITTER_HOST, "Twitter", true);
             new Thread(() -> {
                 String url = null;
                 boolean getCall = true;
@@ -213,9 +215,9 @@ public class ReorderTimelinesActivity extends BaseBarActivity implements OnStart
                 } else if (popupSearchInstanceBinding.setAttachmentGroup.getCheckedRadioButtonId() == R.id.gnu_instance) {
                     url = "https://" + instanceName + "/api/statuses/public_timeline.json";
                 } else if (popupSearchInstanceBinding.setAttachmentGroup.getCheckedRadioButtonId() == R.id.twitter_accounts) {
-                    url = "https://nitter.fedilab.app/" + instanceName.replaceAll("[ ]+", ",").replaceAll("\\s", "") + "/with_replies/rss";
+                    url = "https://" + nitterHost + "/" + instanceName.replaceAll("[ ]+", ",").replaceAll("\\s", "") + "/with_replies";
                 }else if (popupSearchInstanceBinding.setAttachmentGroup.getCheckedRadioButtonId() == R.id.twitter_tags) {
-                    url = "https://nitter.fedilab.app/search?f=tweets&q=" + instanceName.replaceAll("[ ]+", "+or+").replaceAll("\\s", "") + "&e-nativeretweets=on";
+                    url = "https://" + nitterHost + "/search?f=tweets&q=" + instanceName.replaceAll("[ ]+", "+or+").replaceAll("\\s", "") + "&e-nativeretweets=on";
                 }
                 OkHttpClient client = new OkHttpClient.Builder()
                         .connectTimeout(10, TimeUnit.SECONDS)

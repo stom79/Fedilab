@@ -1509,6 +1509,7 @@
     <string name="SET_FILTER_TRACKING" translatable="false">SET_FILTER_TRACKING</string>
     <string name="SET_NITTER" translatable="false">SET_NITTER</string>
     <string name="SET_NITTER_HOST" translatable="false">SET_NITTER_HOST</string>
+    <string name="SET_ALTERNATIVE_HOSTS_UPDATE" translatable="false">SET_ALTERNATIVE_HOSTS_UPDATE</string>
     <string name="DEFAULT_NITTER_HOST" translatable="false">nitter.net</string>
     <string name="SET_USE_CACHE" translatable="false">SET_USE_CACHE</string>
     <string name="SET_CUSTOM_TABS" translatable="false">SET_CUSTOM_TABS</string>

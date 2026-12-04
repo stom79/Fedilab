@@ -13,7 +13,6 @@
             app:title="@string/replace_youtube" />
 
         <EditTextPreference
-            app:defaultValue="@string/DEFAULT_INVIDIOUS_HOST"
             app:dependency="@string/SET_INVIDIOUS"
             app:iconSpaceReserved="false"
             app:key="@string/SET_INVIDIOUS_HOST"
@@ -29,7 +28,6 @@
             app:title="@string/replace_twitter" />
 
         <EditTextPreference
-            app:defaultValue="@string/DEFAULT_NITTER_HOST"
             app:dependency="@string/SET_NITTER"
             app:iconSpaceReserved="false"
             app:key="@string/SET_NITTER_HOST"
@@ -45,7 +43,6 @@
             app:title="@string/replace_reddit" />
 
         <EditTextPreference
-            app:defaultValue="@string/DEFAULT_LIBREDDIT_HOST"
             app:dependency="@string/SET_LIBREDDIT"
             app:iconSpaceReserved="false"
             app:key="@string/SET_LIBREDDIT_HOST"
@@ -60,7 +57,6 @@
             app:title="@string/replace_medium" />
 
         <EditTextPreference
-            app:defaultValue="@string/DEFAULT_REPLACE_MEDIUM_HOST"
             app:dependency="@string/REPLACE_MEDIUM"
             app:iconSpaceReserved="false"
             app:key="@string/REPLACE_MEDIUM_HOST"

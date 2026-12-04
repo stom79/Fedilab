@@ -859,10 +859,7 @@ public class Helper {
             matcher = Helper.nitterPattern.matcher(url);
             if (matcher.find()) {
                 final String nitter_directory = matcher.group(3);
-                String nitterHost = sharedpreferences.getString(context.getString(R.string.SET_NITTER_HOST), context.getString(R.string.DEFAULT_NITTER_HOST)).toLowerCase();
-                if (nitterHost.trim().isEmpty()) {
-                    nitterHost = context.getString(R.string.DEFAULT_NITTER_HOST);
-                }
+                String nitterHost = AlternativeHostsHelper.getHost(context, R.string.SET_NITTER_HOST, R.string.DEFAULT_NITTER_HOST, "Twitter", false);
                 return "https://" + nitterHost + nitter_directory;
             }
         }
@@ -872,10 +869,7 @@ public class Helper {
             matcher = Helper.libredditPattern.matcher(url);
             if (matcher.find()) {
                 final String libreddit_directory = matcher.group(3);
-                String libreddit_host = sharedpreferences.getString(context.getString(R.string.SET_LIBREDDIT_HOST), context.getString(R.string.DEFAULT_LIBREDDIT_HOST)).toLowerCase();
-                if (libreddit_host.trim().isEmpty()) {
-                    libreddit_host = context.getString(R.string.DEFAULT_LIBREDDIT_HOST);
-                }
+                String libreddit_host = AlternativeHostsHelper.getHost(context, R.string.SET_LIBREDDIT_HOST, R.string.DEFAULT_LIBREDDIT_HOST, "Reddit", false);
                 return "https://" + libreddit_host + "/" + libreddit_directory;
             }
         }
@@ -885,10 +879,7 @@ public class Helper {
             matcher = Helper.youtubePattern.matcher(url);
             if (matcher.find()) {
                 final String youtubeId = matcher.group(3);
-                String invidiousHost = sharedpreferences.getString(context.getString(R.string.SET_INVIDIOUS_HOST), context.getString(R.string.DEFAULT_INVIDIOUS_HOST)).toLowerCase();
-                if (invidiousHost.trim().isEmpty()) {
-                    invidiousHost = context.getString(R.string.DEFAULT_INVIDIOUS_HOST);
-                }
+                String invidiousHost = AlternativeHostsHelper.getHost(context, R.string.SET_INVIDIOUS_HOST, R.string.DEFAULT_INVIDIOUS_HOST, "Youtube", false);
                 if (matcher.group(2) != null && Objects.equals(matcher.group(2), "youtu.be")) {
                     return "https://" + invidiousHost + "/watch?v=" + youtubeId + "&local=true";
                 } else {
@@ -922,10 +913,7 @@ public class Helper {
                 if (user != null && user.length() > 0 & !user.equals("www")) {
                     path = user + "/" + path;
                 }
-                String mediumReplaceHost = sharedpreferences.getString(context.getString(R.string.REPLACE_MEDIUM_HOST), context.getString(R.string.DEFAULT_REPLACE_MEDIUM_HOST)).toLowerCase();
-                if (mediumReplaceHost.trim().isEmpty()) {
-                    mediumReplaceHost = context.getString(R.string.DEFAULT_REPLACE_MEDIUM_HOST);
-                }
+                String mediumReplaceHost = AlternativeHostsHelper.getHost(context, R.string.REPLACE_MEDIUM_HOST, R.string.DEFAULT_REPLACE_MEDIUM_HOST, "Medium", false);
                 return "https://" + mediumReplaceHost + "/" + path;
             }
         }
@@ -936,14 +924,11 @@ public class Helper {
             if (matcher.find()) {
                 String subdomain = matcher.group(1);
                 String path = matcher.group(2);
-                String wikipediaReplaceHost = sharedpreferences.getString(context.getString(R.string.REPLACE_WIKIPEDIA_HOST), context.getString(R.string.DEFAULT_REPLACE_WIKIPEDIA_HOST)).toLowerCase();
+                String wikipediaReplaceHost = AlternativeHostsHelper.getHost(context, R.string.REPLACE_WIKIPEDIA_HOST, R.string.DEFAULT_REPLACE_WIKIPEDIA_HOST, "Wikipedia", false);
                 String lang = "";
                 if (path != null && subdomain != null && !subdomain.equals("www")) {
                     lang = (path.contains("?")) ? TextUtils.htmlEncode("&") : "?";
                     lang = lang + "lang=" + subdomain;
-                }
-                if (wikipediaReplaceHost.trim().isEmpty()) {
-                    wikipediaReplaceHost = context.getString(R.string.DEFAULT_REPLACE_WIKIPEDIA_HOST);
                 }
                 return "https://" + wikipediaReplaceHost + "/" + path + lang;
             }

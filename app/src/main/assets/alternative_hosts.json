@@ -1,0 +1,178 @@
+{
+  "Youtube": [
+    {
+      "domain": "inv.nadeko.net",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": true,
+      "api": false
+    },
+    {
+      "domain": "invidious.tiekoetter.com",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": true,
+      "api": false
+    }
+  ],
+  "Twitter": [
+    {
+      "domain": "nitter.tiekoetter.com",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "nitter.catsarch.com",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": true
+    }
+  ],
+  "Reddit": [
+    {
+      "domain": "reddit.jeremyh.xyz",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "US"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "redlib.hbubli.cc",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "DE"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "redlib.reallyaweso.me",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "DE"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "redlib.zanity.net",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "US"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "safereddit.com",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "US"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "redlib.catsarch.com",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "US"
+      ],
+      "challenge": true
+    },
+    {
+      "domain": "redlib.nadeko.net",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "CL"
+      ],
+      "challenge": true
+    },
+    {
+      "domain": "redlib.utilibre.org",
+      "type": "https",
+      "cloudflare": true,
+      "country": [
+        "DE"
+      ],
+      "challenge": true
+    }
+  ],
+  "Medium": [
+    {
+      "domain": "scribe.rawbit.ninja",
+      "type": "https",
+      "cloudflare": true,
+      "country": [
+        "--"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "m.opnxng.com",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": true
+    }
+  ],
+  "Wikipedia": [
+    {
+      "domain": "wikiless.tiekoetter.com",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": false
+    }
+  ],
+  "Instagram": [
+    {
+      "domain": "kg.meowing.de",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "kittygram.irelephant.net",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": false
+    },
+    {
+      "domain": "kittygram.pussthecat.org",
+      "type": "https",
+      "cloudflare": false,
+      "country": [
+        "--"
+      ],
+      "challenge": true
+    }
+  ]
+}

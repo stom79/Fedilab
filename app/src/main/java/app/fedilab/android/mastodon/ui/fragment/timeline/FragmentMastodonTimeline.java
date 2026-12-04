@@ -74,6 +74,7 @@ import app.fedilab.android.mastodon.client.entities.app.TimelineLoadLogs;
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.CrossActionHelper;
 import app.fedilab.android.mastodon.helper.GlideApp;
+import app.fedilab.android.mastodon.helper.AlternativeHostsHelper;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.ui.drawer.StatusAdapter;
@@ -554,8 +555,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                 if (pinnedTimeline.remoteInstance.type != RemoteInstance.InstanceType.NITTER && pinnedTimeline.remoteInstance.type != RemoteInstance.InstanceType.NITTER_TAG) {
                     remoteInstance = pinnedTimeline.remoteInstance.host;
                 } else {
-                    SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity());
-                    remoteInstance = sharedpreferences.getString(getString(R.string.SET_NITTER_HOST), getString(R.string.DEFAULT_NITTER_HOST)).toLowerCase();
+                    remoteInstance = AlternativeHostsHelper.getHost(requireActivity(), R.string.SET_NITTER_HOST, R.string.DEFAULT_NITTER_HOST, "Twitter", true);
                     canBeFederated = false;
                 }
             }

@@ -413,7 +413,7 @@ public class PinnedTimelineHelper {
                     case REMOTE:
                         name = pinnedTimeline.remoteInstance.host;
                         if (pinnedTimeline.remoteInstance.type == RemoteInstance.InstanceType.NITTER || pinnedTimeline.remoteInstance.type == RemoteInstance.InstanceType.NITTER_TAG) {
-                            String remoteInstance = sharedpreferences.getString(activity.getString(R.string.SET_NITTER_HOST), activity.getString(R.string.DEFAULT_NITTER_HOST)).toLowerCase();
+                            String remoteInstance = AlternativeHostsHelper.getHost(activity, R.string.SET_NITTER_HOST, R.string.DEFAULT_NITTER_HOST, "Twitter", true);
                             //Custom name for Nitter instances
                             if (pinnedTimeline.remoteInstance.displayName != null && !pinnedTimeline.remoteInstance.displayName.trim().isEmpty()) {
                                 name = pinnedTimeline.remoteInstance.displayName;
@@ -619,18 +619,22 @@ public class PinnedTimelineHelper {
             tabStrip.getChildAt(i).setOnLongClickListener(v -> {
 
                 int position = finalI - (FedilabPageAdapter.BOTTOM_TIMELINE_COUNT - finalToRemove);
+                int pinnedPosition = finalPinned.pinnedTimelines.indexOf(pinnedTimelineVisibleList.get(position));
+                if (pinnedPosition < 0) {
+                    return true;
+                }
                 switch (pinnedTimelineVisibleList.get(position).type) {
                     case TAG:
-                        tagClick(activity, finalPinned, v, activityMainBinding, finalI, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
+                        tagClick(activity, finalPinned, v, activityMainBinding, pinnedPosition, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
                         break;
                     case BUBBLE:
-                        bubbleClick(activity, finalPinned, v, activityMainBinding, finalI, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
+                        bubbleClick(activity, finalPinned, v, activityMainBinding, pinnedPosition, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
                         break;
                     case REMOTE:
                         if (pinnedTimelineVisibleList.get(position).remoteInstance.type != RemoteInstance.InstanceType.NITTER && pinnedTimelineVisibleList.get(position).remoteInstance.type != RemoteInstance.InstanceType.NITTER_TAG) {
-                            instanceClick(activity, finalPinned, v, activityMainBinding, finalI, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
+                            instanceClick(activity, finalPinned, v, activityMainBinding, pinnedPosition, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
                         } else {
-                            nitterClick(activity, finalPinned, v, activityMainBinding, finalI, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
+                            nitterClick(activity, finalPinned, v, activityMainBinding, pinnedPosition, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
                         }
                         break;
                     case HOME:
@@ -934,16 +938,10 @@ public class PinnedTimelineHelper {
      * @param activity - BaseMainActivity activity
      * @param pinned   - {@link Pinned}
      * @param view     - View
-     * @param position - int position of the tab
+     * @param offSetPosition - int position of the timeline in pinned
      */
-    public static void tagClick(BaseMainActivity activity, Pinned pinned, View view, ActivityMainBinding activityMainBinding, int position, String slug) {
-        int toRemove = itemToRemoveInBottomMenu(activity);
-        int offSetPosition = position - (FedilabPageAdapter.BOTTOM_TIMELINE_COUNT - toRemove);
+    public static void tagClick(BaseMainActivity activity, Pinned pinned, View view, ActivityMainBinding activityMainBinding, int offSetPosition, String slug) {
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(activity);
-        boolean singleBar = sharedpreferences.getBoolean(activity.getString(R.string.SET_USE_SINGLE_TOPBAR), false);
-        if (singleBar) {
-            offSetPosition = position;
-        }
         String tag;
         TagTimeline tagTimeline = pinned.pinnedTimelines.get(offSetPosition).tagTimeline;
         if (tagTimeline == null)
@@ -1138,16 +1136,10 @@ public class PinnedTimelineHelper {
      * @param activity - BaseMainActivity activity
      * @param pinned   - {@link Pinned}
      * @param view     - View
-     * @param position - int position of the tab
+     * @param offSetPosition - int position of the timeline in pinned
      */
-    public static void bubbleClick(BaseMainActivity activity, Pinned pinned, View view, ActivityMainBinding activityMainBinding, int position, String slug) {
-        int toRemove = itemToRemoveInBottomMenu(activity);
-        int offSetPosition = position - (FedilabPageAdapter.BOTTOM_TIMELINE_COUNT - toRemove);
+    public static void bubbleClick(BaseMainActivity activity, Pinned pinned, View view, ActivityMainBinding activityMainBinding, int offSetPosition, String slug) {
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(activity);
-        boolean singleBar = sharedpreferences.getBoolean(activity.getString(R.string.SET_USE_SINGLE_TOPBAR), false);
-        if (singleBar) {
-            offSetPosition = position;
-        }
 
         if (pinned.pinnedTimelines.get(offSetPosition).bubbleTimeline == null) {
             pinned.pinnedTimelines.get(offSetPosition).bubbleTimeline = new BubbleTimeline();
@@ -1355,17 +1347,11 @@ public class PinnedTimelineHelper {
      * @param activity - BaseMainActivity activity
      * @param pinned   - {@link Pinned}
      * @param view     - View
-     * @param position - int position of the tab
+     * @param offSetPosition - int position of the timeline in pinned
      */
-    public static void instanceClick(BaseMainActivity activity, Pinned pinned, View view, ActivityMainBinding activityMainBinding, int position, String slug) {
+    public static void instanceClick(BaseMainActivity activity, Pinned pinned, View view, ActivityMainBinding activityMainBinding, int offSetPosition, String slug) {
 
-        int toRemove = itemToRemoveInBottomMenu(activity);
-        int offSetPosition = position - (FedilabPageAdapter.BOTTOM_TIMELINE_COUNT - toRemove);
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(activity);
-        boolean singleBar = sharedpreferences.getBoolean(activity.getString(R.string.SET_USE_SINGLE_TOPBAR), false);
-        if (singleBar) {
-            offSetPosition = position;
-        }
         RemoteInstance remoteInstance = pinned.pinnedTimelines.get(offSetPosition).remoteInstance;
 
         if (remoteInstance == null)
@@ -1478,17 +1464,10 @@ public class PinnedTimelineHelper {
      *
      * @param activity - BaseMainActivity activity
      * @param pinned   - {@link Pinned}
-     * @param position - int position of the tab
+     * @param offSetPosition - int position of the timeline in pinned
      */
-    public static void nitterClick(BaseMainActivity activity, Pinned pinned, View view, ActivityMainBinding activityMainBinding, int position, String slug) {
+    public static void nitterClick(BaseMainActivity activity, Pinned pinned, View view, ActivityMainBinding activityMainBinding, int offSetPosition, String slug) {
 
-        int toRemove = itemToRemoveInBottomMenu(activity);
-        int offSetPosition = position - (FedilabPageAdapter.BOTTOM_TIMELINE_COUNT - toRemove);
-        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(activity);
-        boolean singleBar = sharedpreferences.getBoolean(activity.getString(R.string.SET_USE_SINGLE_TOPBAR), false);
-        if (singleBar) {
-            offSetPosition = position;
-        }
         RemoteInstance remoteInstance = pinned.pinnedTimelines.get(offSetPosition).remoteInstance;
         if (remoteInstance == null)
             return;

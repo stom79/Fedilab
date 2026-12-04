@@ -181,6 +181,10 @@ public class Nitter implements Serializable {
     }
 
 
+    private static String absoluteUrl(String nitterInstance, String url) {
+        return url.startsWith("http") ? url : "https://" + nitterInstance + url;
+    }
+
     public static Status nitterHTMLParser(Context context, org.jsoup.nodes.Element timelineItem, String nitterInstance) {
 
         if(timelineItem == null) {
@@ -188,7 +192,6 @@ public class Nitter implements Serializable {
         }
         Status status = new Status();
         Account account = new Account();
-        String fedilabInstance = "nitter.fedilab.app";
 
 
         org.jsoup.nodes.Element messageLink;
@@ -215,7 +218,7 @@ public class Nitter implements Serializable {
         String name = nameElement!= null?nameElement.text():"";
         org.jsoup.nodes.Element userNameElement = timelineItem.select(".username").first();
         String userName = userNameElement!= null?userNameElement.text().replace("@",""):"";
-        String avatar = "https://" + fedilabInstance + timelineItem.select(".avatar").attr("src");
+        String avatar = absoluteUrl(nitterInstance, timelineItem.select(".avatar").attr("src"));
         account.id = userName;
         account.acct = userName;
         if(timelineItem.select(".replying-to").html().isEmpty()) {
@@ -239,16 +242,25 @@ public class Nitter implements Serializable {
         for(org.jsoup.nodes.Element imageElement: imageElements) {
             Attachment attachment = new Attachment();
             attachment.type = "image";
-            attachment.url = "https://"+fedilabInstance+imageElement.attr("src");
-            attachment.preview_url = "https://"+fedilabInstance+imageElement.attr("src");
+            attachment.url = absoluteUrl(nitterInstance, imageElement.attr("src"));
+            attachment.preview_url = absoluteUrl(nitterInstance, imageElement.attr("src"));
             attachment.id = imageElement.attr("src");
             attachmentList.add(attachment);
         }
         for(org.jsoup.nodes.Element videoElement: videoElements) {
+            String videoUrl = "";
+            if (videoElement.hasAttr("data-url")) {
+                videoUrl = videoElement.attr("data-url");
+            } else if (!videoElement.children().isEmpty()) {
+                videoUrl = videoElement.child(0).attr("src");
+            }
+            if (videoUrl.isEmpty()) {
+                continue;
+            }
             Attachment attachment = new Attachment();
             attachment.type = "video";
-            attachment.url = "https://"+fedilabInstance+videoElement.child(0).attr("src");
-            attachment.preview_url = "https://"+fedilabInstance+videoElement.attr("poster");
+            attachment.url = absoluteUrl(nitterInstance, videoUrl);
+            attachment.preview_url = absoluteUrl(nitterInstance, videoElement.attr("poster"));
             attachment.id = videoElement.attr("poster");
             attachmentList.add(attachment);
         }

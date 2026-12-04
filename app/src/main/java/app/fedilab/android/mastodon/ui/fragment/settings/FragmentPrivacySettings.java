@@ -18,9 +18,11 @@ package app.fedilab.android.mastodon.ui.fragment.settings;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
+import androidx.preference.EditTextPreference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import app.fedilab.android.R;
+import app.fedilab.android.mastodon.helper.AlternativeHostsHelper;
 
 public class FragmentPrivacySettings extends PreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -31,6 +33,18 @@ public class FragmentPrivacySettings extends PreferenceFragmentCompat implements
     }
 
     private void createPref() {
+        bindHostSummary(R.string.SET_INVIDIOUS_HOST, R.string.DEFAULT_INVIDIOUS_HOST, "Youtube");
+        bindHostSummary(R.string.SET_NITTER_HOST, R.string.DEFAULT_NITTER_HOST, "Twitter");
+        bindHostSummary(R.string.SET_LIBREDDIT_HOST, R.string.DEFAULT_LIBREDDIT_HOST, "Reddit");
+        bindHostSummary(R.string.REPLACE_MEDIUM_HOST, R.string.DEFAULT_REPLACE_MEDIUM_HOST, "Medium");
+        bindHostSummary(R.string.REPLACE_WIKIPEDIA_HOST, R.string.DEFAULT_REPLACE_WIKIPEDIA_HOST, "Wikipedia");
+    }
+
+    private void bindHostSummary(int hostKey, int defaultHost, String service) {
+        EditTextPreference hostPreference = findPreference(getString(hostKey));
+        if (hostPreference != null) {
+            hostPreference.setSummaryProvider(preference -> AlternativeHostsHelper.getHost(requireContext(), hostKey, defaultHost, service, false));
+        }
     }
 
     @Override

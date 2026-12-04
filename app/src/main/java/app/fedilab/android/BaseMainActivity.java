@@ -194,6 +194,7 @@ import app.fedilab.android.mastodon.client.entities.app.Timeline;
 import app.fedilab.android.mastodon.client.entities.app.TimelineCacheLogs;
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.CrossActionHelper;
+import app.fedilab.android.mastodon.helper.AlternativeHostsHelper;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.jobs.FetchHomeWorker;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
@@ -417,6 +418,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 } catch (NumberFormatException ignored) {
                 }
                 FetchHomeWorker.scheduleIfEnabled(activity, Helper.getCurrentAccount(activity));
+                AlternativeHostsHelper.updateIfNeeded(activity);
                 new StatusCache(activity).deleteForAllAccountAfter(retentionDays);
                 new TimelineCacheLogs(activity).deleteForAllAccountAfter(retentionDays);
                 new CachedBundle(activity).deleteOldIntent();
