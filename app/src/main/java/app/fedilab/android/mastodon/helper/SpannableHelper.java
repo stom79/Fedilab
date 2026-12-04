@@ -119,7 +119,7 @@ public class SpannableHelper {
     private static int linkColor;
     private static boolean underlineLinks;
 
-    private static final String patternBottomTags = "\\n{2,}((#[\\w_À-ú-]+)(\\s*| *))+$";
+    private static final String patternBottomTags = "\\n{2,}(#[\\w_À-ú-]+[\\s\\u00A0]*)+$";
 
     private static final int MAX_HTML_NESTING_DEPTH = 6;
 
