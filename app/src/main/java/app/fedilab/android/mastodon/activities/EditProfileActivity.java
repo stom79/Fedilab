@@ -54,6 +54,7 @@ import app.fedilab.android.databinding.ActivityEditProfileBinding;
 import app.fedilab.android.mastodon.client.entities.api.Account;
 import app.fedilab.android.mastodon.client.entities.api.FeaturedTag;
 import app.fedilab.android.mastodon.client.entities.api.Field;
+import app.fedilab.android.mastodon.client.entities.api.Source;
 import app.fedilab.android.mastodon.client.entities.api.Tag;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
 import app.fedilab.android.mastodon.exception.DBException;
@@ -142,10 +143,14 @@ public class EditProfileActivity extends BaseBarActivity {
         binding.displayName.setText(Helper.getCurrentAccount(EditProfileActivity.this).mastodon_account.display_name);
         binding.acct.setText(String.format(Locale.getDefault(), "%s@%s", Helper.getCurrentAccount(EditProfileActivity.this).mastodon_account.acct, BaseMainActivity.currentInstance));
         String bio;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+        Source source = Helper.getCurrentAccount(EditProfileActivity.this).mastodon_account.source;
+        if (source != null && source.note != null) {
+            bio = source.note;
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             bio = Html.fromHtml(Helper.getCurrentAccount(EditProfileActivity.this).mastodon_account.note, Html.FROM_HTML_MODE_LEGACY).toString();
-        else
+        } else {
             bio = Html.fromHtml(Helper.getCurrentAccount(EditProfileActivity.this).mastodon_account.note).toString();
+        }
         binding.bio.setText(bio);
         originalAvatarDescription = Helper.getCurrentAccount(EditProfileActivity.this).mastodon_account.avatar_description;
         originalAvatarDescription = originalAvatarDescription != null ? originalAvatarDescription.trim() : "";
@@ -269,15 +274,22 @@ public class EditProfileActivity extends BaseBarActivity {
         }
         if (!isMisskey) {
         List<Field> fields = Helper.getCurrentAccount(EditProfileActivity.this).mastodon_account.fields;
+        boolean sourceFields = source != null && source.fields != null && !source.fields.isEmpty();
+        if (sourceFields) {
+            fields = source.fields;
+        }
         if (fields != null && !fields.isEmpty()) {
             for (Field field : fields) {
                 AccountFieldItemBinding fieldItemBinding = AccountFieldItemBinding.inflate(getLayoutInflater());
                 fieldItemBinding.name.setText(field.name);
                 String value;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+                if (sourceFields) {
+                    value = field.value;
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     value = Html.fromHtml(field.value, Html.FROM_HTML_MODE_LEGACY).toString();
-                else
+                } else {
                     value = Html.fromHtml(field.value).toString();
+                }
                 fieldItemBinding.value.setText(value);
                 fieldItemBinding.remove.setOnClickListener(v -> {
                     AlertDialog.Builder deleteConfirm = new MaterialAlertDialogBuilder(EditProfileActivity.this);
