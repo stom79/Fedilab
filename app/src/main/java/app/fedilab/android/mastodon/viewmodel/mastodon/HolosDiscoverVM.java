@@ -145,10 +145,10 @@ public class HolosDiscoverVM extends AndroidViewModel {
         return accounts;
     }
 
-    private HolosSearchResults search(HolosDiscoverService holosDiscoverService, HolosSearchFilter holosSearchFilter, String type, int offset, int limit) {
+    private HolosSearchResults search(HolosDiscoverService holosDiscoverService, HolosSearchFilter holosSearchFilter, String type, int offset, String cursor, int limit) {
         Call<HolosResponse<HolosSearchResults>> searchCall = holosDiscoverService.search(getApiKey(), holosSearchFilter.query, type, getLanguage(holosSearchFilter),
                 holosSearchFilter.contentType, holosSearchFilter.sensitive, holosSearchFilter.replies, holosSearchFilter.order,
-                holosSearchFilter.minLikes > 0 ? holosSearchFilter.minLikes : null, holosSearchFilter.minBoosts > 0 ? holosSearchFilter.minBoosts : null, offset, limit);
+                holosSearchFilter.minLikes > 0 ? holosSearchFilter.minLikes : null, holosSearchFilter.minBoosts > 0 ? holosSearchFilter.minBoosts : null, cursor == null ? offset : null, cursor, limit);
         try {
             Response<HolosResponse<HolosSearchResults>> searchResponse = searchCall.execute();
             if (searchResponse.isSuccessful() && searchResponse.body() != null) {
@@ -304,15 +304,18 @@ public class HolosDiscoverVM extends AndroidViewModel {
      * Search messages on Holos Discover
      *
      * @param holosSearchFilter {@link HolosSearchFilter} - query and filters
-     * @param offset            int - pagination offset
+     * @param cursor            String - pagination cursor, null for the first page
      * @return {@link LiveData} containing a {@link Statuses}
      */
-    public LiveData<Statuses> searchStatuses(HolosSearchFilter holosSearchFilter, int offset) {
+    public LiveData<Statuses> searchStatuses(HolosSearchFilter holosSearchFilter, String cursor) {
         HolosDiscoverService holosDiscoverService = init();
         MutableLiveData<Statuses> statusesMutableLiveData = new MutableLiveData<>();
         new Thread(() -> {
-            HolosSearchResults holosSearchResults = search(holosDiscoverService, holosSearchFilter, "posts", offset, MastodonHelper.SEARCH_PER_CALL);
+            HolosSearchResults holosSearchResults = search(holosDiscoverService, holosSearchFilter, "posts", 0, cursor, MastodonHelper.SEARCH_PER_CALL);
             Statuses statuses = toStatuses(holosSearchResults != null ? holosSearchResults.posts : null);
+            if (holosSearchResults != null && holosSearchResults.pagination != null && holosSearchResults.pagination.hasMore) {
+                statuses.pagination.max_id = holosSearchResults.pagination.nextCursor;
+            }
             Handler mainHandler = new Handler(Looper.getMainLooper());
             Runnable myRunnable = () -> statusesMutableLiveData.setValue(statuses);
             mainHandler.post(myRunnable);
@@ -332,7 +335,7 @@ public class HolosDiscoverVM extends AndroidViewModel {
         HolosDiscoverService holosDiscoverService = init();
         MutableLiveData<Accounts> accountsMutableLiveData = new MutableLiveData<>();
         new Thread(() -> {
-            HolosSearchResults holosSearchResults = search(holosDiscoverService, holosSearchFilter, "accounts", offset, limit);
+            HolosSearchResults holosSearchResults = search(holosDiscoverService, holosSearchFilter, "accounts", offset, null, limit);
             Accounts accounts = toAccounts(holosSearchResults != null ? holosSearchResults.actors : null);
             Handler mainHandler = new Handler(Looper.getMainLooper());
             Runnable myRunnable = () -> accountsMutableLiveData.setValue(accounts);
@@ -352,7 +355,7 @@ public class HolosDiscoverVM extends AndroidViewModel {
         HolosDiscoverService holosDiscoverService = init();
         MutableLiveData<List<Tag>> tagListMutableLiveData = new MutableLiveData<>();
         new Thread(() -> {
-            HolosSearchResults holosSearchResults = search(holosDiscoverService, holosSearchFilter, "hashtags", offset, MastodonHelper.SEARCH_PER_CALL);
+            HolosSearchResults holosSearchResults = search(holosDiscoverService, holosSearchFilter, "hashtags", offset, null, MastodonHelper.SEARCH_PER_CALL);
             List<Tag> tagList = holosSearchResults != null && holosSearchResults.hashtags != null ? holosSearchResults.hashtags : new ArrayList<>();
             Handler mainHandler = new Handler(Looper.getMainLooper());
             Runnable myRunnable = () -> tagListMutableLiveData.setValue(tagList);

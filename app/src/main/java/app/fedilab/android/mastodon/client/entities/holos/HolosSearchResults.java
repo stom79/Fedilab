@@ -28,4 +28,13 @@ public class HolosSearchResults {
     public List<HolosAccount> actors;
     @SerializedName("hashtags")
     public List<Tag> hashtags;
+    @SerializedName("pagination")
+    public Pagination pagination;
+
+    public static class Pagination {
+        @SerializedName("hasMore")
+        public boolean hasMore;
+        @SerializedName("nextCursor")
+        public String nextCursor;
+    }
 }

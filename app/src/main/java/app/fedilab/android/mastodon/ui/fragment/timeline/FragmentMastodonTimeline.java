@@ -235,6 +235,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
     private String list_id;
     private TagTimeline tagTimeline;
     private HolosSearchFilter holosSearchFilter;
+    private String holosCursor;
     private BubbleTimeline bubbleTimeline;
     private LinearLayoutManager mLayoutManager;
     private Account accountTimeline;
@@ -2051,14 +2052,24 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                 }
             } else if (direction == null || direction == DIRECTION.REFRESH || direction == DIRECTION.SCROLL_TOP) {
                 offset = 0;
-                holosDiscoverVM.searchStatuses(holosFilter, 0)
-                        .observe(getViewLifecycleOwner(), this::initializeStatusesCommonView);
-            } else if (direction == DIRECTION.BOTTOM) {
-                holosDiscoverVM.searchStatuses(holosFilter, offset)
-                        .observe(getViewLifecycleOwner(), statusesBottom -> dealWithPagination(statusesBottom, DIRECTION.BOTTOM, false, true, fetchStatus));
+                holosCursor = null;
+                holosDiscoverVM.searchStatuses(holosFilter, null)
+                        .observe(getViewLifecycleOwner(), statusesSearch -> {
+                            holosCursor = statusesSearch.pagination.max_id;
+                            initializeStatusesCommonView(statusesSearch);
+                            flagLoading = holosCursor == null;
+                        });
+            } else if (direction == DIRECTION.BOTTOM && holosCursor != null) {
+                holosDiscoverVM.searchStatuses(holosFilter, holosCursor)
+                        .observe(getViewLifecycleOwner(), statusesBottom -> {
+                            holosCursor = statusesBottom.pagination.max_id;
+                            dealWithPagination(statusesBottom, DIRECTION.BOTTOM, false, true, fetchStatus);
+                            flagLoading = holosCursor == null;
+                        });
             } else {
                 binding.swipeContainer.setRefreshing(false);
-                flagLoading = false;
+                binding.loadingNextElements.setVisibility(View.GONE);
+                flagLoading = direction == DIRECTION.BOTTOM;
             }
         }
         else if (search != null) {

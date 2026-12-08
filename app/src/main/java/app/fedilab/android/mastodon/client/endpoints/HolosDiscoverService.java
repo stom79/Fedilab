@@ -80,6 +80,7 @@ public interface HolosDiscoverService {
             @Query("min_likes") Integer minLikes,
             @Query("min_boosts") Integer minBoosts,
             @Query("offset") Integer offset,
+            @Query("cursor") String cursor,
             @Query("limit") Integer limit
     );
 }
