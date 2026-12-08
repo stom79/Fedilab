@@ -1075,6 +1075,9 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
         if(statuses.statuses == null) {
             statuses.statuses = new ArrayList<>();
         }
+        if (statusReport != null) {
+            statuses.statuses.remove(statusReport);
+        }
         if (reverseOrder) {
             Collections.reverse(statuses.statuses);
         }
@@ -1108,9 +1111,6 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
         }
         //---------------
 
-        if (statusReport != null) {
-            scrollToTop();
-        }
         RecyclerView.ItemAnimator animator = binding.recyclerView.getItemAnimator();
         if (animator instanceof SimpleItemAnimator) {
             ((SimpleItemAnimator) animator).setSupportsChangeAnimations(false);
@@ -2300,7 +2300,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                                     }
                                 }));
             } else {
-                accountsVM.getAccountStatuses(tempInstance, tempToken, accountId, null, null, null, exclude_replies, exclude_reblogs, media_only, false, tagged, MastodonHelper.statusesPerCall(requireActivity()))
+                accountsVM.getAccountStatuses(tempInstance, tempToken, accountId, statusReport != null ? statusReport.id : null, null, null, exclude_replies, exclude_reblogs, media_only, false, tagged, MastodonHelper.statusesPerCall(requireActivity()))
                         .observe(getViewLifecycleOwner(), this::initializeStatusesCommonView);
             }
         } else if (direction == null && checkRemotely) {

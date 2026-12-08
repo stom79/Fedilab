@@ -242,9 +242,7 @@ public class ReportActivity extends BaseBarActivity {
         args.putBoolean(Helper.ARG_SHOW_REBLOGS, false);
         args.putBoolean(Helper.ARG_CHECK_REMOTELY, false);
         args.putString(Helper.ARG_VIEW_MODEL_KEY, "FEDILAB_REPORT_" + account.acct);
-        if (account != null) {
-            args.putSerializable(Helper.ARG_CACHED_ACCOUNT_ID, account.id);
-        }
+        args.putSerializable(Helper.ARG_ACCOUNT, account);
         //Set to display statuses with less options
         args.putBoolean(Helper.ARG_MINIFIED, true);
         if (status != null) {
@@ -274,9 +272,7 @@ public class ReportActivity extends BaseBarActivity {
         args.putBoolean(Helper.ARG_SHOW_REBLOGS, false);
         args.putBoolean(Helper.ARG_CHECK_REMOTELY, false);
         args.putString(Helper.ARG_VIEW_MODEL_KEY, "FEDILAB_REPORT_" + account.acct);
-        if (account != null) {
-            args.putSerializable(Helper.ARG_CACHED_ACCOUNT_ID, account.id);
-        }
+        args.putSerializable(Helper.ARG_ACCOUNT, account);
         //Set to display statuses with less options
         args.putBoolean(Helper.ARG_MINIFIED, true);
         if (status != null) {
@@ -320,8 +316,13 @@ public class ReportActivity extends BaseBarActivity {
             binding.actionButton.setEnabled(false);
             accountsVM.report(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, account.id, category, statusIds, ruleIds, comment, forward)
                     .observe(ReportActivity.this, report -> {
-                        Toasty.success(ReportActivity.this, R.string.report_sent, Toasty.LENGTH_LONG).show();
-                        finish();
+                        if (report != null) {
+                            Toasty.success(ReportActivity.this, R.string.report_sent, Toasty.LENGTH_LONG).show();
+                            finish();
+                        } else {
+                            Toasty.error(ReportActivity.this, getString(R.string.toast_error), Toasty.LENGTH_LONG).show();
+                            binding.actionButton.setEnabled(true);
+                        }
                     });
         });
     }
