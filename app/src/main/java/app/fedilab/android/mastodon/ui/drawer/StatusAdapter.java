@@ -2266,9 +2266,14 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                     Bundle bundle = new Bundle();
                                     bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
                                     mediaIntent.putExtras(bundle);
-                                    ActivityOptionsCompat options = ActivityOptionsCompat
-                                            .makeSceneTransitionAnimation((Activity) context, layoutMediaBinding.media, statusToDeal.media_attachments.get(0).url);
-                                    context.startActivity(mediaIntent, options.toBundle());
+                                    String transitionName = statusToDeal.media_attachments.get(0).url;
+                                    if (transitionName != null) {
+                                        ActivityOptionsCompat options = ActivityOptionsCompat
+                                                .makeSceneTransitionAnimation((Activity) context, layoutMediaBinding.media, transitionName);
+                                        context.startActivity(mediaIntent, options.toBundle());
+                                    } else {
+                                        context.startActivity(mediaIntent);
+                                    }
                                 });
                             });
                             if (sensitiveIndicator) {
@@ -2367,9 +2372,14 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                     Bundle bundle = new Bundle();
                                     bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
                                     mediaIntent.putExtras(bundle);
-                                    ActivityOptionsCompat options = ActivityOptionsCompat
-                                            .makeSceneTransitionAnimation((Activity) context, layoutMediaBinding.media, statusToDeal.media_attachments.get(0).url);
-                                    context.startActivity(mediaIntent, options.toBundle());
+                                    String transitionName = statusToDeal.media_attachments.get(0).url;
+                                    if (transitionName != null) {
+                                        ActivityOptionsCompat options = ActivityOptionsCompat
+                                                .makeSceneTransitionAnimation((Activity) context, layoutMediaBinding.media, transitionName);
+                                        context.startActivity(mediaIntent, options.toBundle());
+                                    } else {
+                                        context.startActivity(mediaIntent);
+                                    }
                                 });
                             });
                             if (sensitiveIndicator) {
@@ -3978,9 +3988,14 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 Bundle bundle = new Bundle();
                 bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
                 mediaIntent.putExtras(bundle);
-                ActivityOptionsCompat options = ActivityOptionsCompat
-                        .makeSceneTransitionAnimation((Activity) context, layoutMediaBinding.media, statusToDeal.media_attachments.get(0).url);
-                context.startActivity(mediaIntent, options.toBundle());
+                String transitionName = statusToDeal.media_attachments.get(0).url;
+                if (transitionName != null) {
+                    ActivityOptionsCompat options = ActivityOptionsCompat
+                            .makeSceneTransitionAnimation((Activity) context, layoutMediaBinding.media, transitionName);
+                    context.startActivity(mediaIntent, options.toBundle());
+                } else {
+                    context.startActivity(mediaIntent);
+                }
             });
         });
         ViewCompat.addAccessibilityAction(
@@ -4658,9 +4673,14 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                         Bundle bundle = new Bundle();
                         bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
                         mediaIntent.putExtras(bundle);
-                        ActivityOptionsCompat options = ActivityOptionsCompat
-                                .makeSceneTransitionAnimation((Activity) context, holder.bindingArt.artMedia, status.art_attachment.url);
-                        context.startActivity(mediaIntent, options.toBundle());
+                        String transitionName = status.art_attachment.url;
+                        if (transitionName != null) {
+                            ActivityOptionsCompat options = ActivityOptionsCompat
+                                    .makeSceneTransitionAnimation((Activity) context, holder.bindingArt.artMedia, transitionName);
+                            context.startActivity(mediaIntent, options.toBundle());
+                        } else {
+                            context.startActivity(mediaIntent);
+                        }
                     });
                 } else {
                     Toasty.error(context, context.getString(R.string.toast_error), Toast.LENGTH_LONG).show();
