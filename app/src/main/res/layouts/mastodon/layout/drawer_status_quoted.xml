@@ -175,6 +175,18 @@
 
         </FrameLayout>
 
+        <TextView
+            android:id="@+id/quoted_media_descriptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxLines="8"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <LinearLayout
             android:id="@+id/quoted_media_more"
             android:layout_width="match_parent"

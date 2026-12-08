@@ -273,6 +273,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     private static boolean mediaDescriptionIndicator;
     private static boolean mediaDescriptionOnHidden;
     private static boolean mediaNoDescriptionIndicator;
+    private static boolean mediaDescriptionAlways;
 
     private static int iconSize;
     private static int dp6;
@@ -958,6 +959,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     holder.binding.quotedMessage.quotedMediaHide.setVisibility(View.GONE);
                 }
                 attachMediaDescription(context, holder.binding.quotedMessage.quotedMediaAlt, null, firstAttachment, quoteStatus.language, isSensitive && !expand_media);
+                attachMediaDescriptions(context, holder.binding.quotedMessage.quotedMediaDescriptions, quoteAttachments, quoteStatus.language, mediaDescriptionAlways);
                 holder.binding.quotedMessage.quotedMedia.setOnClickListener(v -> {
                     boolean currentSensitive = statusToDeal.quoteSensitiveOverride != null ? statusToDeal.quoteSensitiveOverride : quoteStatus.sensitive;
                     if (currentSensitive && !expand_media) {
@@ -985,6 +987,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 }
             } else {
                 holder.binding.quotedMessage.quotedMediaContainer.setVisibility(View.GONE);
+                holder.binding.quotedMessage.quotedMediaDescriptions.setVisibility(View.GONE);
                 holder.binding.quotedMessage.quotedMediaMore.setVisibility(View.GONE);
             }
             holder.binding.quotedMessage.cardviewContainer.setVisibility(View.VISIBLE);
@@ -2060,7 +2063,8 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 holder.binding.mediaContainer.setVisibility(View.GONE);
                 holder.binding.media.mediaContainer.setVisibility(View.GONE);
                 holder.binding.displayMedia.setVisibility(View.VISIBLE);
-                attachHiddenMediaDescription(context, holder.binding.displayMediaDescription, statusToDeal);
+                attachMediaDescriptions(context, holder.binding.displayMediaDescription, statusToDeal.media_attachments, statusToDeal.language, mediaDescriptionOnHidden);
+                holder.binding.mediaDescriptions.setVisibility(View.GONE);
                 holder.binding.displayMedia.setOnClickListener(v -> {
                     statusToDeal.canLoadMedia = true;
                     if (adapter != null) {
@@ -2070,6 +2074,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             } else {
                 holder.binding.displayMedia.setVisibility(View.GONE);
                 holder.binding.displayMediaDescription.setVisibility(View.GONE);
+                attachMediaDescriptions(context, holder.binding.mediaDescriptions, statusToDeal.media_attachments, statusToDeal.language, mediaDescriptionAlways);
                 holder.binding.media.mediaContainer.setVisibility(View.VISIBLE);
                 int mediaPosition = 1;
                 boolean forceGridView = false;
@@ -2393,6 +2398,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         } else {
             holder.binding.displayMedia.setVisibility(View.GONE);
             holder.binding.displayMediaDescription.setVisibility(View.GONE);
+            holder.binding.mediaDescriptions.setVisibility(View.GONE);
             holder.binding.mediaContainer.setVisibility(View.GONE);
             holder.binding.media.mediaContainer.setVisibility(View.GONE);
         }
@@ -3693,13 +3699,13 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         return requestBuilder;
     }
 
-    private static void attachHiddenMediaDescription(Context context, TextView descriptions, Status statusToDeal) {
-        if (!mediaDescriptionOnHidden || statusToDeal.media_attachments == null) {
+    private static void attachMediaDescriptions(Context context, TextView descriptions, List<Attachment> attachments, String language, boolean display) {
+        if (!display || attachments == null) {
             descriptions.setVisibility(View.GONE);
             return;
         }
         StringBuilder builder = new StringBuilder();
-        for (Attachment attachment : statusToDeal.media_attachments) {
+        for (Attachment attachment : attachments) {
             if (attachment.description != null && !attachment.description.trim().isEmpty()) {
                 if (builder.length() > 0) {
                     builder.append("\n");
@@ -3713,7 +3719,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         }
         descriptions.setVisibility(View.VISIBLE);
         descriptions.setText(builder.toString());
-        descriptions.setOnClickListener(v -> showMediaDescription(context, builder.toString(), statusToDeal.language));
+        descriptions.setOnClickListener(v -> showMediaDescription(context, builder.toString(), language));
     }
 
     private static void removeMutedConversation(Context context, RecyclerView.Adapter<RecyclerView.ViewHolder> adapter, List<Status> statusList, Status muted) {
@@ -4278,6 +4284,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         mediaDescriptionIndicator = sharedpreferences.getBoolean(context.getString(R.string.SET_MEDIA_DESCRIPTION_INDICATOR), true);
         mediaDescriptionOnHidden = sharedpreferences.getBoolean(context.getString(R.string.SET_MEDIA_DESCRIPTION_HIDDEN), false);
         mediaNoDescriptionIndicator = sharedpreferences.getBoolean(context.getString(R.string.SET_MEDIA_NO_DESCRIPTION_INDICATOR), false);
+        mediaDescriptionAlways = sharedpreferences.getBoolean(context.getString(R.string.SET_MEDIA_DESCRIPTION_ALWAYS), false);
 
         iconSize = (int) (Helper.convertDpToPixel(28, context) * scaleIcon);
         dp6 = (int) Helper.convertDpToPixel(6, context);

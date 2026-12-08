@@ -56,7 +56,8 @@ public class FragmentMediaSettings extends PreferenceFragmentCompat implements S
             SharedPreferences.Editor editor = sharedpreferences.edit();
             if (key.compareToIgnoreCase(getString(R.string.SET_MEDIA_DESCRIPTION_INDICATOR)) == 0
                     || key.compareToIgnoreCase(getString(R.string.SET_MEDIA_DESCRIPTION_HIDDEN)) == 0
-                    || key.compareToIgnoreCase(getString(R.string.SET_MEDIA_NO_DESCRIPTION_INDICATOR)) == 0) {
+                    || key.compareToIgnoreCase(getString(R.string.SET_MEDIA_NO_DESCRIPTION_INDICATOR)) == 0
+                    || key.compareToIgnoreCase(getString(R.string.SET_MEDIA_DESCRIPTION_ALWAYS)) == 0) {
                 recreate = true;
             }
             if (key.compareToIgnoreCase(getString(R.string.SET_PIXELFED_PRESENTATION)) == 0) {

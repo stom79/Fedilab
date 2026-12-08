@@ -1433,6 +1433,7 @@
     <string name="SET_MEDIA_DESCRIPTION_INDICATOR" translatable="false">SET_MEDIA_DESCRIPTION_INDICATOR</string>
     <string name="SET_MEDIA_DESCRIPTION_HIDDEN" translatable="false">SET_MEDIA_DESCRIPTION_HIDDEN</string>
     <string name="SET_MEDIA_NO_DESCRIPTION_INDICATOR" translatable="false">SET_MEDIA_NO_DESCRIPTION_INDICATOR</string>
+    <string name="SET_MEDIA_DESCRIPTION_ALWAYS" translatable="false">SET_MEDIA_DESCRIPTION_ALWAYS</string>
     <string name="SET_POST_FORMAT" translatable="false">SET_POST_FORMAT</string>
     <string name="SET_COMPOSE_LOCAL_ONLY" translatable="false">SET_COMPOSE_LOCAL_ONLY</string>
 
@@ -2289,6 +2290,8 @@
     <string name="no_media_description">No description</string>
     <string name="set_media_no_description_indicator">Missing description indicator</string>
     <string name="set_media_no_description_indicator_summary">Display a warning on media without a description</string>
+    <string name="set_media_description_always">Description under media</string>
+    <string name="set_media_description_always_summary">Always display media descriptions under the media</string>
     <string name="set_display_reaction_indication">Display \"Reactions\" buttons</string>
     <string name="bubble">Bubble</string>
     <string name="exclude_visibility">Exclude visibility</string>
@@ -2500,6 +2503,7 @@
     <string name="kw_media_description_indicator">alt text, media description, indicator, accessibility</string>
     <string name="kw_media_description_hidden">alt text, media description, hidden, sensitive, accessibility</string>
     <string name="kw_media_no_description_indicator">alt text, missing, warning, accessibility</string>
+    <string name="kw_media_description_always">alt text, media description, always, under, accessibility</string>
     <string name="kw_translator">translator, engine, deepl, lingva, libretranslate</string>
     <string name="kw_translator_api_key">translator, api key, deepl</string>
     <string name="kw_translator_domain">translator, domain, host, lingva, libretranslate</string>

@@ -112,6 +112,14 @@
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
+        app:icon="@drawable/ic_baseline_notes_24"
+        app:key="@string/SET_MEDIA_DESCRIPTION_ALWAYS"
+        app:singleLineTitle="false"
+        app:summary="@string/set_media_description_always_summary"
+        app:title="@string/set_media_description_always" />
+
+    <SwitchPreferenceCompat
+        app:defaultValue="false"
         app:icon="@drawable/ic_baseline_block_24"
         app:key="@string/SET_MEDIA_NO_DESCRIPTION_INDICATOR"
         app:singleLineTitle="false"
