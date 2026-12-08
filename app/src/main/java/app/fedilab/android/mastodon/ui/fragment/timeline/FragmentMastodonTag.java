@@ -39,9 +39,11 @@ import app.fedilab.android.databinding.FragmentPaginationBinding;
 import app.fedilab.android.mastodon.activities.SearchResultTabActivity;
 import app.fedilab.android.mastodon.client.entities.api.Tag;
 import app.fedilab.android.mastodon.client.entities.app.Timeline;
+import app.fedilab.android.mastodon.client.entities.holos.HolosSearchFilter;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.ui.drawer.TagAdapter;
+import app.fedilab.android.mastodon.viewmodel.mastodon.HolosDiscoverVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.SearchVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.TimelinesVM;
 import app.fedilab.android.misskey.viewmodel.MisskeyTimelinesVM;
@@ -124,6 +126,24 @@ public class FragmentMastodonTag extends Fragment {
                             dealWithPaginationTag(tags);
                         }
                     });
+        } else if (timelineType == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
+            HolosDiscoverVM holosDiscoverVM = new ViewModelProvider(FragmentMastodonTag.this).get(HolosDiscoverVM.class);
+            HolosSearchFilter holosSearchFilter = HolosSearchFilter.fromPreferences(requireActivity(), search);
+            if (search != null) {
+                holosDiscoverVM.searchTags(holosSearchFilter, offset)
+                        .observe(getViewLifecycleOwner(), tags -> {
+                            if (offset == 0) {
+                                initializeTagCommonView(tags);
+                            } else {
+                                dealWithPaginationTag(tags);
+                            }
+                        });
+            } else if (offset == 0) {
+                holosDiscoverVM.getTrendingTags(holosSearchFilter)
+                        .observe(getViewLifecycleOwner(), this::initializeTagCommonView);
+            } else {
+                dealWithPaginationTag(null);
+            }
         }
     }
 

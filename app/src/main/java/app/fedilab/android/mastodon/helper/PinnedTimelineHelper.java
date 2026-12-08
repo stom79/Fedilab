@@ -410,6 +410,10 @@ public class PinnedTimelineHelper {
                         name = pinnedTimeline.tagTimeline.displayName != null && !pinnedTimeline.tagTimeline.displayName.isEmpty() ? pinnedTimeline.tagTimeline.displayName : pinnedTimeline.tagTimeline.name.replaceAll("#", "");
                         ident = "@T@" + name;
                         break;
+                    case HOLOS_DISCOVER:
+                        name = pinnedTimeline.holosSearchFilter.query;
+                        ident = "@S@" + name;
+                        break;
                     case REMOTE:
                         name = pinnedTimeline.remoteInstance.host;
                         if (pinnedTimeline.remoteInstance.type == RemoteInstance.InstanceType.NITTER || pinnedTimeline.remoteInstance.type == RemoteInstance.InstanceType.NITTER_TAG) {
@@ -425,7 +429,7 @@ public class PinnedTimelineHelper {
                         break;
                 }
 
-                if (pinnedTimeline.type == Timeline.TimeLineEnum.LIST || pinnedTimeline.type == Timeline.TimeLineEnum.TAG || pinnedTimeline.type == Timeline.TimeLineEnum.REMOTE) {
+                if (pinnedTimeline.type == Timeline.TimeLineEnum.LIST || pinnedTimeline.type == Timeline.TimeLineEnum.TAG || pinnedTimeline.type == Timeline.TimeLineEnum.REMOTE || pinnedTimeline.type == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
                     TabCustomViewBinding tabCustomViewBinding = TabCustomViewBinding.inflate(activity.getLayoutInflater());
                     tabCustomViewBinding.title.setText(name);
                     switch (pinnedTimeline.type) {
@@ -436,6 +440,10 @@ public class PinnedTimelineHelper {
                         case TAG:
                             tabCustomViewBinding.icon.setImageResource(R.drawable.ic_tl_tag);
                             tab.setContentDescription("#" + name);
+                            break;
+                        case HOLOS_DISCOVER:
+                            tabCustomViewBinding.icon.setImageResource(R.drawable.outline_explore_24);
+                            tab.setContentDescription(name);
                             break;
                         case REMOTE:
                             switch (pinnedTimeline.remoteInstance.type) {
@@ -554,6 +562,10 @@ public class PinnedTimelineHelper {
                         item = popup.getMenu().add(0, 0, Menu.NONE, name);
                         item.setIcon(R.drawable.ic_tl_tag);
                         break;
+                    case HOLOS_DISCOVER:
+                        item = popup.getMenu().add(0, 0, Menu.NONE, pinnedTimeline.holosSearchFilter.query);
+                        item.setIcon(R.drawable.outline_explore_24);
+                        break;
                     case REMOTE:
                         item = popup.getMenu().add(0, 0, Menu.NONE, pinnedTimeline.remoteInstance.host);
                         switch (pinnedTimeline.remoteInstance.type) {
@@ -626,6 +638,9 @@ public class PinnedTimelineHelper {
                 switch (pinnedTimelineVisibleList.get(position).type) {
                     case TAG:
                         tagClick(activity, finalPinned, v, activityMainBinding, pinnedPosition, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
+                        break;
+                    case HOLOS_DISCOVER:
+                        holosSearchClick(activity, finalPinned, activityMainBinding, pinnedPosition, finalI, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
                         break;
                     case BUBBLE:
                         bubbleClick(activity, finalPinned, v, activityMainBinding, pinnedPosition, activityMainBinding.tabLayout.getTabAt(finalI).getTag().toString());
@@ -1340,6 +1355,38 @@ public class PinnedTimelineHelper {
         dialogBuilder.create().show();
     }
 
+
+    /**
+     * Manage long clicks on pinned Holos Discover searches
+     *
+     * @param activity       - BaseMainActivity activity
+     * @param pinned         - {@link Pinned}
+     * @param offSetPosition - int position of the timeline in pinned
+     * @param tabPosition    - int position of the tab
+     */
+    public static void holosSearchClick(BaseMainActivity activity, Pinned pinned, ActivityMainBinding activityMainBinding, int offSetPosition, int tabPosition, String slug) {
+        PinnedTimeline pinnedTimeline = pinned.pinnedTimelines.get(offSetPosition);
+        if (pinnedTimeline.holosSearchFilter == null) {
+            return;
+        }
+        HolosDiscoverHelper.showFilterDialog(activity, pinnedTimeline.holosSearchFilter, () -> {
+            try {
+                new Pinned(activity).updatePinned(pinned);
+            } catch (DBException e) {
+                e.printStackTrace();
+            }
+            SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(activity).edit();
+            editor.putString(activity.getString(R.string.SET_INNER_MARKER) + BaseMainActivity.currentUserID + BaseMainActivity.currentInstance + slug, null);
+            editor.commit();
+            if (activityMainBinding.viewPager.getAdapter() != null) {
+                Fragment fragment = (Fragment) activityMainBinding.viewPager.getAdapter().instantiateItem(activityMainBinding.viewPager, tabPosition);
+                if (fragment instanceof FragmentMastodonTimeline fragmentMastodonTimeline && fragment.isAdded()) {
+                    fragmentMastodonTimeline.updatePinnedTimeline(pinnedTimeline);
+                    fragmentMastodonTimeline.recreate();
+                }
+            }
+        });
+    }
 
     /**
      * Manage long clicks on followed instances

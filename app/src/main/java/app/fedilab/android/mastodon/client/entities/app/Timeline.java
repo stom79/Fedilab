@@ -388,6 +388,8 @@ public class Timeline {
         ACCOUNT_DIRECTORY("ACCOUNT_DIRECTORY"),
         @SerializedName("PUBLIC_TREND_MESSAGE")
         TREND_MESSAGE_PUBLIC("TREND_MESSAGE_PUBLIC"),
+        @SerializedName("HOLOS_DISCOVER")
+        HOLOS_DISCOVER("HOLOS_DISCOVER"),
         @SerializedName("STATUS_HISTORY")
         STATUS_HISTORY("STATUS_HISTORY"),
         @SerializedName("ACCOUNT_TIMELINE")

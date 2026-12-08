@@ -146,6 +146,8 @@ public class FedilabPageAdapter extends FragmentStatePagerAdapter {
                 bundle.putString(Helper.ARG_LIST_ID, pinnedTimeline.mastodonList.id);
             } else if (pinnedTimeline.type == Timeline.TimeLineEnum.TAG) {
                 bundle.putSerializable(Helper.ARG_TAG_TIMELINE, pinnedTimeline.tagTimeline);
+            } else if (pinnedTimeline.type == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
+                bundle.putSerializable(Helper.ARG_HOLOS_SEARCH_FILTER, pinnedTimeline.holosSearchFilter);
             } else if (pinnedTimeline.type == Timeline.TimeLineEnum.REMOTE) {
                 if (pinnedTimeline.remoteInstance != null && pinnedTimeline.remoteInstance.type == RemoteInstance.InstanceType.MASTODON_TRENDING_LINK) {
                     bundle.putSerializable(Helper.ARG_REMOTE_INSTANCE, pinnedTimeline);

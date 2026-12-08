@@ -19,6 +19,7 @@ import com.google.gson.annotations.SerializedName;
 import java.io.Serializable;
 
 import app.fedilab.android.mastodon.client.entities.api.MastodonList;
+import app.fedilab.android.mastodon.client.entities.holos.HolosSearchFilter;
 
 public class PinnedTimeline implements Serializable {
 
@@ -44,6 +45,8 @@ public class PinnedTimeline implements Serializable {
     public MastodonList mastodonList;
     @SerializedName("currentFilter")
     public String currentFilter;
+    @SerializedName("holosSearchFilter")
+    public HolosSearchFilter holosSearchFilter;
 
 
     public transient boolean isSelected = false;

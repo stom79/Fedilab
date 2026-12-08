@@ -158,6 +158,7 @@ import app.fedilab.android.mastodon.activities.DraftActivity;
 import app.fedilab.android.mastodon.activities.FilterActivity;
 import app.fedilab.android.mastodon.activities.FollowRequestActivity;
 import app.fedilab.android.mastodon.activities.FollowedTagActivity;
+import app.fedilab.android.mastodon.activities.HolosDiscoverActivity;
 import app.fedilab.android.mastodon.activities.InstanceActivity;
 import app.fedilab.android.mastodon.activities.MastodonListActivity;
 import app.fedilab.android.mastodon.activities.PartnerShipActivity;
@@ -1365,6 +1366,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                     binding.navView.getMenu().findItem(R.id.nav_suggestions).setVisible(false);
                     binding.navView.getMenu().findItem(R.id.nav_directory).setVisible(false);
                     binding.navView.getMenu().findItem(R.id.nav_about_instance).setVisible(false);
+                    binding.navView.getMenu().findItem(R.id.nav_holos_discover).setVisible(false);
                 }
                 if (bottomMenu != null) {
                     //ManageClick on bottom menu items
@@ -1613,6 +1615,9 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 startActivity(intent);
             } else if (id == R.id.nav_cache) {
                 Intent intent = new Intent(BaseMainActivity.this, CacheActivity.class);
+                startActivity(intent);
+            } else if (id == R.id.nav_holos_discover) {
+                Intent intent = new Intent(BaseMainActivity.this, HolosDiscoverActivity.class);
                 startActivity(intent);
             } else if (id == R.id.nav_peertube) {
                 Intent intent = new Intent(BaseMainActivity.this, PeertubeMainActivity.class);
