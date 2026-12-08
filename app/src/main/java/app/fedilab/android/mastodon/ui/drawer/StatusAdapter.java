@@ -4292,7 +4292,8 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             return STATUS_ART;
         } else {
             if (statusList.get(position).filteredByApp != null) {
-                if (statusList.get(position).filteredByApp.filter_action.equals("warn")) {
+                if (statusList.get(position).filteredByApp.filter_action.equals("warn")
+                        && isVisible(timelineType, statusList.get(position), statusList)) {
                     return STATUS_FILTERED;
                 } else { //These messages should not be displayed unless they contain a fetch more button
                     if (!statusList.get(position).isFetchMore && !statusList.get(position).isFetching) {
