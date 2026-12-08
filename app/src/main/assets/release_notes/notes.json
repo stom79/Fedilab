@@ -1,5 +1,10 @@
 [
   {
+    "version": "3.47.0",
+    "code": "574",
+    "note": "Added:\n- Holos Discover: trending messages, hashtags, accounts and links, with search and pinnable searches\n- Option to display media descriptions under media\n- Share a profile from its menu\n\nImproved:\n- Respect the focus point of media in previews\n- Display hashtags that are not in the message text\n\nFixed:\n- Fix the timeline offset by one message after a restart in reverse order\n- Fix filtered messages vanishing after \"Show anyway\"\n- Fix remote mentions losing their instance when editing the profile\n- Fix reports sent without the reported message\n- Fix a report shown as sent when it failed\n- Fix a crash when opening a media without URL\n"
+  },
+  {
     "version": "3.46.0",
     "code": "573",
     "note": "Added:\n- Send a report when the app freezes (when crash reports are enabled)\n\nImproved:\n- Pick working Nitter, Invidious and Redlib instances automatically\n\nFixed:\n- Fix a freeze when opening your profile\n- Fix a freeze on profiles with many followers in common\n- Fix \"Display more\" missing or slow on long messages\n- Fix the reading position lost after a restart in reverse order\n- Fix Nitter timelines showing no messages\n- Fix Nitter timelines showing messages from other accounts\n- Fix long press on tabs placed after a hidden timeline\n"
