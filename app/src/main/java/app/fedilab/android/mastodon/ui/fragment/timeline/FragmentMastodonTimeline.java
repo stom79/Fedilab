@@ -48,6 +48,7 @@ import androidx.recyclerview.widget.SimpleItemAnimator;
 import com.bumptech.glide.integration.recyclerview.RecyclerViewPreloader;
 import com.bumptech.glide.util.ViewPreloadSizeProvider;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -1497,7 +1498,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                     } else if (timelineStatuses.get(0).id != null && timelineStatuses.get(0).id.equals(markerRestoreTopId)) {
                         return;
                     } else if (reverseTimeline) {
-                        markerId = status.id;
+                        markerId = nextId(status.id);
                     } else {
                         markerId = null;
                     }
@@ -1516,6 +1517,17 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                 } catch (Exception ignored) {
                 }
             }
+        }
+    }
+
+    private String nextId(String id) {
+        if (id == null) {
+            return null;
+        }
+        try {
+            return new BigInteger(id).add(BigInteger.ONE).toString();
+        } catch (NumberFormatException e) {
+            return id;
         }
     }
 
