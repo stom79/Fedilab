@@ -43,7 +43,7 @@ import jp.wasabeef.glide.transformations.BitmapTransformation;
 public class GlideFocus extends BitmapTransformation {
 
 
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
     private static final String ID = "app.fedilab.android.GlideFocus." + VERSION;
     private static final Set<String> MODELS_REQUIRING_BITMAP_LOCK =
             new HashSet<>(
@@ -132,7 +132,7 @@ public class GlideFocus extends BitmapTransformation {
         } else {
             scale = (float) width / (float) inBitmap.getWidth();
             dx = 0;
-            dy = (height - inBitmap.getHeight() * scale) * 0.5f * (1 + focalY);
+            dy = (height - inBitmap.getHeight() * scale) * 0.5f * (1 - focalY);
         }
 
         m.setScale(scale, scale);

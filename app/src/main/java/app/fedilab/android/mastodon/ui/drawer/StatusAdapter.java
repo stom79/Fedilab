@@ -934,7 +934,15 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                             .apply(new RequestOptions().transform(new BlurTransformation(50, 3)));
                     requestBuilder.load(url).into(holder.binding.quotedMessage.quotedMedia);
                 } else {
-                    Glide.with(context).load(url).into(holder.binding.quotedMessage.quotedMedia);
+                    float focusX = 0.f;
+                    float focusY = 0.f;
+                    if (firstAttachment.meta != null && firstAttachment.meta.focus != null) {
+                        focusX = firstAttachment.meta.focus.x;
+                        focusY = firstAttachment.meta.focus.y;
+                    }
+                    Glide.with(context).load(url)
+                            .apply(new RequestOptions().transform(new GlideFocus(focusX, focusY)))
+                            .into(holder.binding.quotedMessage.quotedMedia);
                 }
                 holder.binding.quotedMessage.quotedMediaContainer.setVisibility(View.VISIBLE);
                 //Sensitive indicator
@@ -3876,9 +3884,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 
         float focusX = 0.f;
         float focusY = 0.f;
-        if (statusToDeal.media_attachments.get(0).meta != null && statusToDeal.media_attachments.get(0).meta.getSmall() != null && statusToDeal.media_attachments.get(0).meta.focus != null) {
-            focusX = statusToDeal.media_attachments.get(0).meta.focus.x;
-            focusY = statusToDeal.media_attachments.get(0).meta.focus.y;
+        if (attachment.meta != null && attachment.meta.focus != null) {
+            focusX = attachment.meta.focus.x;
+            focusY = attachment.meta.focus.y;
         }
 
         if (attachment.description != null && attachment.description.trim().length() > 0) {

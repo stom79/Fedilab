@@ -131,9 +131,9 @@ public class StatusDirectMessageAdapter extends RecyclerView.Adapter<RecyclerVie
         }
         float focusX = 0.f;
         float focusY = 0.f;
-        if (status.media_attachments.get(0).meta != null && status.media_attachments.get(0).meta.focus != null) {
-            focusX = status.media_attachments.get(0).meta.focus.x;
-            focusY = status.media_attachments.get(0).meta.focus.y;
+        if (attachment.meta != null && attachment.meta.focus != null) {
+            focusX = attachment.meta.focus.x;
+            focusY = attachment.meta.focus.y;
         }
         if (attachment.description != null && attachment.description.trim().length() > 0) {
             layoutMediaBinding.media.setContentDescription(attachment.description.trim());
