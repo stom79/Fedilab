@@ -95,6 +95,7 @@ import app.fedilab.android.mastodon.client.entities.api.Filter;
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.client.entities.api.Mention;
 import app.fedilab.android.mastodon.client.entities.api.Status;
+import app.fedilab.android.mastodon.client.entities.api.Tag;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
 import app.fedilab.android.mastodon.client.entities.app.MarkdownConverter;
 import app.fedilab.android.mastodon.ui.drawer.StatusAdapter;
@@ -257,7 +258,7 @@ public class SpannableHelper {
         return html.replaceAll("<(?!/?(a\\b|br\\b|p\\b|span\\b|blockquote\\b))[^>]*>", "");
     }
 
-    public static String[] hasBottomTags(String text) {
+    public static String[] hasBottomTags(String text, List<Tag> statusTags, boolean withBottomTags) {
         if (text == null || text.length() > 10000) {
             return new String[]{};
         }
@@ -278,9 +279,33 @@ public class SpannableHelper {
         final Pattern bottomTagsPattern = Pattern.compile(patternBottomTags, Pattern.CASE_INSENSITIVE);
         Matcher matcherBottomTags = bottomTagsPattern.matcher(initialContent);
         String[] tags = new String[]{};
-        while (matcherBottomTags.find()) {
+        while (withBottomTags && matcherBottomTags.find()) {
             String stringTags = Objects.requireNonNull(matcherBottomTags.group()).trim();
             tags = stringTags.split("\\s\\n?");
+        }
+        if (statusTags != null && !statusTags.isEmpty()) {
+            String lowerContent = initialContent.toString().toLowerCase();
+            List<String> allTags = new ArrayList<>(Arrays.asList(tags));
+            for (Tag statusTag : statusTags) {
+                if (statusTag.name == null || statusTag.name.isEmpty()) {
+                    continue;
+                }
+                String hashTag = "#" + statusTag.name.toLowerCase();
+                boolean inContent = false;
+                int index = lowerContent.indexOf(hashTag);
+                while (index != -1) {
+                    int end = index + hashTag.length();
+                    if (end >= lowerContent.length() || (!Character.isLetterOrDigit(lowerContent.charAt(end)) && lowerContent.charAt(end) != '_')) {
+                        inContent = true;
+                        break;
+                    }
+                    index = lowerContent.indexOf(hashTag, end);
+                }
+                if (!inContent) {
+                    allTags.add("#" + statusTag.name);
+                }
+            }
+            tags = allTags.toArray(new String[0]);
         }
         return tags;
     }

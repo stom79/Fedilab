@@ -1909,7 +1909,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             translate(context, statusToDeal, holder, adapter);
             return true;
         });
-        if(underlineBottomHashTags) {
+        if (statusToDeal.getBottomTags(underlineBottomHashTags).length > 0) {
             int linkColor = -1;
             if (currentNightMode == Configuration.UI_MODE_NIGHT_NO && customLight) {
                 if (link_color_light != -1) {
@@ -1920,13 +1920,13 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     linkColor = link_color_dark;
                 }
             }
-            if (statusToDeal.getBottomTags().length > 0) {
+            if (statusToDeal.getBottomTags(underlineBottomHashTags).length > 0) {
                 holder.binding.statusHashtags.setVisibility(View.VISIBLE);
                 holder.binding.statusHashtags.removeAllViews();
                 int index = 0;
-                for (String tag : statusToDeal.getBottomTags()) {
-                    int remaining = statusToDeal.getBottomTags().length - 3;
-                    if(!statusToDeal.bottomTagsAllDisplayed && index > 2 && statusToDeal.getBottomTags().length > 3 && remaining > 1) {
+                for (String tag : statusToDeal.getBottomTags(underlineBottomHashTags)) {
+                    int remaining = statusToDeal.getBottomTags(underlineBottomHashTags).length - 3;
+                    if(!statusToDeal.bottomTagsAllDisplayed && index > 2 && statusToDeal.getBottomTags(underlineBottomHashTags).length > 3 && remaining > 1) {
                         Chip chip = new Chip(context);
                         chip.setClickable(true);
                         chip.setEnsureMinTouchTargetSize(false);

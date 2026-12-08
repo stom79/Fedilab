@@ -241,9 +241,9 @@ public class Status implements Serializable, Cloneable {
         return contentSpan;
     }
 
-    public synchronized String[] getBottomTags() {
+    public synchronized String[] getBottomTags(boolean withBottomTags) {
         if(bottomTags == null) {
-            bottomTags = SpannableHelper.hasBottomTags(content);
+            bottomTags = SpannableHelper.hasBottomTags(content, tags, withBottomTags);
         }
         return bottomTags;
     }
