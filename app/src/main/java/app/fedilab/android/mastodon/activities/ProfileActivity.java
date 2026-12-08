@@ -1460,6 +1460,15 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
                 Helper.openBrowser(ProfileActivity.this, account.url);
             }
             return true;
+        } else if (itemId == R.id.action_share) {
+            if (account.url != null) {
+                Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                sendIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.shared_via));
+                sendIntent.putExtra(Intent.EXTRA_TEXT, account.url);
+                sendIntent.setType("text/plain");
+                startActivity(Intent.createChooser(sendIntent, getString(R.string.share_with)));
+            }
+            return true;
         } else if (itemId == R.id.action_mention) {
             Intent intent;
             intent = new Intent(ProfileActivity.this, ComposeActivity.class);

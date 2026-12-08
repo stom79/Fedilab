@@ -17,6 +17,11 @@
         android:title="@string/action_open_in_web"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_share"
+        android:icon="@drawable/ic_baseline_share_24"
+        android:title="@string/share"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_subscribed_language"
         android:icon="@drawable/ic_baseline_translate_24"
         android:title="@string/action_change_subscribed_language"
