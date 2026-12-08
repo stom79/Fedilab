@@ -38,9 +38,12 @@ import app.fedilab.android.databinding.FragmentPaginationBinding;
 import app.fedilab.android.mastodon.activities.SearchResultTabActivity;
 import app.fedilab.android.mastodon.client.entities.api.Link;
 import app.fedilab.android.mastodon.client.entities.app.PinnedTimeline;
+import app.fedilab.android.mastodon.client.entities.app.Timeline;
+import app.fedilab.android.mastodon.client.entities.holos.HolosSearchFilter;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.ui.drawer.LinkAdapter;
+import app.fedilab.android.mastodon.viewmodel.mastodon.HolosDiscoverVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.TimelinesVM;
 
 
@@ -53,6 +56,7 @@ public class FragmentMastodonLink extends Fragment {
     private boolean flagLoading;
     private List<Link> linkList;
     private String remoteInstance;
+    private Timeline.TimeLineEnum timelineType;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -79,6 +83,7 @@ public class FragmentMastodonLink extends Fragment {
             if (pinnedTimeline != null && pinnedTimeline.remoteInstance != null) {
                 remoteInstance = pinnedTimeline.remoteInstance.host;
             }
+            timelineType = (Timeline.TimeLineEnum) args.getSerializable(Helper.ARG_TIMELINE_TYPE);
         }
         router();
     }
@@ -87,17 +92,28 @@ public class FragmentMastodonLink extends Fragment {
      * Router for timelines
      */
     private void router() {
-        TimelinesVM timelinesVM = new ViewModelProvider(FragmentMastodonLink.this).get(TimelinesVM.class);
-        String token = remoteInstance != null ? null : BaseMainActivity.currentToken;
-        String instance = remoteInstance != null ? remoteInstance : BaseMainActivity.currentInstance;
-        timelinesVM.getLinksTrends(token, instance, offset, MastodonHelper.SEARCH_PER_CALL)
-                .observe(getViewLifecycleOwner(), links -> {
-                    if (links != null && offset == 0) {
-                        initializeLinkCommonView(links);
-                    } else if (links != null) {
-                        dealWithPaginationTag(links);
-                    }
-                });
+        if (timelineType == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
+            if (offset == 0) {
+                HolosDiscoverVM holosDiscoverVM = new ViewModelProvider(FragmentMastodonLink.this).get(HolosDiscoverVM.class);
+                HolosSearchFilter holosSearchFilter = HolosSearchFilter.fromPreferences(requireActivity(), null);
+                holosDiscoverVM.getTrendingLinks(holosSearchFilter)
+                        .observe(getViewLifecycleOwner(), this::initializeLinkCommonView);
+            } else {
+                dealWithPaginationTag(null);
+            }
+        } else {
+            TimelinesVM timelinesVM = new ViewModelProvider(FragmentMastodonLink.this).get(TimelinesVM.class);
+            String token = remoteInstance != null ? null : BaseMainActivity.currentToken;
+            String instance = remoteInstance != null ? remoteInstance : BaseMainActivity.currentInstance;
+            timelinesVM.getLinksTrends(token, instance, offset, MastodonHelper.SEARCH_PER_CALL)
+                    .observe(getViewLifecycleOwner(), links -> {
+                        if (links != null && offset == 0) {
+                            initializeLinkCommonView(links);
+                        } else if (links != null) {
+                            dealWithPaginationTag(links);
+                        }
+                    });
+        }
     }
 
     public void scrollToTop() {

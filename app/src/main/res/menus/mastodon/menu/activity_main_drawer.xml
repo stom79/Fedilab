@@ -111,6 +111,10 @@
                         android:icon="@drawable/ic_baseline_cached_24"
                         android:title="@string/action_cache" />
                     <item
+                        android:id="@+id/nav_holos_discover"
+                        android:icon="@drawable/outline_explore_24"
+                        android:title="@string/holos_discover" />
+                    <item
                         android:id="@+id/nav_peertube"
                         android:icon="@drawable/baseline_ondemand_video_24"
                         android:title="Peertube"

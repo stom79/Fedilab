@@ -175,6 +175,16 @@
             android:label="@string/trending"
             android:theme="@style/AppThemeBar" />
         <activity
+            android:name=".mastodon.activities.HolosDiscoverActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/holos_discover"
+            android:theme="@style/AppThemeBar" />
+        <activity
+            android:name=".mastodon.activities.HolosSearchActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/holos_discover"
+            android:theme="@style/AppThemeBar" />
+        <activity
             android:name=".mastodon.activities.ReorderTimelinesActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/reorder_timelines"

@@ -122,6 +122,10 @@ public class ReorderTabAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                     }
                 }
                 break;
+            case HOLOS_DISCOVER:
+                holder.binding.icon.setImageResource(R.drawable.outline_explore_24);
+                holder.binding.text.setText(pinned.pinnedTimelines.get(position).holosSearchFilter.query);
+                break;
             case TAG:
                 holder.binding.icon.setImageResource(R.drawable.ic_baseline_label_24);
                 if (pinned.pinnedTimelines.get(position).tagTimeline.displayName != null) {
@@ -218,7 +222,7 @@ public class ReorderTabAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             return true;
         });
         PinnedTimeline item = pinned.pinnedTimelines.get(position);
-        if (item.type == Timeline.TimeLineEnum.TAG || item.type == Timeline.TimeLineEnum.REMOTE) {
+        if (item.type == Timeline.TimeLineEnum.TAG || item.type == Timeline.TimeLineEnum.REMOTE || item.type == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
             holder.binding.delete.setVisibility(View.VISIBLE);
             holder.binding.delete.setOnClickListener(v -> {
                 int adapterPosition = holder.getBindingAdapterPosition();
@@ -252,7 +256,7 @@ public class ReorderTabAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     private void onDeletePressed(PinnedTimeline item, int position) {
-        if (item.type == Timeline.TimeLineEnum.TAG || item.type == Timeline.TimeLineEnum.REMOTE) {
+        if (item.type == Timeline.TimeLineEnum.TAG || item.type == Timeline.TimeLineEnum.REMOTE || item.type == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
             AlertDialog.Builder alt_bld = new MaterialAlertDialogBuilder(context);
             alt_bld.setTitle(R.string.action_pinned_delete);
             alt_bld.setMessage(R.string.unpin_timeline_description);

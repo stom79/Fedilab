@@ -2663,4 +2663,22 @@
     <string name="set_notif_collection">Notify for collection changes</string>
     <string name="action_remove_myself_from_collection">Remove myself from this collection</string>
     <string name="action_remove_me">Remove me</string>
-</resources>
+    <string name="holos_discover" translatable="false">Holos Discover</string>
+    <string name="SET_HOLOS_DISCOVER_LANGUAGE" translatable="false">SET_HOLOS_DISCOVER_LANGUAGE</string>
+    <string name="SET_HOLOS_DISCOVER_MEDIA" translatable="false">SET_HOLOS_DISCOVER_MEDIA</string>
+    <string name="SET_HOLOS_DISCOVER_SENSITIVE" translatable="false">SET_HOLOS_DISCOVER_SENSITIVE</string>
+    <string name="SET_HOLOS_DISCOVER_REPLIES" translatable="false">SET_HOLOS_DISCOVER_REPLIES</string>
+    <string name="SET_HOLOS_DISCOVER_ORDER" translatable="false">SET_HOLOS_DISCOVER_ORDER</string>
+    <string name="SET_HOLOS_DISCOVER_MIN_LIKES" translatable="false">SET_HOLOS_DISCOVER_MIN_LIKES</string>
+    <string name="SET_HOLOS_DISCOVER_MIN_BOOSTS" translatable="false">SET_HOLOS_DISCOVER_MIN_BOOSTS</string>
+    <string name="holos_media_images">Images</string>
+    <string name="holos_sensitive_content">Sensitive content</string>
+    <string name="holos_hide">Hide</string>
+    <string name="holos_show">Show</string>
+    <string name="holos_only">Only</string>
+    <string name="holos_order_relevance">Relevance</string>
+    <string name="holos_order_popular">Popular</string>
+    <string name="holos_min_likes">Minimum likes</string>
+    <string name="holos_min_boosts">Minimum boosts</string>
+    <string name="holos_pin_search">Pin search</string>
+    <string name="holos_unpin_search">Unpin search</string></resources>

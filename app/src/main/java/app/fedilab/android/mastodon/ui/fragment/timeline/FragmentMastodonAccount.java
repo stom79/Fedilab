@@ -46,12 +46,14 @@ import app.fedilab.android.mastodon.client.entities.api.Pagination;
 import app.fedilab.android.mastodon.client.entities.api.RelationShip;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
 import app.fedilab.android.mastodon.client.entities.app.Timeline;
+import app.fedilab.android.mastodon.client.entities.holos.HolosSearchFilter;
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.ui.drawer.AccountAdapter;
 import app.fedilab.android.mastodon.ui.pageadapter.FedilabProfileTLPageAdapter;
 import app.fedilab.android.mastodon.viewmodel.mastodon.AccountsVM;
+import app.fedilab.android.mastodon.viewmodel.mastodon.HolosDiscoverVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.SearchVM;
 import app.fedilab.android.misskey.viewmodel.MisskeyAccountsVM;
 import es.dmoral.toasty.Toasty;
@@ -229,6 +231,21 @@ public class FragmentMastodonAccount extends Fragment {
                             .observe(getViewLifecycleOwner(), this::dealWithPagination);
                 }
             }
+        } else if (timelineType == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
+            HolosDiscoverVM holosDiscoverVM = new ViewModelProvider(FragmentMastodonAccount.this).get(viewModelKey, HolosDiscoverVM.class);
+            HolosSearchFilter holosSearchFilter = HolosSearchFilter.fromPreferences(requireActivity(), search);
+            if (search != null) {
+                if (firstLoad) {
+                    holosDiscoverVM.searchAccounts(holosSearchFilter, 0, ACCOUNTS_PER_CALL)
+                            .observe(getViewLifecycleOwner(), this::initializeAccountCommonView);
+                } else {
+                    holosDiscoverVM.searchAccounts(holosSearchFilter, offset, MastodonHelper.SEARCH_PER_CALL)
+                            .observe(getViewLifecycleOwner(), this::dealWithPagination);
+                }
+            } else if (firstLoad) {
+                holosDiscoverVM.getTrendingAccounts(holosSearchFilter)
+                        .observe(getViewLifecycleOwner(), this::initializeAccountCommonView);
+            }
         } else if (search != null) {
             if (isMisskey) {
                 if (firstLoad) {
@@ -394,7 +411,11 @@ public class FragmentMastodonAccount extends Fragment {
         }
 
         this.accounts = accounts.accounts;
-        accountAdapter = new AccountAdapter(this.accounts, timelineType == Timeline.TimeLineEnum.MUTED_TIMELINE_HOME, checkRemotely ? instance : null);
+        String remoteInstance = checkRemotely ? instance : null;
+        if (timelineType == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
+            remoteInstance = HolosDiscoverVM.HOLOS_DISCOVER_INSTANCE;
+        }
+        accountAdapter = new AccountAdapter(this.accounts, timelineType == Timeline.TimeLineEnum.MUTED_TIMELINE_HOME, remoteInstance);
         if (search == null && timelineType != Timeline.TimeLineEnum.ACCOUNT_DIRECTORY) {
             flagLoading = accounts.pagination.max_id == null;
         } else if (timelineType != Timeline.TimeLineEnum.ACCOUNT_DIRECTORY) {
@@ -406,7 +427,7 @@ public class FragmentMastodonAccount extends Fragment {
         binding.recyclerView.setLayoutManager(mLayoutManager);
         binding.recyclerView.setAdapter(accountAdapter);
         //Fetch the relationship
-        if (!checkRemotely) {
+        if (!checkRemotely && timelineType != Timeline.TimeLineEnum.HOLOS_DISCOVER) {
             fetchRelationShip(accounts.accounts, 0);
         }
         max_id = accounts.pagination.max_id;
@@ -460,7 +481,7 @@ public class FragmentMastodonAccount extends Fragment {
             int position = accounts.size();
             accounts.addAll(fetched_accounts.accounts);
             //Fetch the relationship
-            if (!checkRemotely) {
+            if (!checkRemotely && timelineType != Timeline.TimeLineEnum.HOLOS_DISCOVER) {
                 fetchRelationShip(fetched_accounts.accounts, position);
             }
             max_id = fetched_accounts.pagination.max_id;

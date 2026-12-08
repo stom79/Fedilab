@@ -71,6 +71,7 @@ import app.fedilab.android.mastodon.client.entities.app.StatusCache;
 import app.fedilab.android.mastodon.client.entities.app.TagTimeline;
 import app.fedilab.android.mastodon.client.entities.app.Timeline;
 import app.fedilab.android.mastodon.client.entities.app.TimelineLoadLogs;
+import app.fedilab.android.mastodon.client.entities.holos.HolosSearchFilter;
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.CrossActionHelper;
 import app.fedilab.android.mastodon.helper.GlideApp;
@@ -79,6 +80,7 @@ import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.ui.drawer.StatusAdapter;
 import app.fedilab.android.mastodon.viewmodel.mastodon.AccountsVM;
+import app.fedilab.android.mastodon.viewmodel.mastodon.HolosDiscoverVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.SearchVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.StatusesVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.TimelinesVM;
@@ -231,6 +233,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
     private Statuses initialStatuses;
     private String list_id;
     private TagTimeline tagTimeline;
+    private HolosSearchFilter holosSearchFilter;
     private BubbleTimeline bubbleTimeline;
     private LinearLayoutManager mLayoutManager;
     private Account accountTimeline;
@@ -255,6 +258,9 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
     //Allow to update pinnedTimeline for remote instance filter
     public void updatePinnedTimeline(PinnedTimeline pinnedTimeline) {
         this.pinnedTimeline = pinnedTimeline;
+        if (pinnedTimeline != null && pinnedTimeline.holosSearchFilter != null) {
+            holosSearchFilter = pinnedTimeline.holosSearchFilter;
+        }
         // Update ident and slug for the new filter
         if (remoteInstance != null && pinnedTimeline != null && pinnedTimeline.remoteInstance != null) {
             ident = "@R@" + remoteInstance;
@@ -472,7 +478,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
     }
 
     public void scrollToTop() {
-        if (binding != null && search == null) {
+        if (binding != null && (search == null || holosSearchFilter != null)) {
             binding.swipeContainer.setRefreshing(true);
             flagLoading = false;
             route(DIRECTION.SCROLL_TOP, true);
@@ -480,7 +486,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
     }
 
     public void goTop() {
-        if (binding != null && search == null) {
+        if (binding != null && (search == null || holosSearchFilter != null)) {
             binding.recyclerView.scrollToPosition(0);
         }
     }
@@ -547,6 +553,10 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
             list_id = bundle.getString(Helper.ARG_LIST_ID, null);
             status_id = bundle.getString(Helper.ARG_STATUS_ID, null);
             search = bundle.getString(Helper.ARG_SEARCH_KEYWORD, null);
+            holosSearchFilter = (HolosSearchFilter) bundle.getSerializable(Helper.ARG_HOLOS_SEARCH_FILTER);
+            if (holosSearchFilter != null) {
+                search = holosSearchFilter.query;
+            }
             tagged = bundle.getString(Helper.ARG_TAGGED, null);
             searchCache = bundle.getString(Helper.ARG_SEARCH_KEYWORD_CACHE, null);
             pinnedTimeline = (PinnedTimeline) bundle.getSerializable(Helper.ARG_REMOTE_INSTANCE);
@@ -833,7 +843,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                     }
                 }
                 statusAdapter.notifyItemRangeInserted(fromPosition, insertedStatus);
-            } else if (timelineType != Timeline.TimeLineEnum.TREND_MESSAGE_PUBLIC && timelineType != Timeline.TimeLineEnum.TREND_MESSAGE ) {
+            } else if (timelineType != Timeline.TimeLineEnum.TREND_MESSAGE_PUBLIC && timelineType != Timeline.TimeLineEnum.TREND_MESSAGE && timelineType != Timeline.TimeLineEnum.HOLOS_DISCOVER) {
                 insertedStatus = updateStatusListWith(fetched_statuses.statuses);
             } else { //Trends cannot be ordered by id
                 insertedStatus = fetched_statuses.statuses.size();
@@ -2016,6 +2026,28 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                 accountId[0] = accountTimeline.id;
             }
             displayStatuses(direction, accountId[0], tempInstance[0], tempToken[0], fetchStatus);
+        }
+        else if (timelineType == Timeline.TimeLineEnum.HOLOS_DISCOVER) {
+            HolosDiscoverVM holosDiscoverVM = new ViewModelProvider(FragmentMastodonTimeline.this).get(viewModelKey, HolosDiscoverVM.class);
+            HolosSearchFilter holosFilter = holosSearchFilter != null ? holosSearchFilter : HolosSearchFilter.fromPreferences(requireActivity(), search);
+            if (search == null) {
+                if (direction == null || direction == DIRECTION.REFRESH || direction == DIRECTION.SCROLL_TOP) {
+                    holosDiscoverVM.getTrendingStatuses(holosFilter)
+                            .observe(getViewLifecycleOwner(), this::initializeStatusesCommonView);
+                } else {
+                    binding.swipeContainer.setRefreshing(false);
+                }
+            } else if (direction == null || direction == DIRECTION.REFRESH || direction == DIRECTION.SCROLL_TOP) {
+                offset = 0;
+                holosDiscoverVM.searchStatuses(holosFilter, 0)
+                        .observe(getViewLifecycleOwner(), this::initializeStatusesCommonView);
+            } else if (direction == DIRECTION.BOTTOM) {
+                holosDiscoverVM.searchStatuses(holosFilter, offset)
+                        .observe(getViewLifecycleOwner(), statusesBottom -> dealWithPagination(statusesBottom, DIRECTION.BOTTOM, false, true, fetchStatus));
+            } else {
+                binding.swipeContainer.setRefreshing(false);
+                flagLoading = false;
+            }
         }
         else if (search != null) {
             app.fedilab.android.mastodon.client.entities.app.Account.API searchApi = BaseMainActivity.api;
