@@ -2686,4 +2686,23 @@
     <string name="holos_min_boosts">Minimum boosts</string>
     <string name="holos_pin_search">Pin search</string>
     <string name="holos_unpin_search">Unpin search</string>
-    <string name="registrations_closed">Registrations are closed on this instance</string></resources>
+    <string name="registrations_closed">Registrations are closed on this instance</string>
+    <string name="notif_severed_relationships">Lost connections with %1$s</string>
+    <string name="notif_severed_account_suspension">An admin from %1$s has suspended %2$s, which means you can no longer receive updates from them or interact with them.</string>
+    <plurals name="notif_severed_domain_block">
+        <item quantity="one">An admin from %1$s has blocked %2$s, including %3$d of your followers and %4$d account you follow.</item>
+        <item quantity="other">An admin from %1$s has blocked %2$s, including %3$d of your followers and %4$d accounts you follow.</item>
+    </plurals>
+    <plurals name="notif_severed_user_domain_block">
+        <item quantity="one">You have blocked %1$s, removing %2$d of your followers and %3$d account you follow.</item>
+        <item quantity="other">You have blocked %1$s, removing %2$d of your followers and %3$d accounts you follow.</item>
+    </plurals>
+    <string name="notif_display_account_notices">Account notices</string>
+    <string name="notif_moderation_warning">You have received a moderation warning</string>
+    <string name="notif_moderation_warning_none">Your account has received a moderation warning.</string>
+    <string name="notif_moderation_warning_disable">Your account has been disabled.</string>
+    <string name="notif_moderation_warning_mark_statuses_as_sensitive">Some of your posts have been marked as sensitive.</string>
+    <string name="notif_moderation_warning_delete_statuses">Some of your posts have been removed.</string>
+    <string name="notif_moderation_warning_sensitive">Your posts will be marked as sensitive from now on.</string>
+    <string name="notif_moderation_warning_silence">Your account has been limited.</string>
+    <string name="notif_moderation_warning_suspend">Your account has been suspended.</string></resources>

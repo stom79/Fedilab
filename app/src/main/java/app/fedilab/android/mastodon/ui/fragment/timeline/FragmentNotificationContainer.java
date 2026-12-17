@@ -114,6 +114,11 @@ public class FragmentNotificationContainer extends Fragment {
             dialogView.displaySignups.setChecked(true);
             dialogView.displayReports.setChecked(true);
             dialogView.displayCollections.setChecked(true);
+            dialogView.displayAccountNotices.setChecked(true);
+            if (Helper.getCurrentAccount(requireActivity()) == null || !Helper.getCurrentAccount(requireActivity()).admin) {
+                dialogView.displaySignups.setVisibility(View.GONE);
+                dialogView.displayReports.setVisibility(View.GONE);
+            }
             String excludedCategories = sharedpreferences.getString(getString(R.string.SET_EXCLUDED_NOTIFICATIONS_TYPE) + BaseMainActivity.currentUserID + BaseMainActivity.currentInstance, null);
             List<String> excludedCategoriesList = new ArrayList<>();
             if (excludedCategories != null) {
@@ -164,6 +169,11 @@ public class FragmentNotificationContainer extends Fragment {
                             excludedCategoriesList.add("added_to_collection");
                             dialogView.displayCollections.setChecked(false);
                         }
+                        case "moderation_warning" -> {
+                            excludedCategoriesList.add("moderation_warning");
+                            dialogView.displayAccountNotices.setChecked(false);
+                        }
+                        case "severed_relationships" -> excludedCategoriesList.add("severed_relationships");
                     }
                 }
             }
@@ -192,12 +202,20 @@ public class FragmentNotificationContainer extends Fragment {
                     notificationType = "admin.report";
                 } else if (checkedId == R.id.display_collections) {
                     notificationType = "added_to_collection";
+                } else if (checkedId == R.id.display_account_notices) {
+                    notificationType = "moderation_warning";
                 }
                 if (isChecked) {
                     excludedCategoriesList.remove(notificationType);
+                    if (notificationType.equals("moderation_warning")) {
+                        excludedCategoriesList.remove("severed_relationships");
+                    }
                 } else {
                     if (!excludedCategoriesList.contains(notificationType)) {
                         excludedCategoriesList.add(notificationType);
+                    }
+                    if (notificationType.equals("moderation_warning") && !excludedCategoriesList.contains("severed_relationships")) {
+                        excludedCategoriesList.add("severed_relationships");
                     }
                 }
             });

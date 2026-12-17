@@ -296,6 +296,8 @@ public class FragmentMastodonNotification extends Fragment implements Notificati
         excludeType.add("pleroma:emoji_reaction");
         excludeType.add("added_to_collection");
         excludeType.add("collection_update");
+        excludeType.add("severed_relationships");
+        excludeType.add("moderation_warning");
         switch (notificationType) {
             case ALL -> {
                 aggregateNotification = sharedpreferences.getBoolean(getString(R.string.SET_AGGREGATE_NOTIFICATION), true);

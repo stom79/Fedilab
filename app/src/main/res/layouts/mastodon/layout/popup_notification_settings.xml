@@ -132,6 +132,14 @@
                 app:icon="@drawable/ic_baseline_edit_24" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/display_account_notices"
+                style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/notif_display_account_notices"
+                app:icon="@drawable/ic_baseline_warning_24" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/display_signups"
                 style="@style/Widget.Material3.Button.OutlinedButton.Icon"
                 android:layout_width="match_parent"
