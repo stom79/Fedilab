@@ -16,6 +16,8 @@ package app.fedilab.android.ui.fragment;
 
 
 import android.os.Bundle;
+import android.text.Html;
+import android.text.SpannableStringBuilder;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,9 +25,12 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
 
@@ -35,8 +40,10 @@ import app.fedilab.android.mastodon.client.entities.api.JoinMastodonInstance;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
 import app.fedilab.android.mastodon.client.entities.app.Timeline;
 import app.fedilab.android.mastodon.helper.Helper;
+import app.fedilab.android.mastodon.helper.SpannableHelper;
 import app.fedilab.android.mastodon.ui.drawer.InstanceRegAdapter;
 import app.fedilab.android.mastodon.ui.fragment.timeline.FragmentMastodonTimeline;
+import app.fedilab.android.mastodon.viewmodel.mastodon.InstancesVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.JoinInstancesVM;
 
 public class FragmentLoginPickInstanceMastodon extends Fragment implements InstanceRegAdapter.ActionClick {
@@ -129,13 +136,34 @@ public class FragmentLoginPickInstanceMastodon extends Fragment implements Insta
 
     @Override
     public void instance(int position) {
-        if (joinMastodonInstanceList != null) {
+        if (joinMastodonInstanceList != null && binding.loader.getVisibility() != View.VISIBLE) {
             JoinMastodonInstance clickedInstance = joinMastodonInstanceList.get(position);
-            Bundle args = new Bundle();
-            args.putString("instance", clickedInstance.domain);
-            Helper.addFragment(
-                    getParentFragmentManager(), android.R.id.content, new FragmentLoginRegisterMastodon(),
-                    args, null, FragmentLoginRegisterMastodon.class.getName());
+            binding.loader.setVisibility(View.VISIBLE);
+            new ViewModelProvider(requireActivity()).get(InstancesVM.class).getInstanceV2(clickedInstance.domain).observe(requireActivity(), instanceV2 -> {
+                if (binding == null || !isAdded() || getActivity() == null) {
+                    return;
+                }
+                binding.loader.setVisibility(View.GONE);
+                if (instanceV2 != null && instanceV2.registrations != null && Boolean.FALSE.equals(instanceV2.registrations.enabled)) {
+                    AlertDialog.Builder dialogBuilder = new MaterialAlertDialogBuilder(requireActivity());
+                    dialogBuilder.setTitle(R.string.registrations_closed);
+                    if (instanceV2.registrations.message != null) {
+                        dialogBuilder.setMessage(SpannableHelper.trimSpannable(new SpannableStringBuilder(Html.fromHtml(instanceV2.registrations.message))));
+                    }
+                    dialogBuilder.setPositiveButton(R.string.close, (dialog, which) -> dialog.dismiss());
+                    dialogBuilder.show();
+                    return;
+                }
+                if (instanceV2 != null && instanceV2.registrations != null && instanceV2.registrations.oauth) {
+                    FragmentLoginRegisterMastodon.startOauthSignUp(requireActivity(), clickedInstance.domain);
+                    return;
+                }
+                Bundle args = new Bundle();
+                args.putString("instance", clickedInstance.domain);
+                Helper.addFragment(
+                        getParentFragmentManager(), android.R.id.content, new FragmentLoginRegisterMastodon(),
+                        args, null, FragmentLoginRegisterMastodon.class.getName());
+            });
         }
     }
 

@@ -22,6 +22,7 @@ import static app.fedilab.android.activities.LoginActivity.client_secretLogin;
 import static app.fedilab.android.activities.LoginActivity.currentInstanceLogin;
 import static app.fedilab.android.activities.LoginActivity.misskeySessionId;
 import static app.fedilab.android.activities.LoginActivity.requestedAdmin;
+import static app.fedilab.android.activities.LoginActivity.requestedSignUp;
 import static app.fedilab.android.activities.LoginActivity.softwareLogin;
 
 import android.Manifest;
@@ -342,6 +343,7 @@ public class FragmentLoginMain extends Fragment {
     }
 
     private void retrievesClientId(String instance) {
+        requestedSignUp = false;
         String oldInstance = instance;
         if (!instance.startsWith("http://") && !instance.startsWith("https://")) {
             instance = "https://" + instance;

@@ -29,8 +29,12 @@ import android.view.MenuItem;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -60,6 +64,7 @@ public class LoginActivity extends BaseActivity {
     public static Account.API apiLogin;
     public static String currentInstanceLogin, client_idLogin, client_secretLogin, softwareLogin;
     public static boolean requestedAdmin;
+    public static boolean requestedSignUp;
     public static String misskeySessionId;
 
 
@@ -124,8 +129,20 @@ public class LoginActivity extends BaseActivity {
                         account.software = softwareLogin;
                         account.instance = currentInstanceLogin;
                         AccountsVM accountsVM = new ViewModelProvider(LoginActivity.this).get(AccountsVM.class);
-                        accountsVM.getConnectedAccount(currentInstanceLogin, account.token).observe(LoginActivity.this, mastodonAccount -> {
-                            if (mastodonAccount != null) {
+                        accountsVM.getConnectedAccount(currentInstanceLogin, account.token, requestedSignUp).observe(LoginActivity.this, mastodonAccount -> {
+                            if (mastodonAccount != null && requestedSignUp && Boolean.FALSE.equals(mastodonAccount.functional)) {
+                                oauthVM.revokeToken(currentInstanceLogin, account.token, client_idLogin, client_secretLogin);
+                                AlertDialog.Builder dialogBuilder = new MaterialAlertDialogBuilder(LoginActivity.this);
+                                dialogBuilder.setCancelable(false);
+                                dialogBuilder.setPositiveButton(R.string.validate, (dialog, which) -> {
+                                    dialog.dismiss();
+                                    getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+                                });
+                                AlertDialog alertDialog = dialogBuilder.create();
+                                alertDialog.setTitle(getString(R.string.account_created));
+                                alertDialog.setMessage(getString(R.string.account_created_message, currentInstanceLogin));
+                                alertDialog.show();
+                            } else if (mastodonAccount != null) {
                                 account.mastodon_account = mastodonAccount;
                                 account.user_id = mastodonAccount.id;
                                 if (requestedAdmin) {

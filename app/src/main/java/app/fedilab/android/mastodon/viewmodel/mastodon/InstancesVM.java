@@ -52,6 +52,7 @@ public class InstancesVM extends AndroidViewModel {
     private MutableLiveData<EmojiInstance> emojiInstanceMutableLiveData;
     private MutableLiveData<InstanceInfo> instanceInfoMutableLiveData;
     private MutableLiveData<String> vapidMutableLiveData;
+    private MutableLiveData<InstanceV2> instanceV2MutableLiveData;
 
     public InstancesVM(@NonNull Application application) {
         super(application);
@@ -127,7 +128,20 @@ public class InstancesVM extends AndroidViewModel {
                     e.printStackTrace();
                 }
             }
+            InstanceV2 instanceV2 = null;
+            Call<InstanceV2> instanceV2Call = initV2(instance).instanceV2();
+            if (instanceV2Call != null) {
+                try {
+                    Response<InstanceV2> instanceV2Response = instanceV2Call.execute();
+                    if (instanceV2Response.isSuccessful()) {
+                        instanceV2 = instanceV2Response.body();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
             if (instanceInfo.info != null) {
+                instanceInfo.info.instanceV2 = instanceV2;
                 try {
                     new InstanceInfo(getApplication().getApplicationContext()).insertOrUpdate(instanceInfo);
                 } catch (DBException e) {
@@ -135,6 +149,7 @@ public class InstancesVM extends AndroidViewModel {
                 }
             } else {
                 instanceInfo.info = new Instance();
+                instanceInfo.info.instanceV2 = instanceV2;
             }
             //Some values that we must initialize
             if (instanceInfo.info.configuration == null) {
@@ -203,5 +218,29 @@ public class InstancesVM extends AndroidViewModel {
             mainHandler.post(myRunnable);
         }).start();
         return vapidMutableLiveData;
+    }
+
+    public LiveData<InstanceV2> getInstanceV2(@NonNull String instance) {
+        MastodonInstanceService mastodonInstanceV2Service = initV2(instance);
+        instanceV2MutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            InstanceV2 instanceV2 = null;
+            Call<InstanceV2> instanceV2Call = mastodonInstanceV2Service.instanceV2();
+            if (instanceV2Call != null) {
+                try {
+                    Response<InstanceV2> instanceResponse = instanceV2Call.execute();
+                    if (instanceResponse.isSuccessful()) {
+                        instanceV2 = instanceResponse.body();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            InstanceV2 finalInstanceV2 = instanceV2;
+            Runnable myRunnable = () -> instanceV2MutableLiveData.setValue(finalInstanceV2);
+            mainHandler.post(myRunnable);
+        }).start();
+        return instanceV2MutableLiveData;
     }
 }

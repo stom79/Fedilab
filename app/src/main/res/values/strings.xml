@@ -2685,4 +2685,5 @@
     <string name="holos_min_likes">Minimum likes</string>
     <string name="holos_min_boosts">Minimum boosts</string>
     <string name="holos_pin_search">Pin search</string>
-    <string name="holos_unpin_search">Unpin search</string></resources>
+    <string name="holos_unpin_search">Unpin search</string>
+    <string name="registrations_closed">Registrations are closed on this instance</string></resources>

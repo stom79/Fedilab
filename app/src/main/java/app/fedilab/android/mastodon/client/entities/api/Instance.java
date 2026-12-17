@@ -62,6 +62,7 @@ public class Instance implements Serializable {
     public String max_toot_chars;
     @SerializedName("pleroma")
     public Pleroma pleroma;
+    public InstanceV2 instanceV2;
 
     public static String serialize(Instance instance) {
         Gson gson = new Gson();

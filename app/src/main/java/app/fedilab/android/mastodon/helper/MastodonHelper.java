@@ -105,6 +105,13 @@ public class MastodonHelper {
         return sharedPreferences.getInt(_mContext.getString(R.string.SET_NOTIFICATIONS_PER_CALL), NOTIFICATIONS_PER_CALL);
     }
 
+    public static int getApiVersion(Instance instance) {
+        if (instance == null || instance.instanceV2 == null || instance.instanceV2.apiVersions == null) {
+            return 0;
+        }
+        return instance.instanceV2.apiVersions.mastodon;
+    }
+
     /**
      * Returns authorisation URL
      *

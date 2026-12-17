@@ -68,6 +68,11 @@ public interface MastodonAccountsService {
     Call<Account> verify_credentials(
             @Header("Authorization") String token);
 
+    @GET("accounts/verify_credentials")
+    Call<Account> verify_credentials(
+            @Header("Authorization") String token,
+            @Query("allow_nonfunctional") boolean allowNonFunctional);
+
     @Multipart
     @PATCH("accounts/update_credentials")
     Call<Account> update_media(

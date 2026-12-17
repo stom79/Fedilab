@@ -127,11 +127,20 @@ public class AccountsVM extends AndroidViewModel {
      * @return LiveData<Account>
      */
     public LiveData<Account> getConnectedAccount(@NonNull String instance, String token) {
+        return getConnectedAccount(instance, token, false);
+    }
+
+    /**
+     * Get connected account even if not confirmed
+     *
+     * @return LiveData<Account>
+     */
+    public LiveData<Account> getConnectedAccount(@NonNull String instance, String token, boolean allowNonFunctional) {
         MastodonAccountsService mastodonAccountsService = init(instance);
         accountMutableLiveData = new MutableLiveData<>();
         new Thread(() -> {
             Account account = null;
-            Call<Account> accountCall = mastodonAccountsService.verify_credentials(token);
+            Call<Account> accountCall = allowNonFunctional ? mastodonAccountsService.verify_credentials(token, true) : mastodonAccountsService.verify_credentials(token);
             if (accountCall != null) {
                 try {
                     Response<Account> accountResponse = accountCall.execute();
