@@ -2705,4 +2705,6 @@
     <string name="notif_moderation_warning_delete_statuses">Some of your posts have been removed.</string>
     <string name="notif_moderation_warning_sensitive">Your posts will be marked as sensitive from now on.</string>
     <string name="notif_moderation_warning_silence">Your account has been limited.</string>
-    <string name="notif_moderation_warning_suspend">Your account has been suspended.</string></resources>
+    <string name="notif_moderation_warning_suspend">Your account has been suspended.</string>
+    <string name="feed_disabled">This feed has been disabled by your server administrators.</string>
+    <string name="feed_logged_in_only">Only available when logged in.</string></resources>
