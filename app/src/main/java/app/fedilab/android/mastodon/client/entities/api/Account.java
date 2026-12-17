@@ -101,6 +101,8 @@ public class Account implements Serializable {
     public Account moved;
     @SerializedName("role")
     public Role role;
+    @SerializedName("roles")
+    public List<Role> roles;
     public transient RelationShip relationShip;
     public transient String pronouns = null;
 
