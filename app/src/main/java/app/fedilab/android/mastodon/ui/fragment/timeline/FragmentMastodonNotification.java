@@ -555,7 +555,7 @@ public class FragmentMastodonNotification extends Fragment implements Notificati
     private void getCachedNotifications(FragmentMastodonTimeline.DIRECTION direction, boolean fetchingMissing, TimelinesVM.TimelineParams timelineParams) {
 
         if (direction == null) {
-            notificationsVM.getNotificationCache(notificationList, timelineParams)
+            notificationsVM.getNotificationCache(null, timelineParams)
                     .observe(getViewLifecycleOwner(), notificationsCached -> {
                         if (notificationsCached == null || notificationsCached.notifications == null || notificationsCached.notifications.isEmpty()) {
                             getLiveNotifications(null, fetchingMissing, timelineParams, null);
