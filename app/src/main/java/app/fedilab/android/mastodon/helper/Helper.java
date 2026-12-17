@@ -222,6 +222,8 @@ public class Helper {
     public static final String RECEIVE_COMPOSE_ERROR_MESSAGE = "RECEIVE_COMPOSE_ERROR_MESSAGE";
     public static final String RECEIVE_MASTODON_LIST = "RECEIVE_MASTODON_LIST";
     public static final String RECEIVE_REDRAW_PROFILE = "RECEIVE_REDRAW_PROFILE";
+    public static final String RECEIVE_ENDORSEMENT_CHANGED = "RECEIVE_ENDORSEMENT_CHANGED";
+    public static final String ARG_ENDORSED = "ARG_ENDORSED";
 
     public static final String ARG_TIMELINE_TYPE = "ARG_TIMELINE_TYPE";
 

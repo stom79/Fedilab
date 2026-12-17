@@ -251,6 +251,18 @@ public interface MastodonAccountsService {
             @Path("id") String id
     );
 
+    @POST("accounts/{id}/endorse")
+    Call<RelationShip> endorseAccount(
+            @Header("Authorization") String app_token,
+            @Path("id") String id
+    );
+
+    @POST("accounts/{id}/unendorse")
+    Call<RelationShip> unendorseAccount(
+            @Header("Authorization") String app_token,
+            @Path("id") String id
+    );
+
     //User note
     @FormUrlEncoded
     @POST("accounts/{id}/note")

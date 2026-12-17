@@ -1293,12 +1293,12 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
             return true;
         } else if (itemId == R.id.action_endorse) {
             if (relationship != null)
-                if (relationship.endorsed) {
+                if (!relationship.endorsed) {
                     accountsVM.endorse(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, account.id)
-                            .observe(ProfileActivity.this, relationShip -> this.relationship = relationShip);
+                            .observe(ProfileActivity.this, this::endorsementChanged);
                 } else {
                     accountsVM.unendorse(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, account.id)
-                            .observe(ProfileActivity.this, relationShip -> this.relationship = relationShip);
+                            .observe(ProfileActivity.this, this::endorsementChanged);
                 }
             return true;
         } else if (itemId == R.id.action_subscribed_language) {
@@ -1740,6 +1740,26 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
             return true;
         }
         return true;
+    }
+
+    private void endorsementChanged(RelationShip relationShip) {
+        if (relationShip == null) {
+            return;
+        }
+        relationship = relationShip;
+        invalidateOptionsMenu();
+        Bundle args = new Bundle();
+        args.putBoolean(Helper.RECEIVE_ENDORSEMENT_CHANGED, true);
+        args.putBoolean(Helper.ARG_ENDORSED, relationShip.endorsed);
+        args.putSerializable(Helper.ARG_ACCOUNT, account);
+        new CachedBundle(ProfileActivity.this).insertBundle(args, Helper.getCurrentAccount(ProfileActivity.this), bundleId -> {
+            Bundle bundle = new Bundle();
+            bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
+            Intent intentBD = new Intent(Helper.BROADCAST_DATA);
+            intentBD.putExtras(bundle);
+            intentBD.setPackage(BuildConfig.APPLICATION_ID);
+            sendBroadcast(intentBD);
+        });
     }
 
     @Override

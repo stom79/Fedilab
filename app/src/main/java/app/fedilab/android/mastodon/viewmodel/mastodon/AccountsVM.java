@@ -1010,10 +1010,13 @@ public class AccountsVM extends AndroidViewModel {
         MastodonAccountsService mastodonAccountsService = init(instance);
         new Thread(() -> {
             RelationShip relationShip = null;
-            Call<RelationShip> endorseCall = mastodonAccountsService.endorse(token, id);
+            Call<RelationShip> endorseCall = mastodonAccountsService.endorseAccount(token, id);
             if (endorseCall != null) {
                 try {
                     Response<RelationShip> endorseResponse = endorseCall.execute();
+                    if (!endorseResponse.isSuccessful()) {
+                        endorseResponse = mastodonAccountsService.endorse(token, id).execute();
+                    }
                     if (endorseResponse.isSuccessful()) {
                         relationShip = endorseResponse.body();
                     }
@@ -1040,10 +1043,13 @@ public class AccountsVM extends AndroidViewModel {
         new Thread(() -> {
             RelationShip relationShip = null;
             MastodonAccountsService mastodonAccountsService = init(instance);
-            Call<RelationShip> unendorseCall = mastodonAccountsService.unendorse(token, id);
+            Call<RelationShip> unendorseCall = mastodonAccountsService.unendorseAccount(token, id);
             if (unendorseCall != null) {
                 try {
                     Response<RelationShip> unendorseResponse = unendorseCall.execute();
+                    if (!unendorseResponse.isSuccessful()) {
+                        unendorseResponse = mastodonAccountsService.unendorse(token, id).execute();
+                    }
                     if (unendorseResponse.isSuccessful()) {
                         relationShip = unendorseResponse.body();
                     }
