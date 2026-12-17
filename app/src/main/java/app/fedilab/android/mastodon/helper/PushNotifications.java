@@ -105,7 +105,10 @@ public class PushNotifications {
                     notif_status,
                     notif_updates,
                     notif_signup,
-                    notif_report, "all");
+                    notif_report,
+                    notif_mention,
+                    notif_updates,
+                    "all");
             if (pushSubscriptionCall != null) {
                 try {
                     Response<PushSubscription> pushSubscriptionResponse = pushSubscriptionCall.execute();
