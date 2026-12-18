@@ -58,6 +58,7 @@ import app.fedilab.android.mastodon.client.entities.app.PinnedTimeline;
 import app.fedilab.android.mastodon.client.entities.app.Timeline;
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.Helper;
+import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.helper.ThemeHelper;
 import app.fedilab.android.mastodon.ui.drawer.AccountListAdapter;
 import app.fedilab.android.mastodon.ui.drawer.MastodonListAdapter;
@@ -398,16 +399,28 @@ public class MastodonListActivity extends BaseBarActivity implements MastodonLis
             if (isMisskey) {
                 popupAddListBinding.repliesPolicyLabel.setVisibility(View.GONE);
                 popupAddListBinding.repliesPolicySpinner.setVisibility(View.GONE);
+            } else {
+                boolean canBeExclusive = MastodonHelper.getApiVersion(BaseMainActivity.instanceInfo) > 0;
+                if (mastodonListList != null) {
+                    for (MastodonList existingList : mastodonListList) {
+                        if (existingList.exclusive != null) {
+                            canBeExclusive = true;
+                            break;
+                        }
+                    }
+                }
+                popupAddListBinding.exclusive.setVisibility(canBeExclusive ? View.VISIBLE : View.GONE);
             }
             dialogBuilder.setPositiveButton(R.string.validate, (dialog, id) -> {
                 if (popupAddListBinding.addList.getText() != null && popupAddListBinding.addList.getText().toString().trim().length() > 0) {
                     LiveData<MastodonList> createLiveData;
                     String[] policyValues = {"followed", "list", "none"};
                     String selectedPolicy = policyValues[popupAddListBinding.repliesPolicySpinner.getSelectedItemPosition()];
+                    Boolean exclusive = popupAddListBinding.exclusive.getVisibility() == View.VISIBLE ? popupAddListBinding.exclusive.isChecked() : null;
                     if (isMisskey) {
                         createLiveData = misskeyTimelinesVM.createList(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, popupAddListBinding.addList.getText().toString().trim());
                     } else {
-                        createLiveData = timelinesVM.createList(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, popupAddListBinding.addList.getText().toString().trim(), selectedPolicy);
+                        createLiveData = timelinesVM.createList(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, popupAddListBinding.addList.getText().toString().trim(), selectedPolicy, exclusive);
                     }
                     createLiveData.observe(MastodonListActivity.this, newMastodonList -> {
                                 if (mastodonListList == null) {
@@ -468,16 +481,26 @@ public class MastodonListActivity extends BaseBarActivity implements MastodonLis
                     }
                 }
             }
+            if (mastodonList.exclusive != null) {
+                popupAddListBinding.exclusive.setVisibility(View.VISIBLE);
+                popupAddListBinding.exclusive.setChecked(mastodonList.exclusive);
+            }
             dialogBuilder.setPositiveButton(R.string.validate, (dialog, id) -> {
                 if (popupAddListBinding.addList.getText() != null && popupAddListBinding.addList.getText().toString().trim().length() > 0) {
                     LiveData<MastodonList> updateLiveData;
                     String selectedPolicy = policyValues[popupAddListBinding.repliesPolicySpinner.getSelectedItemPosition()];
+                    Boolean exclusive = popupAddListBinding.exclusive.getVisibility() == View.VISIBLE ? popupAddListBinding.exclusive.isChecked() : null;
                     if (isMisskey) {
                         updateLiveData = misskeyTimelinesVM.updateList(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, mastodonList.id, popupAddListBinding.addList.getText().toString().trim());
                     } else {
-                        updateLiveData = timelinesVM.updateList(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, mastodonList.id, popupAddListBinding.addList.getText().toString().trim(), selectedPolicy);
+                        updateLiveData = timelinesVM.updateList(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, mastodonList.id, popupAddListBinding.addList.getText().toString().trim(), selectedPolicy, exclusive);
                     }
                     updateLiveData.observe(MastodonListActivity.this, newMastodonList -> {
+                                if (newMastodonList != null) {
+                                    mastodonList.replies_policy = newMastodonList.replies_policy;
+                                    mastodonList.exclusive = newMastodonList.exclusive;
+                                    invalidateOptionsMenu();
+                                }
                                 if (mastodonListList != null && newMastodonList != null) {
                                     int position = 0;
                                     for (MastodonList mastodonList : mastodonListList) {
@@ -588,6 +611,10 @@ public class MastodonListActivity extends BaseBarActivity implements MastodonLis
             }
         } else {
             getMenuInflater().inflate(R.menu.menu_list, menu);
+            MenuItem muteHome = menu.findItem(R.id.action_user_mute_home);
+            if (muteHome != null && mastodonList != null && Boolean.TRUE.equals(mastodonList.exclusive)) {
+                muteHome.setVisible(false);
+            }
         }
         return true;
     }

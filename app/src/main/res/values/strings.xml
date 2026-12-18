@@ -2711,4 +2711,6 @@
     <string name="revoke_quote">Remove my post from @%1$s\'s post</string>
     <string name="revoke_quote_title">Remove post?</string>
     <string name="revoke_quote_message">This action cannot be undone.</string>
-    <string name="revoke_quote_confirm">Remove post</string></resources>
+    <string name="revoke_quote_confirm">Remove post</string>
+    <string name="list_exclusive">Hide members in Home</string>
+</resources>
