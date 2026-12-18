@@ -76,6 +76,7 @@ public class AboutActivity extends BaseBarActivity {
         binding.aboutThekinrar.setOnClickListener(v -> Helper.openBrowser(AboutActivity.this, "https://instances.social/"));
         binding.aboutLicense.setOnClickListener(v -> Helper.openBrowser(AboutActivity.this, "https://www.gnu.org/licenses/quick-guide-gplv3.fr.html"));
         binding.donateLiberapay.setOnClickListener(v -> Helper.openBrowser(AboutActivity.this, "https://liberapay.com/tom79"));
+        binding.donateKofi.setOnClickListener(v -> Helper.openBrowser(AboutActivity.this, "https://ko-fi.com/tom79"));
         binding.donatePaypal.setOnClickListener(v -> Helper.openBrowser(AboutActivity.this, "https://www.paypal.me/Mastalab"));
 
         binding.aboutVersionCopy.setOnClickListener(v -> {

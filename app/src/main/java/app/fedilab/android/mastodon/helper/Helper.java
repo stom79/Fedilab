@@ -2122,6 +2122,7 @@ public class Helper {
                     if (BuildConfig.DONATIONS) {
                         binding.donationsMethods.setVisibility(View.VISIBLE);
                         binding.donateLiberapay.setOnClickListener(v -> Helper.openBrowser(activity, "https://liberapay.com/tom79"));
+                        binding.donateKofi.setOnClickListener(v -> Helper.openBrowser(activity, "https://ko-fi.com/tom79"));
                         binding.donatePaypal.setOnClickListener(v -> Helper.openBrowser(activity, "https://www.paypal.me/Mastalab"));
                     } else {
                         binding.donationsMethods.setVisibility(View.GONE);

@@ -158,6 +158,16 @@
                 app:icon="@drawable/ic_liberapay"
                 tools:ignore="HardcodedText" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/donate_kofi"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Ko-fi"
+                app:icon="@drawable/baseline_coffee_24"
+                tools:ignore="HardcodedText" />
+
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/donate_paypal"
