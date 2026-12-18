@@ -2707,4 +2707,8 @@
     <string name="notif_moderation_warning_silence">Your account has been limited.</string>
     <string name="notif_moderation_warning_suspend">Your account has been suspended.</string>
     <string name="feed_disabled">This feed has been disabled by your server administrators.</string>
-    <string name="feed_logged_in_only">Only available when logged in.</string></resources>
+    <string name="feed_logged_in_only">Only available when logged in.</string>
+    <string name="revoke_quote">Remove my post from @%1$s\'s post</string>
+    <string name="revoke_quote_title">Remove post?</string>
+    <string name="revoke_quote_message">This action cannot be undone.</string>
+    <string name="revoke_quote_confirm">Remove post</string></resources>

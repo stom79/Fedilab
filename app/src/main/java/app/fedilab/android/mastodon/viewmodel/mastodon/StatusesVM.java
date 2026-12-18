@@ -944,6 +944,92 @@ public class StatusesVM extends AndroidViewModel {
     }
 
     /**
+     * Change who can quote a status
+     *
+     * @param instance    Instance domain of the active account
+     * @param token       Access token of the active account
+     * @param id          String - id of the status
+     * @param quotePolicy String - new quote policy
+     * @return LiveData<Status>
+     */
+    public LiveData<Status> updateQuotePolicy(@NonNull String instance, String token, String id, String quotePolicy) {
+        MastodonStatusesService mastodonStatusesService = init(instance);
+        statusMutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            Call<Status> statusCall = mastodonStatusesService.updateQuotePolicy(token, id, quotePolicy);
+            String errorMessage = null;
+            Status status = null;
+            if (statusCall != null) {
+                try {
+                    Response<Status> statusResponse = statusCall.execute();
+                    if (statusResponse.isSuccessful()) {
+                        status = statusResponse.body();
+                    } else {
+                        errorMessage = Error.getErrorMessage(getApplication(), statusResponse);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    errorMessage = e.getMessage() != null ? e.getMessage() : getApplication().getString(R.string.toast_error);
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            Status finalStatus = status;
+            String finalErrorMessage = errorMessage;
+            Runnable myRunnable = () -> {
+                statusMutableLiveData.setValue(finalStatus);
+                if (finalErrorMessage != null) {
+                    Helper.sendToastMessage(getApplication(), Helper.RECEIVE_TOAST_TYPE_ERROR, finalErrorMessage);
+                }
+            };
+            mainHandler.post(myRunnable);
+        }).start();
+        return statusMutableLiveData;
+    }
+
+    /**
+     * Remove a status from a quote
+     *
+     * @param instance Instance domain of the active account
+     * @param token    Access token of the active account
+     * @param id       String - id of the quoted status
+     * @param quoteId  String - id of the status quoting it
+     * @return LiveData<Status>
+     */
+    public LiveData<Status> revokeQuote(@NonNull String instance, String token, String id, String quoteId) {
+        MastodonStatusesService mastodonStatusesService = init(instance);
+        statusMutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            Call<Status> statusCall = mastodonStatusesService.revokeQuote(token, id, quoteId);
+            String errorMessage = null;
+            Status status = null;
+            if (statusCall != null) {
+                try {
+                    Response<Status> statusResponse = statusCall.execute();
+                    if (statusResponse.isSuccessful()) {
+                        status = statusResponse.body();
+                    } else {
+                        errorMessage = Error.getErrorMessage(getApplication(), statusResponse);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    errorMessage = e.getMessage() != null ? e.getMessage() : getApplication().getString(R.string.toast_error);
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            Status finalStatus = status;
+            String finalErrorMessage = errorMessage;
+            Runnable myRunnable = () -> {
+                statusMutableLiveData.setValue(finalStatus);
+                if (finalErrorMessage != null) {
+                    Helper.sendToastMessage(getApplication(), Helper.RECEIVE_TOAST_TYPE_ERROR, finalErrorMessage);
+                }
+            };
+            mainHandler.post(myRunnable);
+        }).start();
+        return statusMutableLiveData;
+    }
+
+    /**
      * Pin a status by ID
      *
      * @param instance Instance domain of the active account

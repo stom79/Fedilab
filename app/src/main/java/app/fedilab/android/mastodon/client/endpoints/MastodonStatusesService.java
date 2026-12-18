@@ -251,6 +251,23 @@ public interface MastodonStatusesService {
             @Path("id") String id
     );
 
+    //Change who can quote a status
+    @FormUrlEncoded
+    @PUT("statuses/{id}/interaction_policy")
+    Call<Status> updateQuotePolicy(
+            @Header("Authorization") String token,
+            @Path("id") String id,
+            @Field("quote_approval_policy") String quote_approval_policy
+    );
+
+    //Remove a status from a quote
+    @POST("statuses/{id}/quotes/{quote_id}/revoke")
+    Call<Status> revokeQuote(
+            @Header("Authorization") String token,
+            @Path("id") String id,
+            @Path("quote_id") String quote_id
+    );
+
     //Pin a status
     @POST("statuses/{id}/pin")
     Call<Status> pin(
