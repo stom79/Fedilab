@@ -357,7 +357,7 @@ public class ComposeWorker extends Worker {
                                     }
                                     if (dataPost.redraftStatusId != null) {
                                         try {
-                                            mastodonStatusesService.deleteStatus(dataPost.token, dataPost.redraftStatusId).execute();
+                                            mastodonStatusesService.deleteStatus(dataPost.token, dataPost.redraftStatusId, null).execute();
                                         } catch (Exception e) {
                                             e.printStackTrace();
                                         }

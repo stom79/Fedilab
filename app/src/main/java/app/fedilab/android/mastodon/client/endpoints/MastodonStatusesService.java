@@ -149,7 +149,8 @@ public interface MastodonStatusesService {
     @DELETE("statuses/{id}")
     Call<Status> deleteStatus(
             @Header("Authorization") String token,
-            @Path("id") String id
+            @Path("id") String id,
+            @Query("delete_media") Boolean delete_media
     );
 
     //Get parent and child statuses

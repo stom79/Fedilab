@@ -31,6 +31,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import app.fedilab.android.BaseMainActivity;
 import app.fedilab.android.R;
 import app.fedilab.android.mastodon.client.endpoints.MastodonStatusesService;
 import app.fedilab.android.mastodon.client.entities.api.Account;
@@ -395,7 +396,9 @@ public class StatusesVM extends AndroidViewModel {
         MastodonStatusesService mastodonStatusesService = init(instance);
         statusMutableLiveData = new MutableLiveData<>();
         new Thread(() -> {
-            Call<Status> statusCall = mastodonStatusesService.deleteStatus(token, id);
+            //Media must also be deleted (Mastodon 4.4+)
+            Boolean deleteMedia = MastodonHelper.getApiVersion(BaseMainActivity.instanceInfo) >= 6 ? true : null;
+            Call<Status> statusCall = mastodonStatusesService.deleteStatus(token, id, deleteMedia);
             Status status = null;
             if (statusCall != null) {
                 try {
