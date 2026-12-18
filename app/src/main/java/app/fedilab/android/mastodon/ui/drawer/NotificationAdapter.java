@@ -87,6 +87,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private final int TYPE_COLLECTION_UPDATE = 16;
     private final int TYPE_SEVERED_RELATIONSHIPS = 17;
     private final int TYPE_MODERATION_WARNING = 18;
+    private final int TYPE_MOVE = 19;
 
     public FetchMoreCallBack fetchMoreCallBack;
     public boolean reverseTimeline;
@@ -268,6 +269,13 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                         return TYPE_HIDDEN;
                     }
                 }
+                case "move" -> {
+                    if (notification.account != null && notification.account.moved != null) {
+                        return TYPE_MOVE;
+                    } else {
+                        return TYPE_HIDDEN;
+                    }
+                }
                 case "pleroma:emoji_reaction" -> {
                     if (notification.status != null) {
                         return TYPE_REACTION;
@@ -294,7 +302,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         context = parent.getContext();
-        if (viewType == TYPE_FOLLOW || viewType == TYPE_FOLLOW_REQUEST || viewType == TYPE_ADMIN_REPORT || viewType == TYPE_ADMIN_SIGNUP || viewType == TYPE_ADDED_TO_COLLECTION || viewType == TYPE_COLLECTION_UPDATE || viewType == TYPE_SEVERED_RELATIONSHIPS || viewType == TYPE_MODERATION_WARNING) {
+        if (viewType == TYPE_FOLLOW || viewType == TYPE_FOLLOW_REQUEST || viewType == TYPE_ADMIN_REPORT || viewType == TYPE_ADMIN_SIGNUP || viewType == TYPE_ADDED_TO_COLLECTION || viewType == TYPE_COLLECTION_UPDATE || viewType == TYPE_SEVERED_RELATIONSHIPS || viewType == TYPE_MODERATION_WARNING || viewType == TYPE_MOVE) {
             DrawerFollowBinding itemBinding = DrawerFollowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
             return new ViewHolderFollow(itemBinding);
         } else if (viewType == TYPE_FILERED) {
@@ -317,7 +325,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             return;
         }
         int itemViewType = getItemViewType(position);
-        if (itemViewType == TYPE_FOLLOW || itemViewType == TYPE_FOLLOW_REQUEST || itemViewType == TYPE_ADMIN_REPORT || itemViewType == TYPE_ADMIN_SIGNUP || itemViewType == TYPE_ADDED_TO_COLLECTION || itemViewType == TYPE_COLLECTION_UPDATE || itemViewType == TYPE_SEVERED_RELATIONSHIPS || itemViewType == TYPE_MODERATION_WARNING) {
+        if (itemViewType == TYPE_FOLLOW || itemViewType == TYPE_FOLLOW_REQUEST || itemViewType == TYPE_ADMIN_REPORT || itemViewType == TYPE_ADMIN_SIGNUP || itemViewType == TYPE_ADDED_TO_COLLECTION || itemViewType == TYPE_COLLECTION_UPDATE || itemViewType == TYPE_SEVERED_RELATIONSHIPS || itemViewType == TYPE_MODERATION_WARNING || itemViewType == TYPE_MOVE) {
             ViewHolderFollow holderFollow = (ViewHolderFollow) viewHolder;
             SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
             if (sharedpreferences.getBoolean(context.getString(R.string.SET_CARDVIEW), false)) {
@@ -333,6 +341,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
             holderFollow.binding.rejectButton.setVisibility(View.GONE);
             holderFollow.binding.acceptButton.setVisibility(View.GONE);
+            holderFollow.binding.cardviewContainer.setOnClickListener(null);
             switch (itemViewType) {
                 case TYPE_FOLLOW_REQUEST -> {
                     holderFollow.binding.rejectButton.setVisibility(View.VISIBLE);
@@ -375,6 +384,20 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 case TYPE_MODERATION_WARNING -> {
                     holderFollow.binding.title.setText(getModerationWarningText(notification.moderation_warning));
                     holderFollow.binding.cardviewContainer.setOnClickListener(v -> Helper.openBrowser(context, "https://" + BaseMainActivity.currentInstance + "/disputes/strikes/" + notification.moderation_warning.id));
+                }
+                case TYPE_MOVE -> {
+                    holderFollow.binding.title.setText(context.getString(R.string.account_moved_to, notification.account.acct, "@" + notification.account.moved.acct));
+                    holderFollow.binding.cardviewContainer.setOnClickListener(v -> {
+                        Intent intent = new Intent(context, ProfileActivity.class);
+                        Bundle args = new Bundle();
+                        args.putSerializable(Helper.ARG_ACCOUNT, notification.account.moved);
+                        new CachedBundle(context).insertBundle(args, Helper.getCurrentAccount(context), bundleId -> {
+                            Bundle bundle = new Bundle();
+                            bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
+                            intent.putExtras(bundle);
+                            context.startActivity(intent);
+                        });
+                    });
                 }
                 default -> holderFollow.binding.title.setText(R.string.follow);
             }

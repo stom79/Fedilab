@@ -298,6 +298,7 @@ public class FragmentMastodonNotification extends Fragment implements Notificati
         excludeType.add("collection_update");
         excludeType.add("severed_relationships");
         excludeType.add("moderation_warning");
+        excludeType.add("move");
         switch (notificationType) {
             case ALL -> {
                 aggregateNotification = sharedpreferences.getBoolean(getString(R.string.SET_AGGREGATE_NOTIFICATION), true);

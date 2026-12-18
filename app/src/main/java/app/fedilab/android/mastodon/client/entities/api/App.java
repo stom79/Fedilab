@@ -32,6 +32,4 @@ public class App implements Serializable {
     public String client_id;
     @SerializedName("client_secret")
     public String client_secret;
-    @SerializedName("vapid_key")
-    public String vapid_key;
 }

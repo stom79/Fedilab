@@ -310,6 +310,8 @@ public class ReorderTimelinesActivity extends BaseBarActivity implements OnStart
                                         sendBroadcast(intentBD);
                                     });
                                 });
+                            } else if (response.code() == 401 || response.code() == 422) {
+                                runOnUiThread(() -> Toasty.warning(ReorderTimelinesActivity.this, getString(R.string.feed_logged_in_only), Toast.LENGTH_LONG).show());
                             } else {
                                 runOnUiThread(() -> Toasty.warning(ReorderTimelinesActivity.this, getString(R.string.toast_instance_unavailable), Toast.LENGTH_LONG).show());
                             }
