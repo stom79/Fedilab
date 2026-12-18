@@ -53,6 +53,8 @@ public class Announcement {
     public List<Emoji> emojis;
     @SerializedName("reactions")
     public List<Reaction> reactions;
+    @SerializedName("reactions_allowed")
+    public Boolean reactions_allowed;
 
 
     public synchronized Spannable getSpanContent(Context context, WeakReference<View> viewWeakReference) {
