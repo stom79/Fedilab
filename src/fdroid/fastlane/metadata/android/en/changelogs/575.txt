@@ -1,0 +1,30 @@
+Added:
+- Sign up through the instance web page
+- Change who can quote a message after posting
+- Remove a quote of your message
+- Exclusive lists
+- Blur filter action
+- Remove a follower from their profile
+- Remove avatar and header
+- Separate toggle for quote notifications
+- Push notifications for quotes
+- Notifications for moves, moderation warnings and severed relationships
+- Role badges on profiles
+- Load more replies found by the server in threads
+- Memorial badge on profiles
+- Feature a hashtag on profile from its timeline
+
+Improved:
+- Show filtered keywords and author
+- Delete media immediately with deleted messages
+- Explain why a timeline is empty when login is required
+- Hide announcement reactions when disabled by the admin
+- Show "Handle unavailable" for unverified handles
+
+Fixed:
+- Fix featuring accounts on profile
+- Fix searches made only of "#"
+- Fix messages hidden by media blur filters
+- Fix the notification badge counting cached notifications
+- Fix accounts of the same instance split into several groups
+- Fix profile links opening the wrong account
