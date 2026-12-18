@@ -29,8 +29,10 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -62,6 +64,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.AppCompatTextView;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.content.ContextCompat;
@@ -325,12 +329,57 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
     }
 
 
+    private void displayRoles(Account account) {
+        int templateIndex = binding.accountUnContainer.indexOfChild(binding.accountRole);
+        while (binding.accountUnContainer.getChildCount() > templateIndex + 1) {
+            binding.accountUnContainer.removeViewAt(templateIndex + 1);
+        }
+        List<Account.Role> roles = new ArrayList<>();
+        if (account.roles != null) {
+            for (Account.Role role : account.roles) {
+                if (role != null && role.name != null && !role.name.trim().isEmpty()) {
+                    roles.add(role);
+                }
+            }
+        }
+        if (roles.isEmpty() && account.role != null && account.role.highlighted) {
+            roles.add(account.role);
+        }
+        binding.accountRole.setVisibility(roles.isEmpty() ? View.GONE : View.VISIBLE);
+        for (int i = 0; i < roles.size(); i++) {
+            Account.Role role = roles.get(i);
+            AppCompatTextView roleView;
+            if (i == 0) {
+                roleView = binding.accountRole;
+            } else {
+                roleView = new AppCompatTextView(ProfileActivity.this);
+                LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                params.gravity = Gravity.CENTER_VERTICAL;
+                params.setMarginStart((int) Helper.convertDpToPixel(5, ProfileActivity.this));
+                roleView.setLayoutParams(params);
+                binding.accountUnContainer.addView(roleView);
+            }
+            int color = ThemeHelper.getAttColor(ProfileActivity.this, R.attr.colorPrimary);
+            if (role.color != null && !role.color.isEmpty()) {
+                try {
+                    color = Color.parseColor(role.color);
+                } catch (Exception ignored) {
+                }
+            }
+            Drawable border = ContextCompat.getDrawable(ProfileActivity.this, R.drawable.blue_border);
+            if (border instanceof GradientDrawable) {
+                border = border.mutate();
+                ((GradientDrawable) border).setStroke((int) Helper.convertDpToPixel(1, ProfileActivity.this), color);
+            }
+            roleView.setBackground(border);
+            roleView.setTextColor(color);
+            roleView.setText(role.name);
+        }
+    }
+
     private void updateViewWithNewData(Account account) {
         if (account != null) {
-            if (account.role != null && account.role.highlighted) {
-                binding.accountRole.setText(account.role.name);
-                binding.accountRole.setVisibility(View.VISIBLE);
-            }
+            displayRoles(account);
             if (binding.accountTabLayout.getTabCount() > 2) {
                 TabLayout.Tab statusTab = binding.accountTabLayout.getTabAt(0);
                 TabLayout.Tab followingTab = binding.accountTabLayout.getTabAt(1);
@@ -591,7 +640,12 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
         if (account.bot) {
             binding.accountBot.setVisibility(View.VISIBLE);
         }
-        if (account.acct != null) {
+        if (account.memorial) {
+            binding.accountMemorial.setVisibility(View.VISIBLE);
+        }
+        if (account.invalid_handle) {
+            setTitle(getString(R.string.invalid_handle));
+        } else if (account.acct != null) {
             setTitle(account.acct);
         }
 
@@ -659,8 +713,11 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
                         new WeakReference<>(binding.accountDn)),
                 TextView.BufferType.SPANNABLE);
 
-        binding.accountUn.setText(String.format("@%s", account.acct));
+        binding.accountUn.setText(account.getDisplayAcct(ProfileActivity.this));
         binding.accountUn.setOnLongClickListener(v -> {
+            if (account.invalid_handle) {
+                return false;
+            }
             ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             String account_id = account.acct;
             if (account_id.split("@").length == 1)
@@ -1079,6 +1136,9 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
                 if (relationship.blocking) {
                     menu.findItem(R.id.action_block).setTitle(R.string.action_unblock);
                 }
+                if (relationship.followed_by && !isOwner && !isMisskey) {
+                    menu.findItem(R.id.action_remove_follower).setVisible(true);
+                }
                 if (relationship.muting) {
                     menu.findItem(R.id.action_mute).setTitle(R.string.action_unmute);
                 }
@@ -1293,12 +1353,12 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
             return true;
         } else if (itemId == R.id.action_endorse) {
             if (relationship != null)
-                if (relationship.endorsed) {
+                if (!relationship.endorsed) {
                     accountsVM.endorse(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, account.id)
-                            .observe(ProfileActivity.this, relationShip -> this.relationship = relationShip);
+                            .observe(ProfileActivity.this, this::endorsementChanged);
                 } else {
                     accountsVM.unendorse(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, account.id)
-                            .observe(ProfileActivity.this, relationShip -> this.relationship = relationShip);
+                            .observe(ProfileActivity.this, this::endorsementChanged);
                 }
             return true;
         } else if (itemId == R.id.action_subscribed_language) {
@@ -1664,6 +1724,22 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
                 dialog.dismiss();
             });
             builderInner.show();
+        } else if (itemId == R.id.action_remove_follower) {
+            AlertDialog.Builder builderInner = new MaterialAlertDialogBuilder(ProfileActivity.this);
+            builderInner.setTitle(R.string.remove_follower_title);
+            builderInner.setMessage(getString(R.string.remove_follower_message, "@" + account.acct));
+            builderInner.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
+            builderInner.setPositiveButton(R.string.remove_follower, (dialog, which) -> {
+                accountsVM.removeFromFollowers(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, account.id)
+                        .observe(ProfileActivity.this, relationShip -> {
+                            if (relationShip != null) {
+                                this.relationship = relationShip;
+                                updateAccount();
+                            }
+                        });
+                dialog.dismiss();
+            });
+            builderInner.show();
         } else if (itemId == R.id.action_export_following) {
             Toasty.info(ProfileActivity.this, getString(R.string.export_following), Toast.LENGTH_SHORT).show();
             new Thread(() -> {
@@ -1740,6 +1816,26 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
             return true;
         }
         return true;
+    }
+
+    private void endorsementChanged(RelationShip relationShip) {
+        if (relationShip == null) {
+            return;
+        }
+        relationship = relationShip;
+        invalidateOptionsMenu();
+        Bundle args = new Bundle();
+        args.putBoolean(Helper.RECEIVE_ENDORSEMENT_CHANGED, true);
+        args.putBoolean(Helper.ARG_ENDORSED, relationShip.endorsed);
+        args.putSerializable(Helper.ARG_ACCOUNT, account);
+        new CachedBundle(ProfileActivity.this).insertBundle(args, Helper.getCurrentAccount(ProfileActivity.this), bundleId -> {
+            Bundle bundle = new Bundle();
+            bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
+            Intent intentBD = new Intent(Helper.BROADCAST_DATA);
+            intentBD.putExtras(bundle);
+            intentBD.setPackage(BuildConfig.APPLICATION_ID);
+            sendBroadcast(intentBD);
+        });
     }
 
     @Override

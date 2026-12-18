@@ -72,6 +72,18 @@
                 app:layout_constraintEnd_toEndOf="@id/banner_pp_container"
                 app:layout_constraintTop_toBottomOf="@id/banner_pp_container" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/header_remove"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="@string/remove_image"
+                android:visibility="gone"
+                app:icon="@drawable/ic_baseline_delete_24"
+                app:layout_constraintEnd_toStartOf="@id/header_select"
+                app:layout_constraintTop_toTopOf="@id/header_select" />
+
             <com.google.android.material.divider.MaterialDivider
                 android:id="@+id/header_bottom_divider"
                 android:layout_width="match_parent"
@@ -122,6 +134,17 @@
                 app:icon="@drawable/ic_menu_gallery"
                 app:layout_constraintBottom_toBottomOf="@id/account_pp_container"
                 app:layout_constraintStart_toEndOf="@id/account_pp_container" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/avatar_remove"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/remove_image"
+                android:visibility="gone"
+                app:icon="@drawable/ic_baseline_delete_24"
+                app:layout_constraintBottom_toTopOf="@id/avatar_select"
+                app:layout_constraintStart_toStartOf="@id/avatar_select" />
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/display_name"

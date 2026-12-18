@@ -59,6 +59,7 @@ import app.fedilab.android.activities.MainActivity;
 import app.fedilab.android.databinding.FragmentPaginationBinding;
 import app.fedilab.android.mastodon.client.entities.api.Account;
 import app.fedilab.android.mastodon.client.entities.api.Attachment;
+import app.fedilab.android.mastodon.client.entities.api.InstanceV2;
 import app.fedilab.android.mastodon.client.entities.api.Pagination;
 import app.fedilab.android.mastodon.client.entities.api.Status;
 import app.fedilab.android.mastodon.client.entities.api.Statuses;
@@ -1027,6 +1028,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
             if (statuses != null && statuses.errorCode != 0 && timelineType == Timeline.TimeLineEnum.BUBBLE) {
                 hideBubbleTimeline();
             }
+            binding.noActionText.setText(getEmptyFeedText(statuses));
             binding.noAction.setVisibility(View.VISIBLE);
             return;
         } else if (timelineType == Timeline.TimeLineEnum.ART) {
@@ -1529,6 +1531,39 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                 }
             }
         }
+    }
+
+    private int getEmptyFeedText(Statuses statuses) {
+        if (timelineType == Timeline.TimeLineEnum.REMOTE && statuses != null && (statuses.errorCode == 401 || statuses.errorCode == 403 || statuses.errorCode == 422)) {
+            return R.string.feed_logged_in_only;
+        }
+        if (BaseMainActivity.instanceInfo == null || BaseMainActivity.instanceInfo.instanceV2 == null || BaseMainActivity.instanceInfo.instanceV2.configuration == null || BaseMainActivity.instanceInfo.instanceV2.configuration.timelinesAccess == null) {
+            return R.string.no_status;
+        }
+        InstanceV2.TimelinesAccess timelinesAccess = BaseMainActivity.instanceInfo.instanceV2.configuration.timelinesAccess;
+        InstanceV2.FeedAccess feedAccess = null;
+        boolean localOnly = false;
+        boolean remoteOnly = false;
+        switch (timelineType) {
+            case LOCAL -> {
+                feedAccess = timelinesAccess.liveFeeds;
+                localOnly = true;
+            }
+            case PUBLIC -> {
+                feedAccess = timelinesAccess.liveFeeds;
+                remoteOnly = true;
+            }
+            case TAG, ART -> feedAccess = timelinesAccess.hashtagFeeds;
+        }
+        if (feedAccess == null) {
+            return R.string.no_status;
+        }
+        boolean localDisabled = "disabled".equals(feedAccess.local);
+        boolean remoteDisabled = "disabled".equals(feedAccess.remote);
+        if ((localOnly && localDisabled) || (remoteOnly && remoteDisabled) || (localDisabled && remoteDisabled)) {
+            return R.string.feed_disabled;
+        }
+        return R.string.no_status;
     }
 
     private String nextId(String id) {

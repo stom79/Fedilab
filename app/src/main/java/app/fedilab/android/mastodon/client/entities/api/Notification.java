@@ -39,9 +39,14 @@ public class Notification {
     public Status status;
     @SerializedName("collection")
     public Collection collection;
+    @SerializedName("event")
+    public RelationshipSeveranceEvent event;
+    @SerializedName("moderation_warning")
+    public AccountWarning moderation_warning;
     @SerializedName("cached")
     public boolean cached;
     public Filter filteredByApp;
+    public List<String> filteredKeywords;
     public PositionFetchMore positionFetchMore = PositionFetchMore.BOTTOM;
     public List<Notification> relatedNotifications;
     public String group_key;
@@ -90,6 +95,30 @@ public class Notification {
     public enum PositionFetchMore {
         TOP,
         BOTTOM
+    }
+
+    public static class RelationshipSeveranceEvent {
+        @SerializedName("id")
+        public String id;
+        @SerializedName("type")
+        public String type;
+        @SerializedName("purged")
+        public boolean purged;
+        @SerializedName("target_name")
+        public String target_name;
+        @SerializedName("followers_count")
+        public int followers_count;
+        @SerializedName("following_count")
+        public int following_count;
+    }
+
+    public static class AccountWarning {
+        @SerializedName("id")
+        public String id;
+        @SerializedName("action")
+        public String action;
+        @SerializedName("text")
+        public String text;
     }
 
 }

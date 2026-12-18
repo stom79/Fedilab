@@ -1405,6 +1405,7 @@
     <string name="SET_NOTIF_ADMIN_SIGNUP" translatable="false">SET_NOTIF_ADMIN_SIGNUP</string>
     <string name="SET_NOTIF_ADMIN_REPORT" translatable="false">SET_NOTIF_ADMIN_REPORT</string>
     <string name="SET_NOTIF_COLLECTION" translatable="false">SET_NOTIF_COLLECTION</string>
+    <string name="SET_NOTIF_QUOTE" translatable="false">SET_NOTIF_QUOTE</string>
     <string name="SET_FONT_SCALE" translatable="false">SET_FONT_SCALE</string>
     <string name="SET_MAX_INDENTATION" translatable="false">SET_MAX_INDENTATION</string>
     <string name="SET_FONT_SCALE_INT" translatable="false">SET_FONT_SCALE_INT</string>
@@ -2173,6 +2174,8 @@
     <string name="hide_completely">Hide completely</string>
     <string name="hide_with_warning_description">Hide the filtered content behind a warning mentioning the filter\'s title</string>
     <string name="hide_completely_description">Completely hide the filtered content, behaving as if it did not exist</string>
+    <string name="hide_media_with_warning">Hide media with a warning</string>
+    <string name="hide_media_with_warning_description">Hide media behind a warning, without hiding the text itself</string>
     <string name="context_home_list">Home and lists</string>
     <string name="title">Title</string>
     <string name="keyword_or_phrase">Keyword or phrase</string>
@@ -2577,6 +2580,7 @@
     <string name="kw_battery">battery, optimization, background, power</string>
     <string name="kw_notif_follow">follow, follower</string>
     <string name="kw_notif_mention">mention, reply</string>
+    <string name="kw_notif_quote">quote</string>
     <string name="kw_notif_fav">favourite, favorite, like</string>
     <string name="kw_notif_boost">boost, reblog</string>
     <string name="kw_notif_poll">poll, vote</string>
@@ -2685,4 +2689,45 @@
     <string name="holos_min_likes">Minimum likes</string>
     <string name="holos_min_boosts">Minimum boosts</string>
     <string name="holos_pin_search">Pin search</string>
-    <string name="holos_unpin_search">Unpin search</string></resources>
+    <string name="holos_unpin_search">Unpin search</string>
+    <string name="registrations_closed">Registrations are closed on this instance</string>
+    <string name="notif_severed_relationships">Lost connections with %1$s</string>
+    <string name="notif_severed_account_suspension">An admin from %1$s has suspended %2$s, which means you can no longer receive updates from them or interact with them.</string>
+    <plurals name="notif_severed_domain_block">
+        <item quantity="one">An admin from %1$s has blocked %2$s, including %3$d of your followers and %4$d account you follow.</item>
+        <item quantity="other">An admin from %1$s has blocked %2$s, including %3$d of your followers and %4$d accounts you follow.</item>
+    </plurals>
+    <plurals name="notif_severed_user_domain_block">
+        <item quantity="one">You have blocked %1$s, removing %2$d of your followers and %3$d account you follow.</item>
+        <item quantity="other">You have blocked %1$s, removing %2$d of your followers and %3$d accounts you follow.</item>
+    </plurals>
+    <string name="notif_display_account_notices">Account notices</string>
+    <string name="notif_moderation_warning">You have received a moderation warning</string>
+    <string name="notif_moderation_warning_none">Your account has received a moderation warning.</string>
+    <string name="notif_moderation_warning_disable">Your account has been disabled.</string>
+    <string name="notif_moderation_warning_mark_statuses_as_sensitive">Some of your posts have been marked as sensitive.</string>
+    <string name="notif_moderation_warning_delete_statuses">Some of your posts have been removed.</string>
+    <string name="notif_moderation_warning_sensitive">Your posts will be marked as sensitive from now on.</string>
+    <string name="notif_moderation_warning_silence">Your account has been limited.</string>
+    <string name="notif_moderation_warning_suspend">Your account has been suspended.</string>
+    <string name="feed_disabled">This feed has been disabled by your server administrators.</string>
+    <string name="feed_logged_in_only">Only available when logged in.</string>
+    <string name="revoke_quote">Remove my post from @%1$s\'s post</string>
+    <string name="revoke_quote_title">Remove post?</string>
+    <string name="revoke_quote_message">This action cannot be undone.</string>
+    <string name="revoke_quote_confirm">Remove post</string>
+    <string name="list_exclusive">Hide members in Home</string>
+    <string name="set_notif_quote">Notify when someone quotes you</string>
+    <string name="filtered_details" translatable="false">%1$s (%2$s)</string>
+    <string name="remove_follower">Remove follower</string>
+    <string name="remove_follower_title">Remove follower?</string>
+    <string name="remove_follower_message">%1$s will stop following you. Are you sure you want to proceed?</string>
+    <string name="remove_image">Remove image</string>
+    <string name="delete_image_title">Delete image?</string>
+    <string name="delete_image_message">Are you sure you want to delete this image? This action can’t be undone.</string>
+    <string name="more_replies_found">More replies found</string>
+    <string name="more_replies_show">Show</string>
+    <string name="new_replies_loaded">New replies loaded</string>
+    <string name="account_in_memoriam">In Memoriam</string>
+    <string name="invalid_handle">Handle unavailable</string>
+</resources>

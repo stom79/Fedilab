@@ -92,6 +92,8 @@ public interface MastodonNotificationsService {
             @Field("data[alerts][update]") boolean update,
             @Field("data[alerts][admin.sign_up]") boolean admin_sign_up,
             @Field("data[alerts][admin.report]") boolean admin_report,
+            @Field("data[alerts][quote]") boolean quote,
+            @Field("data[alerts][quoted_update]") boolean quoted_update,
             @Field("data[policy]") String policy
 
     );

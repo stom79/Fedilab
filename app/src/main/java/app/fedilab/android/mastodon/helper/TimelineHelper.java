@@ -151,6 +151,9 @@ public class TimelineHelper {
 
         // Apply filters to statuses (inverted loop order for early exit)
         for (Status status : statuses) {
+            unblurMedia(status);
+            status.filteredByApp = null;
+            status.filteredKeywords = null;
             // Skip user's own statuses
             if (status.account.id.equals(MainActivity.currentUserID)) {
                 continue;
@@ -162,6 +165,7 @@ public class TimelineHelper {
             List<Attachment> mediaAttachments = status.reblog != null ? status.reblog.media_attachments : status.media_attachments;
 
             // Check against all compiled filters
+            boolean blurMatched = false;
             for (CompiledFilter compiledFilter : compiledFilters) {
                 boolean matched = false;
 
@@ -177,45 +181,35 @@ public class TimelineHelper {
                 }
 
                 // Check keywords (content, spoiler, media) if not already matched by status ID
+                List<String> matchedKeywords = new ArrayList<>();
                 if (!matched) {
-                    // Check content
-                    for (Pattern pattern : compiledFilter.patterns) {
-                        if (pattern.matcher(content).find()) {
-                            matched = true;
-                            break;
-                        }
+                    addMatchedKeywords(compiledFilter, content, matchedKeywords);
+                    if (spoilerText != null) {
+                        addMatchedKeywords(compiledFilter, spoilerText, matchedKeywords);
                     }
-
-                    // Check spoiler text
-                    if (!matched && spoilerText != null) {
-                        for (Pattern pattern : compiledFilter.patterns) {
-                            if (pattern.matcher(spoilerText).find()) {
-                                matched = true;
-                                break;
-                            }
-                        }
-                    }
-
-                    // Check media attachments
-                    if (!matched && mediaAttachments != null && !mediaAttachments.isEmpty()) {
+                    if (mediaAttachments != null) {
                         for (Attachment attachment : mediaAttachments) {
                             if (attachment.description != null) {
-                                for (Pattern pattern : compiledFilter.patterns) {
-                                    if (pattern.matcher(attachment.description).find()) {
-                                        matched = true;
-                                        break;
-                                    }
-                                }
-                                if (matched) break;
+                                addMatchedKeywords(compiledFilter, attachment.description, matchedKeywords);
                             }
                         }
                     }
+                    matched = !matchedKeywords.isEmpty();
                 }
 
                 if (matched) {
+                    // Blur only applies if no other filter hides the status
+                    if (compiledFilter.filter.filter_action.equalsIgnoreCase("blur")) {
+                        blurMatched = true;
+                        continue;
+                    }
                     status.filteredByApp = compiledFilter.filter;
+                    status.filteredKeywords = matchedKeywords;
                     break; // Stop checking other filters for this status
                 }
+            }
+            if (blurMatched && status.filteredByApp == null) {
+                blurMedia(status);
             }
         }
 
@@ -330,6 +324,52 @@ public class TimelineHelper {
     }
 
     /**
+     * Add filter keywords found in a text
+     */
+    private static void addMatchedKeywords(CompiledFilter compiledFilter, String text, List<String> matchedKeywords) {
+        for (int i = 0; i < compiledFilter.patterns.size(); i++) {
+            String keyword = compiledFilter.filter.keywords.get(i).keyword;
+            if (!matchedKeywords.contains(keyword) && compiledFilter.patterns.get(i).matcher(text).find()) {
+                matchedKeywords.add(keyword);
+            }
+        }
+    }
+
+    /**
+     * Mark media as sensitive for a blur filter
+     */
+    private static void blurMedia(Status status) {
+        Status statusToDeal = status.reblog != null ? status.reblog : status;
+        if (!statusToDeal.sensitive && statusToDeal.media_attachments != null && !statusToDeal.media_attachments.isEmpty()) {
+            statusToDeal.sensitive = true;
+            status.isBlurredByFilter = true;
+        }
+    }
+
+    /**
+     * Restore media sensitivity changed by a blur filter
+     */
+    private static void unblurMedia(Status status) {
+        if (status.isBlurredByFilter) {
+            Status statusToDeal = status.reblog != null ? status.reblog : status;
+            statusToDeal.sensitive = false;
+            status.isBlurredByFilter = false;
+        }
+    }
+
+    /**
+     * Add a filter keyword to a notification
+     */
+    private static void addFilteredKeyword(Notification notification, String keyword) {
+        if (notification.filteredKeywords == null) {
+            notification.filteredKeywords = new ArrayList<>();
+        }
+        if (!notification.filteredKeywords.contains(keyword)) {
+            notification.filteredKeywords.add(keyword);
+        }
+    }
+
+    /**
      * Helper class to hold precompiled filter patterns
      */
     private static class CompiledFilter {
@@ -363,6 +403,13 @@ public class TimelineHelper {
                 return notifications;
             }
             BaseMainActivity.filterFetchedRetry++;
+        }
+        if (notifications != null) {
+            for (Notification notification : notifications) {
+                if (notification.status != null) {
+                    unblurMedia(notification.status);
+                }
+            }
         }
         //If there are filters:
         if (BaseMainActivity.mainFilters != null && !BaseMainActivity.mainFilters.isEmpty() && notifications != null && !notifications.isEmpty()) {
@@ -404,6 +451,9 @@ public class TimelineHelper {
                             if (m.find()) {
                                 if (filter.filter_action.equalsIgnoreCase("warn")) {
                                     notification.filteredByApp = filter;
+                                    addFilteredKeyword(notification, filterKeyword.keyword);
+                                } else if (filter.filter_action.equalsIgnoreCase("blur")) {
+                                    blurMedia(notification.status);
                                 } else {
                                     notificationToRemove.add(notification);
                                 }
@@ -419,6 +469,9 @@ public class TimelineHelper {
                                 if (ms.find()) {
                                     if (filter.filter_action.equalsIgnoreCase("warn")) {
                                         notification.filteredByApp = filter;
+                                        addFilteredKeyword(notification, filterKeyword.keyword);
+                                    } else if (filter.filter_action.equalsIgnoreCase("blur")) {
+                                        blurMedia(notification.status);
                                     } else {
                                         notificationToRemove.add(notification);
                                     }

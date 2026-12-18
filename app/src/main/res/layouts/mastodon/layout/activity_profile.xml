@@ -216,6 +216,16 @@
                         android:visibility="gone" />
 
                     <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/account_memorial"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/blue_border"
+                        android:text="@string/account_in_memoriam"
+                        android:textColor="?colorPrimary"
+                        android:visibility="gone" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/temp_mute"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

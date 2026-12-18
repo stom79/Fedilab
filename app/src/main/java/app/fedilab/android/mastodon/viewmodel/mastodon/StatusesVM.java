@@ -30,11 +30,15 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import app.fedilab.android.BaseMainActivity;
 import app.fedilab.android.R;
 import app.fedilab.android.mastodon.client.endpoints.MastodonStatusesService;
 import app.fedilab.android.mastodon.client.entities.api.Account;
 import app.fedilab.android.mastodon.client.entities.api.Accounts;
+import app.fedilab.android.mastodon.client.entities.api.AsyncRefresh;
 import app.fedilab.android.mastodon.client.entities.api.Attachment;
 import app.fedilab.android.mastodon.client.entities.api.Card;
 import app.fedilab.android.mastodon.client.entities.api.Context;
@@ -395,7 +399,9 @@ public class StatusesVM extends AndroidViewModel {
         MastodonStatusesService mastodonStatusesService = init(instance);
         statusMutableLiveData = new MutableLiveData<>();
         new Thread(() -> {
-            Call<Status> statusCall = mastodonStatusesService.deleteStatus(token, id);
+            //Media must also be deleted (Mastodon 4.4+)
+            Boolean deleteMedia = MastodonHelper.getApiVersion(BaseMainActivity.instanceInfo) >= 6 ? true : null;
+            Call<Status> statusCall = mastodonStatusesService.deleteStatus(token, id, deleteMedia);
             Status status = null;
             if (statusCall != null) {
                 try {
@@ -445,6 +451,16 @@ public class StatusesVM extends AndroidViewModel {
                         if (context != null) {
                             TimelineHelper.filterStatus(getApplication().getApplicationContext(), context.descendants, Timeline.TimeLineEnum.CONTEXT);
                             TimelineHelper.filterStatus(getApplication().getApplicationContext(), context.ancestors, Timeline.TimeLineEnum.CONTEXT);
+                            //Remote replies fetched by the server (Mastodon 4.5+)
+                            String asyncRefresh = contextResponse.headers().get("Mastodon-Async-Refresh");
+                            if (asyncRefresh != null) {
+                                Matcher idMatcher = Pattern.compile("id=\"([^\"]+)\"").matcher(asyncRefresh);
+                                Matcher retryMatcher = Pattern.compile("retry=(\\d+)").matcher(asyncRefresh);
+                                if (idMatcher.find()) {
+                                    context.asyncRefreshId = idMatcher.group(1);
+                                    context.asyncRefreshRetry = retryMatcher.find() ? Integer.parseInt(retryMatcher.group(1)) : 3;
+                                }
+                            }
                         }
 
                     }
@@ -458,6 +474,38 @@ public class StatusesVM extends AndroidViewModel {
             mainHandler.post(myRunnable);
         }).start();
         return contextMutableLiveData;
+    }
+
+    /**
+     * Get the state of a background fetch
+     *
+     * @param instance Instance domain of the active account
+     * @param token    Access token of the active account
+     * @param id       String - id of the async refresh
+     * @return LiveData<AsyncRefresh>
+     */
+    public LiveData<AsyncRefresh> getAsyncRefresh(@NonNull String instance, String token, @NonNull String id) {
+        MastodonStatusesService mastodonStatusesService = init(instance);
+        MutableLiveData<AsyncRefresh> asyncRefreshMutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            Call<AsyncRefresh> asyncRefreshCall = mastodonStatusesService.getAsyncRefresh(token, id);
+            AsyncRefresh asyncRefresh = null;
+            if (asyncRefreshCall != null) {
+                try {
+                    Response<AsyncRefresh> asyncRefreshResponse = asyncRefreshCall.execute();
+                    if (asyncRefreshResponse.isSuccessful()) {
+                        asyncRefresh = asyncRefreshResponse.body();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            AsyncRefresh finalAsyncRefresh = asyncRefresh;
+            Runnable myRunnable = () -> asyncRefreshMutableLiveData.setValue(finalAsyncRefresh);
+            mainHandler.post(myRunnable);
+        }).start();
+        return asyncRefreshMutableLiveData;
     }
 
     /**
@@ -915,6 +963,92 @@ public class StatusesVM extends AndroidViewModel {
         new Thread(() -> {
             String errorMessage = null;
             Call<Status> statusCall = mastodonStatusesService.unMuteConversation(token, id);
+            Status status = null;
+            if (statusCall != null) {
+                try {
+                    Response<Status> statusResponse = statusCall.execute();
+                    if (statusResponse.isSuccessful()) {
+                        status = statusResponse.body();
+                    } else {
+                        errorMessage = Error.getErrorMessage(getApplication(), statusResponse);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    errorMessage = e.getMessage() != null ? e.getMessage() : getApplication().getString(R.string.toast_error);
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            Status finalStatus = status;
+            String finalErrorMessage = errorMessage;
+            Runnable myRunnable = () -> {
+                statusMutableLiveData.setValue(finalStatus);
+                if (finalErrorMessage != null) {
+                    Helper.sendToastMessage(getApplication(), Helper.RECEIVE_TOAST_TYPE_ERROR, finalErrorMessage);
+                }
+            };
+            mainHandler.post(myRunnable);
+        }).start();
+        return statusMutableLiveData;
+    }
+
+    /**
+     * Change who can quote a status
+     *
+     * @param instance    Instance domain of the active account
+     * @param token       Access token of the active account
+     * @param id          String - id of the status
+     * @param quotePolicy String - new quote policy
+     * @return LiveData<Status>
+     */
+    public LiveData<Status> updateQuotePolicy(@NonNull String instance, String token, String id, String quotePolicy) {
+        MastodonStatusesService mastodonStatusesService = init(instance);
+        statusMutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            Call<Status> statusCall = mastodonStatusesService.updateQuotePolicy(token, id, quotePolicy);
+            String errorMessage = null;
+            Status status = null;
+            if (statusCall != null) {
+                try {
+                    Response<Status> statusResponse = statusCall.execute();
+                    if (statusResponse.isSuccessful()) {
+                        status = statusResponse.body();
+                    } else {
+                        errorMessage = Error.getErrorMessage(getApplication(), statusResponse);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    errorMessage = e.getMessage() != null ? e.getMessage() : getApplication().getString(R.string.toast_error);
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            Status finalStatus = status;
+            String finalErrorMessage = errorMessage;
+            Runnable myRunnable = () -> {
+                statusMutableLiveData.setValue(finalStatus);
+                if (finalErrorMessage != null) {
+                    Helper.sendToastMessage(getApplication(), Helper.RECEIVE_TOAST_TYPE_ERROR, finalErrorMessage);
+                }
+            };
+            mainHandler.post(myRunnable);
+        }).start();
+        return statusMutableLiveData;
+    }
+
+    /**
+     * Remove a status from a quote
+     *
+     * @param instance Instance domain of the active account
+     * @param token    Access token of the active account
+     * @param id       String - id of the quoted status
+     * @param quoteId  String - id of the status quoting it
+     * @return LiveData<Status>
+     */
+    public LiveData<Status> revokeQuote(@NonNull String instance, String token, String id, String quoteId) {
+        MastodonStatusesService mastodonStatusesService = init(instance);
+        statusMutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            Call<Status> statusCall = mastodonStatusesService.revokeQuote(token, id, quoteId);
+            String errorMessage = null;
             Status status = null;
             if (statusCall != null) {
                 try {

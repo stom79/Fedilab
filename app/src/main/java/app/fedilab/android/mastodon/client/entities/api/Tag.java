@@ -31,6 +31,8 @@ public class Tag implements Serializable {
     public List<History> history;
     @SerializedName("following")
     public boolean following = false;
+    @SerializedName("featuring")
+    public Boolean featuring;
 
     public Tag() {
     }

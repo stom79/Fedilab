@@ -222,6 +222,8 @@ public class Helper {
     public static final String RECEIVE_COMPOSE_ERROR_MESSAGE = "RECEIVE_COMPOSE_ERROR_MESSAGE";
     public static final String RECEIVE_MASTODON_LIST = "RECEIVE_MASTODON_LIST";
     public static final String RECEIVE_REDRAW_PROFILE = "RECEIVE_REDRAW_PROFILE";
+    public static final String RECEIVE_ENDORSEMENT_CHANGED = "RECEIVE_ENDORSEMENT_CHANGED";
+    public static final String ARG_ENDORSED = "ARG_ENDORSED";
 
     public static final String ARG_TIMELINE_TYPE = "ARG_TIMELINE_TYPE";
 
@@ -1216,6 +1218,11 @@ public class Helper {
     public static boolean getNotificationValue(Context context, String userId, String instance, int keyRes) {
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
         String key = context.getString(keyRes);
+        if (keyRes == R.string.SET_NOTIF_QUOTE && userId != null && instance != null && !sharedpreferences.contains(key + userId + instance)) {
+            boolean mentionValue = getNotificationValue(context, userId, instance, R.string.SET_NOTIF_MENTION);
+            sharedpreferences.edit().putBoolean(key + userId + instance, mentionValue).apply();
+            return mentionValue;
+        }
         boolean globalValue = sharedpreferences.getBoolean(key, true);
         if (userId == null || instance == null) {
             return globalValue;

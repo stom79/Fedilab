@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 import app.fedilab.android.mastodon.client.entities.api.Account;
+import app.fedilab.android.mastodon.client.entities.api.AsyncRefresh;
 import app.fedilab.android.mastodon.client.entities.api.Attachment;
 import app.fedilab.android.mastodon.client.entities.api.Card;
 import app.fedilab.android.mastodon.client.entities.api.Context;
@@ -149,12 +150,20 @@ public interface MastodonStatusesService {
     @DELETE("statuses/{id}")
     Call<Status> deleteStatus(
             @Header("Authorization") String token,
-            @Path("id") String id
+            @Path("id") String id,
+            @Query("delete_media") Boolean delete_media
     );
 
     //Get parent and child statuses
     @GET("statuses/{id}/context")
     Call<Context> getContext(
+            @Header("Authorization") String token,
+            @Path("id") String id
+    );
+
+    //Get the state of a background fetch
+    @GET("/api/v1_alpha/async_refreshes/{id}")
+    Call<AsyncRefresh> getAsyncRefresh(
             @Header("Authorization") String token,
             @Path("id") String id
     );
@@ -249,6 +258,23 @@ public interface MastodonStatusesService {
     Call<Status> unMuteConversation(
             @Header("Authorization") String token,
             @Path("id") String id
+    );
+
+    //Change who can quote a status
+    @FormUrlEncoded
+    @PUT("statuses/{id}/interaction_policy")
+    Call<Status> updateQuotePolicy(
+            @Header("Authorization") String token,
+            @Path("id") String id,
+            @Field("quote_approval_policy") String quote_approval_policy
+    );
+
+    //Remove a status from a quote
+    @POST("statuses/{id}/quotes/{quote_id}/revoke")
+    Call<Status> revokeQuote(
+            @Header("Authorization") String token,
+            @Path("id") String id,
+            @Path("quote_id") String quote_id
     );
 
     //Pin a status

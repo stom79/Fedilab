@@ -30,6 +30,11 @@
         android:title="@string/action_quote_policy"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_revoke_quote"
+        android:title="@string/revoke_quote"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_share_action"
         android:title="@string/more_action_6"
         app:showAsAction="never">

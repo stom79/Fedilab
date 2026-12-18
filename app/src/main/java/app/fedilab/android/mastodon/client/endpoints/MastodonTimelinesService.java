@@ -178,7 +178,8 @@ public interface MastodonTimelinesService {
     Call<MastodonList> createList(
             @Header("Authorization") String token,
             @Field("title") String title,
-            @Field("replies_policy") String replies_policy
+            @Field("replies_policy") String replies_policy,
+            @Field("exclusive") Boolean exclusive
     );
 
     //Update a list
@@ -188,7 +189,8 @@ public interface MastodonTimelinesService {
             @Header("Authorization") String token,
             @Path("id") String id,
             @Field("title") String title,
-            @Field("replies_policy") String replies_policy
+            @Field("replies_policy") String replies_policy,
+            @Field("exclusive") Boolean exclusive
     );
 
     //Delete a conversation

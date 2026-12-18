@@ -36,6 +36,10 @@ public class InstanceV2 implements Serializable {
     public String description;
     @SerializedName("configuration")
     public Configuration configuration;
+    @SerializedName("registrations")
+    public Registrations registrations;
+    @SerializedName("api_versions")
+    public ApiVersions apiVersions;
 
 
 
@@ -60,10 +64,50 @@ public class InstanceV2 implements Serializable {
     public static class Configuration implements Serializable {
         @SerializedName("vapid")
         public VapId vapId;
+        @SerializedName("timelines_access")
+        public TimelinesAccess timelinesAccess;
     }
     public static class VapId implements Serializable {
         @SerializedName("public_key")
         public String publicKey;
+    }
+
+    public static class Registrations implements Serializable {
+        @SerializedName("enabled")
+        public Boolean enabled;
+        @SerializedName("approval_required")
+        public boolean approvalRequired;
+        @SerializedName("reason_required")
+        public boolean reasonRequired;
+        @SerializedName("message")
+        public String message;
+        @SerializedName("min_age")
+        public Integer minAge;
+        @SerializedName("url")
+        public String url;
+        @SerializedName("oauth")
+        public boolean oauth;
+    }
+
+    public static class ApiVersions implements Serializable {
+        @SerializedName("mastodon")
+        public int mastodon;
+    }
+
+    public static class TimelinesAccess implements Serializable {
+        @SerializedName("live_feeds")
+        public FeedAccess liveFeeds;
+        @SerializedName("hashtag_feeds")
+        public FeedAccess hashtagFeeds;
+        @SerializedName("trending_link_feeds")
+        public FeedAccess trendingLinkFeeds;
+    }
+
+    public static class FeedAccess implements Serializable {
+        @SerializedName("local")
+        public String local;
+        @SerializedName("remote")
+        public String remote;
     }
 
 

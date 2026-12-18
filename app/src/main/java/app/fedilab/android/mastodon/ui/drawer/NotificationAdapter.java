@@ -23,6 +23,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -85,6 +86,9 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private final int TYPE_QUOTE = 14;
     private final int TYPE_ADDED_TO_COLLECTION = 15;
     private final int TYPE_COLLECTION_UPDATE = 16;
+    private final int TYPE_SEVERED_RELATIONSHIPS = 17;
+    private final int TYPE_MODERATION_WARNING = 18;
+    private final int TYPE_MOVE = 19;
 
     public FetchMoreCallBack fetchMoreCallBack;
     public boolean reverseTimeline;
@@ -144,6 +148,35 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     public Notification getItem(int position) {
         return notificationList.get(position);
+    }
+
+    private String getSeveredRelationshipsText(Notification.RelationshipSeveranceEvent event) {
+        if ("account_suspension".equals(event.type)) {
+            return context.getString(R.string.notif_severed_account_suspension, BaseMainActivity.currentInstance, event.target_name);
+        } else if ("domain_block".equals(event.type)) {
+            return Helper.getQuantityString(context, R.plurals.notif_severed_domain_block, event.following_count, BaseMainActivity.currentInstance, event.target_name, event.followers_count, event.following_count);
+        } else if ("user_domain_block".equals(event.type)) {
+            return Helper.getQuantityString(context, R.plurals.notif_severed_user_domain_block, event.following_count, event.target_name, event.followers_count, event.following_count);
+        }
+        return context.getString(R.string.notif_severed_relationships, event.target_name);
+    }
+
+    private String getModerationWarningText(Notification.AccountWarning accountWarning) {
+        String action = accountWarning.action != null ? accountWarning.action : "";
+        String text = switch (action) {
+            case "none" -> context.getString(R.string.notif_moderation_warning_none);
+            case "disable" -> context.getString(R.string.notif_moderation_warning_disable);
+            case "mark_statuses_as_sensitive" -> context.getString(R.string.notif_moderation_warning_mark_statuses_as_sensitive);
+            case "delete_statuses" -> context.getString(R.string.notif_moderation_warning_delete_statuses);
+            case "sensitive" -> context.getString(R.string.notif_moderation_warning_sensitive);
+            case "silence" -> context.getString(R.string.notif_moderation_warning_silence);
+            case "suspend" -> context.getString(R.string.notif_moderation_warning_suspend);
+            default -> context.getString(R.string.notif_moderation_warning);
+        };
+        if (accountWarning.text != null && !accountWarning.text.isEmpty()) {
+            text += "\n\n" + accountWarning.text;
+        }
+        return text;
     }
 
     @Override
@@ -223,6 +256,27 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 case "collection_update" -> {
                     return TYPE_COLLECTION_UPDATE;
                 }
+                case "severed_relationships" -> {
+                    if (notification.event != null) {
+                        return TYPE_SEVERED_RELATIONSHIPS;
+                    } else {
+                        return TYPE_HIDDEN;
+                    }
+                }
+                case "moderation_warning" -> {
+                    if (notification.moderation_warning != null) {
+                        return TYPE_MODERATION_WARNING;
+                    } else {
+                        return TYPE_HIDDEN;
+                    }
+                }
+                case "move" -> {
+                    if (notification.account != null && notification.account.moved != null) {
+                        return TYPE_MOVE;
+                    } else {
+                        return TYPE_HIDDEN;
+                    }
+                }
                 case "pleroma:emoji_reaction" -> {
                     if (notification.status != null) {
                         return TYPE_REACTION;
@@ -249,7 +303,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         context = parent.getContext();
-        if (viewType == TYPE_FOLLOW || viewType == TYPE_FOLLOW_REQUEST || viewType == TYPE_ADMIN_REPORT || viewType == TYPE_ADMIN_SIGNUP || viewType == TYPE_ADDED_TO_COLLECTION || viewType == TYPE_COLLECTION_UPDATE) {
+        if (viewType == TYPE_FOLLOW || viewType == TYPE_FOLLOW_REQUEST || viewType == TYPE_ADMIN_REPORT || viewType == TYPE_ADMIN_SIGNUP || viewType == TYPE_ADDED_TO_COLLECTION || viewType == TYPE_COLLECTION_UPDATE || viewType == TYPE_SEVERED_RELATIONSHIPS || viewType == TYPE_MODERATION_WARNING || viewType == TYPE_MOVE) {
             DrawerFollowBinding itemBinding = DrawerFollowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
             return new ViewHolderFollow(itemBinding);
         } else if (viewType == TYPE_FILERED) {
@@ -272,7 +326,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             return;
         }
         int itemViewType = getItemViewType(position);
-        if (itemViewType == TYPE_FOLLOW || itemViewType == TYPE_FOLLOW_REQUEST || itemViewType == TYPE_ADMIN_REPORT || itemViewType == TYPE_ADMIN_SIGNUP || itemViewType == TYPE_ADDED_TO_COLLECTION || itemViewType == TYPE_COLLECTION_UPDATE) {
+        if (itemViewType == TYPE_FOLLOW || itemViewType == TYPE_FOLLOW_REQUEST || itemViewType == TYPE_ADMIN_REPORT || itemViewType == TYPE_ADMIN_SIGNUP || itemViewType == TYPE_ADDED_TO_COLLECTION || itemViewType == TYPE_COLLECTION_UPDATE || itemViewType == TYPE_SEVERED_RELATIONSHIPS || itemViewType == TYPE_MODERATION_WARNING || itemViewType == TYPE_MOVE) {
             ViewHolderFollow holderFollow = (ViewHolderFollow) viewHolder;
             SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
             if (sharedpreferences.getBoolean(context.getString(R.string.SET_CARDVIEW), false)) {
@@ -288,6 +342,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
             holderFollow.binding.rejectButton.setVisibility(View.GONE);
             holderFollow.binding.acceptButton.setVisibility(View.GONE);
+            holderFollow.binding.cardviewContainer.setOnClickListener(null);
             switch (itemViewType) {
                 case TYPE_FOLLOW_REQUEST -> {
                     holderFollow.binding.rejectButton.setVisibility(View.VISIBLE);
@@ -322,6 +377,28 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                             SpannableHelper.convert(context, updateTitle, null, notification.account, null,
                                     new WeakReference<>(holderFollow.binding.title), null, false, false),
                             TextView.BufferType.SPANNABLE);
+                }
+                case TYPE_SEVERED_RELATIONSHIPS -> {
+                    holderFollow.binding.title.setText(getSeveredRelationshipsText(notification.event));
+                    holderFollow.binding.cardviewContainer.setOnClickListener(v -> Helper.openBrowser(context, "https://" + BaseMainActivity.currentInstance + "/severed_relationships"));
+                }
+                case TYPE_MODERATION_WARNING -> {
+                    holderFollow.binding.title.setText(getModerationWarningText(notification.moderation_warning));
+                    holderFollow.binding.cardviewContainer.setOnClickListener(v -> Helper.openBrowser(context, "https://" + BaseMainActivity.currentInstance + "/disputes/strikes/" + notification.moderation_warning.id));
+                }
+                case TYPE_MOVE -> {
+                    holderFollow.binding.title.setText(context.getString(R.string.account_moved_to, notification.account.acct, "@" + notification.account.moved.acct));
+                    holderFollow.binding.cardviewContainer.setOnClickListener(v -> {
+                        Intent intent = new Intent(context, ProfileActivity.class);
+                        Bundle args = new Bundle();
+                        args.putSerializable(Helper.ARG_ACCOUNT, notification.account.moved);
+                        new CachedBundle(context).insertBundle(args, Helper.getCurrentAccount(context), bundleId -> {
+                            Bundle bundle = new Bundle();
+                            bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
+                            intent.putExtras(bundle);
+                            context.startActivity(intent);
+                        });
+                    });
                 }
                 default -> holderFollow.binding.title.setText(R.string.follow);
             }
@@ -472,6 +549,12 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             StatusAdapter.StatusViewHolder holder = (StatusAdapter.StatusViewHolder) viewHolder;
 
             holder.bindingFiltered.filteredText.setText(context.getString(R.string.filtered_by, notification.filteredByApp.title));
+            String filteredAcct = "@" + notification.status.account.acct;
+            if (notification.filteredKeywords != null && !notification.filteredKeywords.isEmpty()) {
+                holder.bindingFiltered.filteredDetails.setText(context.getString(R.string.filtered_details, TextUtils.join(", ", notification.filteredKeywords), filteredAcct));
+            } else {
+                holder.bindingFiltered.filteredDetails.setText(filteredAcct);
+            }
             holder.bindingFiltered.displayButton.setOnClickListener(v -> {
                 notification.filteredByApp = null;
                 notifyItemChanged(holder.getBindingAdapterPosition());

@@ -52,6 +52,12 @@
         android:title="@string/more_action_2"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_remove_follower"
+        android:icon="@drawable/ic_baseline_person_remove_24"
+        android:title="@string/remove_follower"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_mention"
         android:icon="@drawable/ic_baseline_chat_bubble_outline_24"
         android:title="@string/more_action_7"

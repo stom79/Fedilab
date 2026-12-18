@@ -31,6 +31,8 @@ public class Link implements Serializable {
     public String author_name;
     @SerializedName("author_url")
     public String author_url;
+    @SerializedName("authors")
+    public List<Card.PreviewCardAuthor> authors;
     @SerializedName("provider_name")
     public String provider_name;
     @SerializedName("provider_url")

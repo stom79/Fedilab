@@ -1357,7 +1357,7 @@ public class SpannableHelper {
      * @param spannable SpannableStringBuilder
      * @return SpannableStringBuilder
      */
-    private static SpannableStringBuilder trimSpannable(SpannableStringBuilder spannable) {
+    public static SpannableStringBuilder trimSpannable(SpannableStringBuilder spannable) {
 
         int trimStart = 0;
         int trimEnd = 0;

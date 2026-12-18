@@ -93,6 +93,14 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
         } else {
             holder.binding.layoutReactions.reactionsView.setAdapter(null);
         }
+        //Reactions disabled by the admin
+        if (announcement.reactions_allowed != null && !announcement.reactions_allowed) {
+            holder.binding.layoutReactions.getRoot().setVisibility(View.GONE);
+            holder.binding.statusAddCustomEmoji.setVisibility(View.GONE);
+        } else {
+            holder.binding.layoutReactions.getRoot().setVisibility(View.VISIBLE);
+            holder.binding.statusAddCustomEmoji.setVisibility(View.VISIBLE);
+        }
         holder.binding.content.setText(
                 announcement.getSpanContent(context,
                         new WeakReference<>(holder.binding.content)),

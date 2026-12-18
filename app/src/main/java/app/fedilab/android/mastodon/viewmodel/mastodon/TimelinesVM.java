@@ -1309,14 +1309,15 @@ public class TimelinesVM extends AndroidViewModel {
      *
      * @param title         The title of the list to be created.
      * @param repliesPolicy Enumerable oneOf "followed", "list", "none". Defaults to "list".
+     * @param exclusive     Hide list members in Home
      * @return {@link LiveData} containing a {@link MastodonList}
      */
-    public LiveData<MastodonList> createList(@NonNull String instance, String token, @NonNull String title, String repliesPolicy) {
+    public LiveData<MastodonList> createList(@NonNull String instance, String token, @NonNull String title, String repliesPolicy, Boolean exclusive) {
         MutableLiveData<MastodonList> mastodonListMutableLiveData = new MutableLiveData<>();
         MastodonTimelinesService mastodonTimelinesService = init(instance);
         new Thread(() -> {
             MastodonList mastodonList = null;
-            Call<MastodonList> createListCall = mastodonTimelinesService.createList(token, title, repliesPolicy);
+            Call<MastodonList> createListCall = mastodonTimelinesService.createList(token, title, repliesPolicy, exclusive);
             if (createListCall != null) {
                 try {
                     Response<MastodonList> createListResponse = createListCall.execute();
@@ -1341,14 +1342,15 @@ public class TimelinesVM extends AndroidViewModel {
      * @param id            ID of the list
      * @param title         The title of the list to be updated.
      * @param repliesPolicy Enumerable oneOf "followed", "list", "none".
+     * @param exclusive     Hide list members in Home
      * @return {@link LiveData} containing a {@link MastodonList}
      */
-    public LiveData<MastodonList> updateList(@NonNull String instance, String token, @NonNull String id, String title, String repliesPolicy) {
+    public LiveData<MastodonList> updateList(@NonNull String instance, String token, @NonNull String id, String title, String repliesPolicy, Boolean exclusive) {
         MutableLiveData<MastodonList> mastodonListMutableLiveData = new MutableLiveData<>();
         MastodonTimelinesService mastodonTimelinesService = init(instance);
         new Thread(() -> {
             MastodonList mastodonList = null;
-            Call<MastodonList> updateListCall = mastodonTimelinesService.updateList(token, id, title, repliesPolicy);
+            Call<MastodonList> updateListCall = mastodonTimelinesService.updateList(token, id, title, repliesPolicy, exclusive);
             if (updateListCall != null) {
                 try {
                     Response<MastodonList> updateListResponse = updateListCall.execute();

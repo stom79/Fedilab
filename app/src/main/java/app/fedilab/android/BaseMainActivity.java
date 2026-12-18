@@ -1670,6 +1670,9 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
                 imm.hideSoftInputFromWindow(binding.toolbarSearch.getWindowToken(), 0);
                 query = query.replaceAll("^#+", "");
+                if (query.trim().isEmpty()) {
+                    return true;
+                }
                 Intent intent;
                 intent = new Intent(BaseMainActivity.this, SearchResultTabActivity.class);
                 intent.putExtra(Helper.ARG_SEARCH_KEYWORD, query);

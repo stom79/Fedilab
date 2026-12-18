@@ -14,7 +14,10 @@ package app.fedilab.android.mastodon.ui.fragment.timeline;
  * You should have received a copy of the GNU General Public License along with Fedilab; if not,
  * see <http://www.gnu.org/licenses>. */
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,6 +26,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -30,6 +34,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import app.fedilab.android.BaseMainActivity;
@@ -39,6 +44,7 @@ import app.fedilab.android.mastodon.activities.CollectionsActivity;
 import app.fedilab.android.mastodon.client.entities.api.Account;
 import app.fedilab.android.mastodon.client.entities.api.Collection;
 import app.fedilab.android.mastodon.client.entities.api.RelationShip;
+import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.ui.drawer.AccountAdapter;
 import app.fedilab.android.mastodon.ui.drawer.CollectionAdapter;
@@ -56,6 +62,23 @@ public class FragmentProfileFeatured extends Fragment implements CollectionAdapt
     private boolean collectionsLoaded;
     private List<Collection> collectionList;
     private CollectionAdapter collectionAdapter;
+    private List<Account> endorsedAccounts;
+    private AccountAdapter accountAdapter;
+    private final BroadcastReceiver broadcast_data = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            Bundle args = intent.getExtras();
+            if (args != null) {
+                long bundleId = args.getLong(Helper.ARG_INTENT_ID, -1);
+                new CachedBundle(context).getBundle(bundleId, Helper.getCurrentAccount(context), bundle -> {
+                    Account accountReceived = (Account) bundle.getSerializable(Helper.ARG_ACCOUNT);
+                    if (bundle.getBoolean(Helper.RECEIVE_ENDORSEMENT_CHANGED, false) && accountReceived != null && accountReceived.id != null && endorsedAccounts != null && isAdded()) {
+                        updateEndorsedAccount(accountReceived, bundle.getBoolean(Helper.ARG_ENDORSED, false));
+                    }
+                });
+            }
+        }
+    };
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -84,22 +107,73 @@ public class FragmentProfileFeatured extends Fragment implements CollectionAdapt
 
         collectionsVM.getAccountCollections(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, accountId)
                 .observe(getViewLifecycleOwner(), this::displayCollections);
+
+        if (isOwnAccount) {
+            ContextCompat.registerReceiver(requireActivity(), broadcast_data, new IntentFilter(Helper.BROADCAST_DATA), ContextCompat.RECEIVER_NOT_EXPORTED);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (isOwnAccount) {
+            try {
+                requireActivity().unregisterReceiver(broadcast_data);
+            } catch (IllegalArgumentException e) {
+                e.printStackTrace();
+            }
+        }
+        super.onDestroyView();
     }
 
     private void displayEndorsedAccounts(List<Account> accounts) {
         endorsementsLoaded = true;
-        if (accounts != null && !accounts.isEmpty()) {
+        endorsedAccounts = accounts != null ? new ArrayList<>(accounts) : new ArrayList<>();
+        if (!endorsedAccounts.isEmpty()) {
             binding.profilesLabel.setVisibility(View.VISIBLE);
             binding.profilesList.setVisibility(View.VISIBLE);
-            AccountAdapter adapter = new AccountAdapter(accounts);
-            binding.profilesList.setAdapter(adapter);
+            accountAdapter = new AccountAdapter(endorsedAccounts);
+            binding.profilesList.setAdapter(accountAdapter);
             binding.profilesList.setLayoutManager(new LinearLayoutManager(requireContext()));
-            fetchRelationships(accounts, adapter);
+            fetchRelationships(endorsedAccounts, accountAdapter);
         } else {
             binding.profilesLabel.setVisibility(View.GONE);
             binding.profilesList.setVisibility(View.GONE);
         }
         checkIfLoaded();
+    }
+
+    private void updateEndorsedAccount(Account accountReceived, boolean endorsed) {
+        int position = -1;
+        for (Account endorsedAccount : endorsedAccounts) {
+            if (accountReceived.id.equals(endorsedAccount.id)) {
+                position = endorsedAccounts.indexOf(endorsedAccount);
+                break;
+            }
+        }
+        if (endorsed && position == -1) {
+            endorsedAccounts.add(0, accountReceived);
+            if (accountAdapter == null) {
+                accountAdapter = new AccountAdapter(endorsedAccounts);
+                binding.profilesList.setAdapter(accountAdapter);
+                binding.profilesList.setLayoutManager(new LinearLayoutManager(requireContext()));
+            } else {
+                accountAdapter.notifyItemInserted(0);
+            }
+            binding.profilesLabel.setVisibility(View.VISIBLE);
+            binding.profilesList.setVisibility(View.VISIBLE);
+            binding.noContent.setVisibility(View.GONE);
+            fetchRelationships(Collections.singletonList(accountReceived), accountAdapter);
+        } else if (!endorsed && position != -1) {
+            endorsedAccounts.remove(position);
+            accountAdapter.notifyItemRemoved(position);
+            if (endorsedAccounts.isEmpty()) {
+                binding.profilesLabel.setVisibility(View.GONE);
+                binding.profilesList.setVisibility(View.GONE);
+                if (binding.collectionsLabel.getVisibility() == View.GONE) {
+                    binding.noContent.setVisibility(View.VISIBLE);
+                }
+            }
+        }
     }
 
     private void fetchRelationships(List<Account> accounts, AccountAdapter adapter) {

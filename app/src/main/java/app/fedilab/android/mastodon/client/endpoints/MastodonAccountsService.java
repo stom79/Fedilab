@@ -68,6 +68,11 @@ public interface MastodonAccountsService {
     Call<Account> verify_credentials(
             @Header("Authorization") String token);
 
+    @GET("accounts/verify_credentials")
+    Call<Account> verify_credentials(
+            @Header("Authorization") String token,
+            @Query("allow_nonfunctional") boolean allowNonFunctional);
+
     @Multipart
     @PATCH("accounts/update_credentials")
     Call<Account> update_media(
@@ -83,6 +88,18 @@ public interface MastodonAccountsService {
             @Header("Authorization") String token, @Body Account.ProfileParams profileParams
     );
 
+
+    //Delete avatar
+    @DELETE("profile/avatar")
+    Call<Account> deleteAvatar(
+            @Header("Authorization") String token
+    );
+
+    //Delete header
+    @DELETE("profile/header")
+    Call<Account> deleteHeader(
+            @Header("Authorization") String token
+    );
 
     @Headers({"Accept: application/json"})
     @PATCH("accounts/update_credentials")
@@ -215,6 +232,13 @@ public interface MastodonAccountsService {
             @Path("id") String id
     );
 
+    //Remove account from followers
+    @POST("accounts/{id}/remove_from_followers")
+    Call<RelationShip> removeFromFollowers(
+            @Header("Authorization") String app_token,
+            @Path("id") String id
+    );
+
     //Mute account
     @FormUrlEncoded
     @POST("accounts/{id}/mute")
@@ -242,6 +266,18 @@ public interface MastodonAccountsService {
     //Unfeature account
     @POST("accounts/{id}/unpin")
     Call<RelationShip> unendorse(
+            @Header("Authorization") String app_token,
+            @Path("id") String id
+    );
+
+    @POST("accounts/{id}/endorse")
+    Call<RelationShip> endorseAccount(
+            @Header("Authorization") String app_token,
+            @Path("id") String id
+    );
+
+    @POST("accounts/{id}/unendorse")
+    Call<RelationShip> unendorseAccount(
             @Header("Authorization") String app_token,
             @Path("id") String id
     );

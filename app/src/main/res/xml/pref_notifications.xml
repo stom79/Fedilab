@@ -85,6 +85,12 @@
         <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
+            app:key="@string/SET_NOTIF_QUOTE"
+            app:singleLineTitle="false"
+            app:title="@string/set_notif_quote" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
             app:key="@string/SET_NOTIF_FAVOURITE"
             app:singleLineTitle="false"
             app:title="@string/set_notif_follow_add" />

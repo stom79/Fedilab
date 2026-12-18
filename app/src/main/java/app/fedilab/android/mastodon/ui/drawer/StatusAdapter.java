@@ -122,6 +122,7 @@ import com.varunest.sparkbutton.SparkButton;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -854,7 +855,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                         statusToDeal.getQuote().account.getSpanDisplayName(context,
                                 new WeakReference<>(holder.binding.quotedMessage.displayName)),
                         TextView.BufferType.SPANNABLE);
-                holder.binding.quotedMessage.username.setText(String.format("@%s", statusToDeal.getQuote().account.acct));
+                holder.binding.quotedMessage.username.setText(statusToDeal.getQuote().account.getDisplayAcct(context));
                 View.OnClickListener quoteAccountClickListener = v -> {
                     if (remote) {
                         Toasty.info(context, context.getString(R.string.retrieve_remote_status), Toasty.LENGTH_SHORT).show();
@@ -1651,7 +1652,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 statusToDeal.account.getSpanDisplayName(context,
                         new WeakReference<>(holder.binding.displayName)),
                 TextView.BufferType.SPANNABLE);
-        holder.binding.username.setText(String.format("@%s", statusToDeal.account.acct));
+        holder.binding.username.setText(statusToDeal.account.getDisplayAcct(context));
         //final float scale = context.getResources().getDisplayMetrics().density;
         if (statusToDeal.account.locked) {
             Drawable img = ContextCompat.getDrawable(context, R.drawable.ic_baseline_lock_24);
@@ -3115,7 +3116,8 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             menuApi = Helper.getCurrentAccount(context).api;
         }
         if (isOwner) {
-            popup.getMenu().findItem(R.id.action_quote_policy).setVisible(false);
+            boolean canChangeQuotePolicy = statusToDeal.quote_approval != null && ("public".equals(statusToDeal.visibility) || "unlisted".equals(statusToDeal.visibility));
+            popup.getMenu().findItem(R.id.action_quote_policy).setVisible(canChangeQuotePolicy);
             popup.getMenu().findItem(R.id.action_block).setVisible(false);
             popup.getMenu().findItem(R.id.action_mute).setVisible(false);
             popup.getMenu().findItem(R.id.action_report).setVisible(false);
@@ -3128,6 +3130,11 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             stringArrayConf = context.getResources().getStringArray(R.array.more_action_owner_confirm);
         } else {
             popup.getMenu().findItem(R.id.action_quote_policy).setVisible(false);
+            Status quotedStatus = statusToDeal.getQuote();
+            if (quotedStatus != null && quotedStatus.account != null && quotedStatus.account.id.equals(BaseMainActivity.currentUserID)) {
+                popup.getMenu().findItem(R.id.action_revoke_quote).setTitle(context.getString(R.string.revoke_quote, statusToDeal.account.acct));
+                popup.getMenu().findItem(R.id.action_revoke_quote).setVisible(true);
+            }
             popup.getMenu().findItem(R.id.action_pin).setVisible(false);
             popup.getMenu().findItem(R.id.action_redraft).setVisible(false);
             popup.getMenu().findItem(R.id.action_edit).setVisible(false);
@@ -3334,6 +3341,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                         .observe((LifecycleOwner) context, filterStatus -> {
                                             if (filterStatus != null) {
                                                 statusToDeal.filteredByApp = selectedFilter;
+                                                statusToDeal.filteredKeywords = null;
                                                 adapter.notifyItemChanged(holder.getBindingAdapterPosition());
                                                 Toasty.success(context, context.getString(R.string.toast_status_filtered), Toasty.LENGTH_LONG).show();
                                             } else {
@@ -3391,11 +3399,49 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 }
                 return true;
             } else if (itemId == R.id.action_quote_policy) {
-                String currentPolicy = "public";
-                if(statusToDeal.quote_approval != null && statusToDeal.quote_approval.automatic != null && statusToDeal.quote_approval.automatic.length > 0) {
-                    currentPolicy = statusToDeal.quote_approval.automatic[0];
+                String[] policyValues = {"nobody", "followers", "public"};
+                String[] policyLabels = {context.getString(R.string.just_me), context.getString(R.string.followers_only), context.getString(R.string.anyone)};
+                List<String> automaticPolicies = statusToDeal.quote_approval.automatic != null ? Arrays.asList(statusToDeal.quote_approval.automatic) : new ArrayList<>();
+                int checkedPolicy = 0;
+                if (automaticPolicies.contains("public")) {
+                    checkedPolicy = 2;
+                } else if (automaticPolicies.contains("followers")) {
+                    checkedPolicy = 1;
                 }
-
+                int finalCheckedPolicy = checkedPolicy;
+                AlertDialog.Builder policyBuilder = new MaterialAlertDialogBuilder(context);
+                policyBuilder.setTitle(R.string.action_quote_policy);
+                policyBuilder.setSingleChoiceItems(policyLabels, checkedPolicy, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which != finalCheckedPolicy) {
+                        statusesVM.updateQuotePolicy(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id, policyValues[which])
+                                .observe((LifecycleOwner) context, updatedStatus -> {
+                                    if (updatedStatus != null && updatedStatus.quote_approval != null) {
+                                        statusToDeal.quote_approval = updatedStatus.quote_approval;
+                                    }
+                                });
+                    }
+                });
+                policyBuilder.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
+                policyBuilder.show();
+                return true;
+            } else if (itemId == R.id.action_revoke_quote) {
+                Status quotedStatus = statusToDeal.getQuote();
+                if (quotedStatus == null) {
+                    return true;
+                }
+                AlertDialog.Builder revokeBuilder = new MaterialAlertDialogBuilder(context);
+                revokeBuilder.setTitle(R.string.revoke_quote_title);
+                revokeBuilder.setMessage(R.string.revoke_quote_message);
+                revokeBuilder.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
+                revokeBuilder.setPositiveButton(R.string.revoke_quote_confirm, (dialog, which) -> statusesVM.revokeQuote(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, quotedStatus.id, statusToDeal.id)
+                        .observe((LifecycleOwner) context, updatedStatus -> {
+                            if (updatedStatus != null) {
+                                statusToDeal.setQuote(null);
+                                adapter.notifyItemChanged(holder.getBindingAdapterPosition());
+                            }
+                        }));
+                revokeBuilder.show();
                 return true;
             } else if (itemId == R.id.action_quote) {
                 quote(context, statusToDeal);
@@ -4511,6 +4557,12 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             StatusViewHolder holder = (StatusViewHolder) viewHolder;
             SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
             holder.bindingFiltered.filteredText.setText(context.getString(R.string.filtered_by, status.filteredByApp.title));
+            String filteredAcct = "@" + (status.reblog != null ? status.reblog.account.acct : status.account.acct);
+            if (status.filteredKeywords != null && !status.filteredKeywords.isEmpty()) {
+                holder.bindingFiltered.filteredDetails.setText(context.getString(R.string.filtered_details, TextUtils.join(", ", status.filteredKeywords), filteredAcct));
+            } else {
+                holder.bindingFiltered.filteredDetails.setText(filteredAcct);
+            }
             holder.bindingFiltered.displayButton.setOnClickListener(v -> {
                 status.filteredByApp = null;
                 notifyItemChanged(holder.getBindingAdapterPosition());
