@@ -23,5 +23,7 @@ public class Context {
     public List<Status> ancestors;
     @SerializedName("descendants")
     public List<Status> descendants;
+    public transient String asyncRefreshId;
+    public transient int asyncRefreshRetry;
 
 }

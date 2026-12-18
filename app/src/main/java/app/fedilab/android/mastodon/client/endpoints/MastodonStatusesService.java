@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 import app.fedilab.android.mastodon.client.entities.api.Account;
+import app.fedilab.android.mastodon.client.entities.api.AsyncRefresh;
 import app.fedilab.android.mastodon.client.entities.api.Attachment;
 import app.fedilab.android.mastodon.client.entities.api.Card;
 import app.fedilab.android.mastodon.client.entities.api.Context;
@@ -156,6 +157,13 @@ public interface MastodonStatusesService {
     //Get parent and child statuses
     @GET("statuses/{id}/context")
     Call<Context> getContext(
+            @Header("Authorization") String token,
+            @Path("id") String id
+    );
+
+    //Get the state of a background fetch
+    @GET("/api/v1_alpha/async_refreshes/{id}")
+    Call<AsyncRefresh> getAsyncRefresh(
             @Header("Authorization") String token,
             @Path("id") String id
     );

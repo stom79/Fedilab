@@ -23,6 +23,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,6 +36,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -153,6 +157,7 @@ public class FragmentMastodonContext extends Fragment {
     private Status firstStatus;
     private boolean pullToRefresh;
     private String user_token, user_instance;
+    private final Handler asyncRefreshHandler = new Handler(Looper.getMainLooper());
     private Bundle arguments;
 
     /**
@@ -328,6 +333,7 @@ public class FragmentMastodonContext extends Fragment {
         if (binding == null || !isAdded() || getActivity() == null) {
             return;
         }
+        boolean firstLoad = !pullToRefresh;
         if (pullToRefresh) {
             pullToRefresh = false;
             int size = this.statuses.size();
@@ -418,7 +424,119 @@ public class FragmentMastodonContext extends Fragment {
             if (Helper.CONVERSATION_MODE_MIXED.equals(conversationMode)) {
                 fetchAndMergeRemoteContext();
             }
+            if (firstLoad && context.asyncRefreshId != null) {
+                checkAsyncRefresh(context.asyncRefreshId, context.asyncRefreshRetry, 1);
+            }
         }
+    }
+
+    private void checkAsyncRefresh(String asyncRefreshId, int retry, int checks) {
+        asyncRefreshHandler.postDelayed(() -> {
+            if (!isAdded() || binding == null) {
+                return;
+            }
+            statusesVM.getAsyncRefresh(user_instance, user_token, asyncRefreshId)
+                    .observe(getViewLifecycleOwner(), asyncRefresh -> {
+                        if (asyncRefresh == null || asyncRefresh.async_refresh == null) {
+                            return;
+                        }
+                        boolean finished = "finished".equals(asyncRefresh.async_refresh.status);
+                        if (!finished && checks < 20) {
+                            checkAsyncRefresh(asyncRefreshId, retry, checks + 1);
+                            return;
+                        }
+                        if (asyncRefresh.async_refresh.result_count != null && asyncRefresh.async_refresh.result_count > 0) {
+                            statusesVM.getContext(user_instance, user_token, focusedStatus.id)
+                                    .observe(getViewLifecycleOwner(), this::showMoreReplies);
+                        }
+                    });
+        }, retry * 1000L);
+    }
+
+    private void showMoreReplies(Context context) {
+        if (context == null || context.descendants == null || !isAdded() || binding == null) {
+            return;
+        }
+        boolean hasNewReplies = false;
+        for (Status descendant : context.descendants) {
+            if (findStatusPosition(descendant) == -1) {
+                hasNewReplies = true;
+                break;
+            }
+        }
+        if (!hasNewReplies) {
+            return;
+        }
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), getString(R.string.more_replies_found), Snackbar.LENGTH_INDEFINITE);
+        snackbar.setAction(R.string.more_replies_show, v -> insertNewReplies(context));
+        snackbar.show();
+    }
+
+    private int findStatusPosition(Status status) {
+        for (int i = 0; i < statuses.size(); i++) {
+            Status displayed = statuses.get(i);
+            if (displayed.isRemote) {
+                if (displayed.uri != null && displayed.uri.equalsIgnoreCase(status.uri)) {
+                    return i;
+                }
+            } else if (displayed.id != null && displayed.id.equals(status.id)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void insertNewReplies(Context context) {
+        if (!isAdded() || binding == null) {
+            return;
+        }
+        List<String> allParentIds = new ArrayList<>();
+        allParentIds.add(focusedStatus.id);
+        for (int i = context.ancestors.size() - 1; i >= 0; i--) {
+            allParentIds.add(context.ancestors.get(i).id);
+        }
+        List<Status> sortedDescendants = CommentDecorationHelper.sortDescendantsAsTree(context.descendants, allParentIds);
+        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity());
+        boolean highlightNewComments = sharedpreferences.getBoolean(getString(R.string.SET_HIGHLIGHT_NEW_COMMENTS), true);
+        int previousPosition = findStatusPosition(focusedStatus);
+        int insertedCount = 0;
+        for (Status descendant : sortedDescendants) {
+            int position = findStatusPosition(descendant);
+            if (position != -1) {
+                //Replace the remote copy with the local one
+                if (statuses.get(position).isRemote) {
+                    statuses.set(position, descendant);
+                    statusAdapter.notifyItemChanged(position);
+                }
+                previousPosition = position;
+                continue;
+            }
+            descendant.isNewComment = highlightNewComments;
+            statuses.add(previousPosition + 1, descendant);
+            statusAdapter.notifyItemInserted(previousPosition + 1);
+            previousPosition++;
+            insertedCount++;
+        }
+        if (insertedCount == 0) {
+            return;
+        }
+        if (highlightNewComments) try {
+            BaseAccount currentAccount = Helper.getCurrentAccount(requireActivity());
+            if (currentAccount != null) {
+                List<String> currentDescendantIds = new ArrayList<>();
+                for (Status descendant : sortedDescendants) {
+                    currentDescendantIds.add(descendant.id);
+                }
+                new SeenComments(requireActivity()).insertOrUpdate(currentAccount, focusedStatus.id, currentDescendantIds);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        for (int i = 0; i < binding.recyclerView.getItemDecorationCount(); i++) {
+            binding.recyclerView.removeItemDecorationAt(i);
+        }
+        binding.recyclerView.addItemDecoration(new DividerDecoration(requireActivity(), statuses));
+        Snackbar.make(binding.getRoot(), getString(R.string.new_replies_loaded), Snackbar.LENGTH_SHORT).show();
     }
 
     private void fetchAndMergeRemoteContext() {
@@ -503,6 +621,7 @@ public class FragmentMastodonContext extends Fragment {
 
     @Override
     public void onDestroyView() {
+        asyncRefreshHandler.removeCallbacksAndMessages(null);
         unregisterReceivers();
         if (statusAdapter != null && binding != null) {
             statusAdapter.releaseViewHolders(binding.recyclerView);
