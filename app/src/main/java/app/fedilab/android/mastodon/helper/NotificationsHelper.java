@@ -101,9 +101,10 @@ public class NotificationsHelper {
         boolean notif_signup = Helper.getNotificationValue(context, accountDb.user_id, accountDb.instance, R.string.SET_NOTIF_ADMIN_SIGNUP);
         boolean notif_report = Helper.getNotificationValue(context, accountDb.user_id, accountDb.instance, R.string.SET_NOTIF_ADMIN_REPORT);
         boolean notif_collection = Helper.getNotificationValue(context, accountDb.user_id, accountDb.instance, R.string.SET_NOTIF_COLLECTION);
+        boolean notif_quote = Helper.getNotificationValue(context, accountDb.user_id, accountDb.instance, R.string.SET_NOTIF_QUOTE);
 
         //User disagree with all notifications
-        if (!notif_follow && !notif_fav && !notif_mention && !notif_share && !notif_poll && !notif_status && !notif_updates && !notif_signup && !notif_report && !notif_collection) {
+        if (!notif_follow && !notif_fav && !notif_mention && !notif_share && !notif_poll && !notif_status && !notif_updates && !notif_signup && !notif_report && !notif_collection && !notif_quote) {
             return; //Nothing is done
         }
 
@@ -178,6 +179,7 @@ public class NotificationsHelper {
         boolean notif_signup = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_ADMIN_SIGNUP);
         boolean notif_report = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_ADMIN_REPORT);
         boolean notif_collection = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_COLLECTION);
+        boolean notif_quote = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_QUOTE);
 
         final List<Notification> notifications = new ArrayList<>();
         int pos = 0;
@@ -369,7 +371,7 @@ public class NotificationsHelper {
                     break;
                 case "quote":
                     notifType = Helper.NotifType.QUOTE;
-                    if (notif_mention) {
+                    if (notif_quote) {
                         if (notification.account.display_name != null && notification.account.display_name.length() > 0)
                             title = String.format("%s %s", notification.account.display_name, context.getString(R.string.notif_quote));
                         else

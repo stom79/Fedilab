@@ -1405,6 +1405,7 @@
     <string name="SET_NOTIF_ADMIN_SIGNUP" translatable="false">SET_NOTIF_ADMIN_SIGNUP</string>
     <string name="SET_NOTIF_ADMIN_REPORT" translatable="false">SET_NOTIF_ADMIN_REPORT</string>
     <string name="SET_NOTIF_COLLECTION" translatable="false">SET_NOTIF_COLLECTION</string>
+    <string name="SET_NOTIF_QUOTE" translatable="false">SET_NOTIF_QUOTE</string>
     <string name="SET_FONT_SCALE" translatable="false">SET_FONT_SCALE</string>
     <string name="SET_MAX_INDENTATION" translatable="false">SET_MAX_INDENTATION</string>
     <string name="SET_FONT_SCALE_INT" translatable="false">SET_FONT_SCALE_INT</string>
@@ -2577,6 +2578,7 @@
     <string name="kw_battery">battery, optimization, background, power</string>
     <string name="kw_notif_follow">follow, follower</string>
     <string name="kw_notif_mention">mention, reply</string>
+    <string name="kw_notif_quote">quote</string>
     <string name="kw_notif_fav">favourite, favorite, like</string>
     <string name="kw_notif_boost">boost, reblog</string>
     <string name="kw_notif_poll">poll, vote</string>
@@ -2713,4 +2715,5 @@
     <string name="revoke_quote_message">This action cannot be undone.</string>
     <string name="revoke_quote_confirm">Remove post</string>
     <string name="list_exclusive">Hide members in Home</string>
+    <string name="set_notif_quote">Notify when someone quotes you</string>
 </resources>

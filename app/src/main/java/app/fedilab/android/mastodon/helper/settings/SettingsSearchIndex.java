@@ -193,6 +193,7 @@ public class SettingsSearchIndex {
         list.add(new SettingsSearchEntry(R.string.set_remove_battery, R.string.kw_battery, catNotifications, navNotifications, "SET_KEY_IGNORE_BATTERY_OPTIMIZATIONS"));
         list.add(new SettingsSearchEntry(R.string.set_notif_follow, R.string.kw_notif_follow, catNotifications, navNotifications, "SET_NOTIF_FOLLOW"));
         list.add(new SettingsSearchEntry(R.string.set_notif_follow_mention, R.string.kw_notif_mention, catNotifications, navNotifications, "SET_NOTIF_MENTION"));
+        list.add(new SettingsSearchEntry(R.string.set_notif_quote, R.string.kw_notif_quote, catNotifications, navNotifications, "SET_NOTIF_QUOTE"));
         list.add(new SettingsSearchEntry(R.string.set_notif_follow_add, R.string.kw_notif_fav, catNotifications, navNotifications, "SET_NOTIF_FAVOURITE"));
         list.add(new SettingsSearchEntry(R.string.set_notif_follow_share, R.string.kw_notif_boost, catNotifications, navNotifications, "SET_NOTIF_SHARE"));
         list.add(new SettingsSearchEntry(R.string.set_notif_follow_poll, R.string.kw_notif_poll, catNotifications, navNotifications, "SET_NOTIF_POLL"));

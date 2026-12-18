@@ -1218,6 +1218,11 @@ public class Helper {
     public static boolean getNotificationValue(Context context, String userId, String instance, int keyRes) {
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
         String key = context.getString(keyRes);
+        if (keyRes == R.string.SET_NOTIF_QUOTE && userId != null && instance != null && !sharedpreferences.contains(key + userId + instance)) {
+            boolean mentionValue = getNotificationValue(context, userId, instance, R.string.SET_NOTIF_MENTION);
+            sharedpreferences.edit().putBoolean(key + userId + instance, mentionValue).apply();
+            return mentionValue;
+        }
         boolean globalValue = sharedpreferences.getBoolean(key, true);
         if (userId == null || instance == null) {
             return globalValue;

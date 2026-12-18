@@ -89,6 +89,7 @@ public class PushNotifications {
             boolean notif_updates = Helper.getNotificationValue(context, accountDb.user_id, accountDb.instance, R.string.SET_NOTIF_UPDATE);
             boolean notif_signup = Helper.getNotificationValue(context, accountDb.user_id, accountDb.instance, R.string.SET_NOTIF_ADMIN_SIGNUP);
             boolean notif_report = Helper.getNotificationValue(context, accountDb.user_id, accountDb.instance, R.string.SET_NOTIF_ADMIN_REPORT);
+            boolean notif_quote = Helper.getNotificationValue(context, accountDb.user_id, accountDb.instance, R.string.SET_NOTIF_QUOTE);
             MastodonNotificationsService mastodonNotificationsService = init(context, accountDb.instance);
             PushSubscription pushSubscription;
             Call<PushSubscription> pushSubscriptionCall = mastodonNotificationsService.pushSubscription(
@@ -106,7 +107,7 @@ public class PushNotifications {
                     notif_updates,
                     notif_signup,
                     notif_report,
-                    notif_mention,
+                    notif_quote,
                     notif_updates,
                     "all");
             if (pushSubscriptionCall != null) {

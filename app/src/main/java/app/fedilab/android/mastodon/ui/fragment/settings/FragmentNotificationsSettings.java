@@ -76,7 +76,7 @@ public class FragmentNotificationsSettings extends PreferenceFragmentCompat impl
             R.string.SET_NOTIF_FOLLOW, R.string.SET_NOTIF_MENTION, R.string.SET_NOTIF_FAVOURITE,
             R.string.SET_NOTIF_SHARE, R.string.SET_NOTIF_POLL, R.string.SET_NOTIF_STATUS,
             R.string.SET_NOTIF_UPDATE, R.string.SET_NOTIF_ADMIN_SIGNUP, R.string.SET_NOTIF_ADMIN_REPORT,
-            R.string.SET_NOTIF_COLLECTION};
+            R.string.SET_NOTIF_COLLECTION, R.string.SET_NOTIF_QUOTE};
 
     private void createPref() {
 
