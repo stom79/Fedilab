@@ -23,6 +23,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -548,6 +549,12 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             StatusAdapter.StatusViewHolder holder = (StatusAdapter.StatusViewHolder) viewHolder;
 
             holder.bindingFiltered.filteredText.setText(context.getString(R.string.filtered_by, notification.filteredByApp.title));
+            String filteredAcct = "@" + notification.status.account.acct;
+            if (notification.filteredKeywords != null && !notification.filteredKeywords.isEmpty()) {
+                holder.bindingFiltered.filteredDetails.setText(context.getString(R.string.filtered_details, TextUtils.join(", ", notification.filteredKeywords), filteredAcct));
+            } else {
+                holder.bindingFiltered.filteredDetails.setText(filteredAcct);
+            }
             holder.bindingFiltered.displayButton.setOnClickListener(v -> {
                 notification.filteredByApp = null;
                 notifyItemChanged(holder.getBindingAdapterPosition());

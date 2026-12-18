@@ -213,6 +213,7 @@ public class Status implements Serializable, Cloneable {
     public transient boolean isRemote = false;
     public boolean spoilerChecked = false;
     public Filter filteredByApp;
+    public List<String> filteredKeywords;
     public transient Spannable contentSpan;
 
     public transient String[] bottomTags;

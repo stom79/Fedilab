@@ -3341,6 +3341,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                         .observe((LifecycleOwner) context, filterStatus -> {
                                             if (filterStatus != null) {
                                                 statusToDeal.filteredByApp = selectedFilter;
+                                                statusToDeal.filteredKeywords = null;
                                                 adapter.notifyItemChanged(holder.getBindingAdapterPosition());
                                                 Toasty.success(context, context.getString(R.string.toast_status_filtered), Toasty.LENGTH_LONG).show();
                                             } else {
@@ -4556,6 +4557,12 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             StatusViewHolder holder = (StatusViewHolder) viewHolder;
             SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
             holder.bindingFiltered.filteredText.setText(context.getString(R.string.filtered_by, status.filteredByApp.title));
+            String filteredAcct = "@" + (status.reblog != null ? status.reblog.account.acct : status.account.acct);
+            if (status.filteredKeywords != null && !status.filteredKeywords.isEmpty()) {
+                holder.bindingFiltered.filteredDetails.setText(context.getString(R.string.filtered_details, TextUtils.join(", ", status.filteredKeywords), filteredAcct));
+            } else {
+                holder.bindingFiltered.filteredDetails.setText(filteredAcct);
+            }
             holder.bindingFiltered.displayButton.setOnClickListener(v -> {
                 status.filteredByApp = null;
                 notifyItemChanged(holder.getBindingAdapterPosition());

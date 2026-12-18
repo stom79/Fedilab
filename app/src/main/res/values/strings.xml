@@ -2716,4 +2716,5 @@
     <string name="revoke_quote_confirm">Remove post</string>
     <string name="list_exclusive">Hide members in Home</string>
     <string name="set_notif_quote">Notify when someone quotes you</string>
+    <string name="filtered_details" translatable="false">%1$s (%2$s)</string>
 </resources>

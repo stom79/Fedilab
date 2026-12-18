@@ -46,6 +46,7 @@ public class Notification {
     @SerializedName("cached")
     public boolean cached;
     public Filter filteredByApp;
+    public List<String> filteredKeywords;
     public PositionFetchMore positionFetchMore = PositionFetchMore.BOTTOM;
     public List<Notification> relatedNotifications;
     public String group_key;
