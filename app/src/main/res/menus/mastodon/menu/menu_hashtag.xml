@@ -16,4 +16,9 @@
         android:icon="@drawable/tag_muted"
         android:title="@string/mute_tag_action"
         app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_feature_tag"
+        android:title="@string/endorse"
+        android:visible="false"
+        app:showAsAction="never" />
 </menu>

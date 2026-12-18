@@ -56,4 +56,18 @@ public interface MastodonTagService {
             @Header("Authorization") String app_token,
             @Path("name") String name
     );
+
+    //Feature tag on profile
+    @POST("tags/{name}/feature")
+    Call<Tag> feature(
+            @Header("Authorization") String app_token,
+            @Path("name") String name
+    );
+
+    //Unfeature tag
+    @POST("tags/{name}/unfeature")
+    Call<Tag> unfeature(
+            @Header("Authorization") String app_token,
+            @Path("name") String name
+    );
 }

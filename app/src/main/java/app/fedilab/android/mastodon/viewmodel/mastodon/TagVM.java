@@ -192,4 +192,62 @@ public class TagVM extends AndroidViewModel {
         return tagMutableLiveData;
     }
 
+    /**
+     * Feature a tag on profile
+     *
+     * @return {@link LiveData} containing an {@link Tag}
+     */
+    public LiveData<Tag> feature(@NonNull String instance, String token, String name) {
+        MastodonTagService mastodonTagService = init(instance);
+        tagMutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            Tag tag = null;
+            Call<Tag> tagCall = mastodonTagService.feature(token, name);
+            if (tagCall != null) {
+                try {
+                    Response<Tag> appResponse = tagCall.execute();
+                    if (appResponse.isSuccessful()) {
+                        tag = appResponse.body();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            Tag finalTag = tag;
+            Runnable myRunnable = () -> tagMutableLiveData.setValue(finalTag);
+            mainHandler.post(myRunnable);
+        }).start();
+        return tagMutableLiveData;
+    }
+
+    /**
+     * Unfeature a tag
+     *
+     * @return {@link LiveData} containing an {@link Tag}
+     */
+    public LiveData<Tag> unfeature(@NonNull String instance, String token, String name) {
+        MastodonTagService mastodonTagService = init(instance);
+        tagMutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            Tag tag = null;
+            Call<Tag> tagCall = mastodonTagService.unfeature(token, name);
+            if (tagCall != null) {
+                try {
+                    Response<Tag> appResponse = tagCall.execute();
+                    if (appResponse.isSuccessful()) {
+                        tag = appResponse.body();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            Tag finalTag = tag;
+            Runnable myRunnable = () -> tagMutableLiveData.setValue(finalTag);
+            mainHandler.post(myRunnable);
+        }).start();
+        return tagMutableLiveData;
+    }
+
 }

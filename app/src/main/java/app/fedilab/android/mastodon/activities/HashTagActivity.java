@@ -66,6 +66,7 @@ public class HashTagActivity extends BaseActivity {
     private Boolean pinnedTag;
     private Boolean followedTag;
     private Boolean mutedTag;
+    private Boolean featuredTag;
     private TagVM tagVM;
     private Filter fedilabFilter;
     private Filter.KeywordsAttributes keyword;
@@ -99,6 +100,7 @@ public class HashTagActivity extends BaseActivity {
         pinnedTag = null;
         followedTag = null;
         mutedTag = null;
+        featuredTag = null;
         stripTag = tag.replaceAll("#", "");
         setSupportActionBar(binding.toolbar);
         ActionBar actionBar = getSupportActionBar();
@@ -116,6 +118,7 @@ public class HashTagActivity extends BaseActivity {
         tagVM.getTag(MainActivity.currentInstance, MainActivity.currentToken, stripTag).observe(this, returnedTag -> {
             if (returnedTag != null) {
                 followedTag = returnedTag.following;
+                featuredTag = returnedTag.featuring;
                 invalidateOptionsMenu();
             }
         });
@@ -304,6 +307,22 @@ public class HashTagActivity extends BaseActivity {
                     }
                 });
             }
+        } else if (item.getItemId() == R.id.action_feature_tag) {
+            if (!featuredTag) {
+                tagVM.feature(MainActivity.currentInstance, MainActivity.currentToken, stripTag).observe(this, returnedTag -> {
+                    if (returnedTag != null) {
+                        featuredTag = returnedTag.featuring;
+                        invalidateOptionsMenu();
+                    }
+                });
+            } else {
+                tagVM.unfeature(MainActivity.currentInstance, MainActivity.currentToken, stripTag).observe(this, returnedTag -> {
+                    if (returnedTag != null) {
+                        featuredTag = returnedTag.featuring;
+                        invalidateOptionsMenu();
+                    }
+                });
+            }
         } else if (item.getItemId() == R.id.action_mute) {
 
             if (!mutedTag) {
@@ -383,6 +402,7 @@ public class HashTagActivity extends BaseActivity {
         MenuItem pin = menu.findItem(R.id.action_add_timeline);
         MenuItem follow = menu.findItem(R.id.action_follow_tag);
         MenuItem mute = menu.findItem(R.id.action_mute);
+        MenuItem feature = menu.findItem(R.id.action_feature_tag);
         if (pinnedTag != null) {
             pin.setVisible(true);
             if (pinnedTag) {
@@ -418,6 +438,12 @@ public class HashTagActivity extends BaseActivity {
             }
         } else {
             mute.setVisible(false);
+        }
+        if (featuredTag != null) {
+            feature.setVisible(true);
+            feature.setTitle(getString(featuredTag ? R.string.unendorse : R.string.endorse));
+        } else {
+            feature.setVisible(false);
         }
         return super.onCreateOptionsMenu(menu);
     }
