@@ -855,7 +855,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                         statusToDeal.getQuote().account.getSpanDisplayName(context,
                                 new WeakReference<>(holder.binding.quotedMessage.displayName)),
                         TextView.BufferType.SPANNABLE);
-                holder.binding.quotedMessage.username.setText(String.format("@%s", statusToDeal.getQuote().account.acct));
+                holder.binding.quotedMessage.username.setText(statusToDeal.getQuote().account.getDisplayAcct(context));
                 View.OnClickListener quoteAccountClickListener = v -> {
                     if (remote) {
                         Toasty.info(context, context.getString(R.string.retrieve_remote_status), Toasty.LENGTH_SHORT).show();
@@ -1652,7 +1652,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 statusToDeal.account.getSpanDisplayName(context,
                         new WeakReference<>(holder.binding.displayName)),
                 TextView.BufferType.SPANNABLE);
-        holder.binding.username.setText(String.format("@%s", statusToDeal.account.acct));
+        holder.binding.username.setText(statusToDeal.account.getDisplayAcct(context));
         //final float scale = context.getResources().getDisplayMetrics().density;
         if (statusToDeal.account.locked) {
             Drawable img = ContextCompat.getDrawable(context, R.drawable.ic_baseline_lock_24);

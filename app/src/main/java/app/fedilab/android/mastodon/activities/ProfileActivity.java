@@ -640,7 +640,12 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
         if (account.bot) {
             binding.accountBot.setVisibility(View.VISIBLE);
         }
-        if (account.acct != null) {
+        if (account.memorial) {
+            binding.accountMemorial.setVisibility(View.VISIBLE);
+        }
+        if (account.invalid_handle) {
+            setTitle(getString(R.string.invalid_handle));
+        } else if (account.acct != null) {
             setTitle(account.acct);
         }
 
@@ -708,8 +713,11 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
                         new WeakReference<>(binding.accountDn)),
                 TextView.BufferType.SPANNABLE);
 
-        binding.accountUn.setText(String.format("@%s", account.acct));
+        binding.accountUn.setText(account.getDisplayAcct(ProfileActivity.this));
         binding.accountUn.setOnLongClickListener(v -> {
+            if (account.invalid_handle) {
+                return false;
+            }
             ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             String account_id = account.acct;
             if (account_id.split("@").length == 1)

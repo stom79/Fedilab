@@ -29,6 +29,7 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 
+import app.fedilab.android.R;
 import app.fedilab.android.mastodon.helper.SpannableHelper;
 
 public class Account implements Serializable {
@@ -85,6 +86,10 @@ public class Account implements Serializable {
     public boolean suspended;
     @SerializedName("limited")
     public boolean limited;
+    @SerializedName("memorial")
+    public boolean memorial;
+    @SerializedName("invalid_handle")
+    public boolean invalid_handle;
     @SerializedName("discoverable")
     public boolean discoverable;
     @SerializedName("indexable")
@@ -106,6 +111,13 @@ public class Account implements Serializable {
     public transient RelationShip relationShip;
     public transient String pronouns = null;
 
+
+    public String getDisplayAcct(Context context) {
+        if (invalid_handle) {
+            return context.getString(R.string.invalid_handle);
+        }
+        return "@" + acct;
+    }
 
     public synchronized Spannable getSpanDisplayName(Context context, WeakReference<View> viewWeakReference) {
         if (display_name == null || display_name.isEmpty()) {

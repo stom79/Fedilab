@@ -2728,4 +2728,6 @@
     <string name="more_replies_found">More replies found</string>
     <string name="more_replies_show">Show</string>
     <string name="new_replies_loaded">New replies loaded</string>
+    <string name="account_in_memoriam">In Memoriam</string>
+    <string name="invalid_handle">Handle unavailable</string>
 </resources>
