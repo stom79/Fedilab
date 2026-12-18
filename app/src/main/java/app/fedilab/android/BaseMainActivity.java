@@ -201,6 +201,7 @@ import app.fedilab.android.mastodon.jobs.FetchHomeWorker;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.helper.PinnedTimelineHelper;
 import app.fedilab.android.mastodon.helper.PushHelper;
+import app.fedilab.android.mastodon.helper.SpannableHelper;
 import app.fedilab.android.mastodon.helper.ThemeHelper;
 import app.fedilab.android.mastodon.ui.drawer.AccountsSearchTopBarAdapter;
 import app.fedilab.android.mastodon.ui.drawer.TagSearchTopBarAdapter;
@@ -1149,14 +1150,21 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                             }
                         });
                     } else {//It's an account
-                        CrossActionHelper.fetchRemoteAccount(activity, Helper.getCurrentAccount(activity), matcherLink.group(2) + "@" + matcherLink.group(1), new CrossActionHelper.Callback() {
+                        String accountPath = matcherLink.group(2);
+                        String targetedAcct = accountPath.substring(1).contains("@") ? accountPath : accountPath + "@" + matcherLink.group(1);
+                        CrossActionHelper.fetchRemoteAccount(activity, Helper.getCurrentAccount(activity), targetedAcct, new CrossActionHelper.Callback() {
                             @Override
                             public void federatedStatus(Status status) {
                             }
 
                             @Override
+                            public void onFailed() {
+                                Helper.forwardToBrowser(activity, new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                            }
+
+                            @Override
                             public void federatedAccount(app.fedilab.android.mastodon.client.entities.api.Account account) {
-                                if (account != null) {
+                                if (SpannableHelper.isTargetedAccount(account, targetedAcct, url)) {
                                     Intent intent = new Intent(activity, ProfileActivity.class);
                                     Bundle args = new Bundle();
                                     args.putSerializable(Helper.ARG_ACCOUNT, account);
@@ -1167,6 +1175,8 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                         activity.startActivity(intent);
                                     });
+                                } else if (account != null) {
+                                    Helper.forwardToBrowser(activity, new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                                 } else {
                                     Toasty.error(activity, activity.getString(R.string.toast_error), Toasty.LENGTH_SHORT).show();
                                 }

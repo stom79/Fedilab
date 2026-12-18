@@ -1189,6 +1189,10 @@ public class SpannableHelper {
 
             @Override
             public void federatedAccount(Account account) {
+                if (!isTargetedAccount(account, acct, fallbackUrl)) {
+                    Helper.openBrowser(context, fallbackUrl);
+                    return;
+                }
                 Intent intent = new Intent(context, ProfileActivity.class);
                 Bundle args = new Bundle();
                 args.putSerializable(Helper.ARG_ACCOUNT, account);
@@ -1201,6 +1205,32 @@ public class SpannableHelper {
                 });
             }
         });
+    }
+
+    /**
+     * Check that the account matches the link
+     *
+     * @param account Account returned by the search
+     * @param acct    String - targeted acct
+     * @param url     String - link to the account
+     * @return boolean
+     */
+    public static boolean isTargetedAccount(Account account, String acct, String url) {
+        if (account == null) {
+            return false;
+        }
+        String targetedAcct = acct.startsWith("@") ? acct.substring(1) : acct;
+        String foundAcct = account.acct;
+        if (foundAcct != null && !foundAcct.contains("@")) {
+            foundAcct = foundAcct + "@" + BaseMainActivity.currentInstance;
+        }
+        if (foundAcct != null && foundAcct.equalsIgnoreCase(targetedAcct)) {
+            return true;
+        }
+        if (account.url == null || url == null) {
+            return false;
+        }
+        return account.url.replaceAll("/$", "").equalsIgnoreCase(url.replaceAll("/$", ""));
     }
 
     private static void emails(Context context, Spannable content, Status status) {
