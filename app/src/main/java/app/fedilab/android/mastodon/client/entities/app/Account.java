@@ -27,6 +27,7 @@ import com.google.gson.Gson;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 import app.fedilab.android.BaseMainActivity;
@@ -354,7 +355,7 @@ public class Account extends BaseAccount implements Serializable {
 
 
     /**
-     * Returns all accounts that allows cross-account actions
+     * Returns all accounts grouped by instance
      *
      * @return BaseAccount List<{@link BaseAccount}>
      */
@@ -364,7 +365,25 @@ public class Account extends BaseAccount implements Serializable {
         }
         try {
             Cursor c = db.query(Sqlite.TABLE_USER_ACCOUNT, null, null, null, null, null, null, null);
-            return cursorToListUser(c);
+            List<BaseAccount> accounts = cursorToListUser(c);
+            if (accounts == null) {
+                return null;
+            }
+            LinkedHashMap<String, List<BaseAccount>> accountsByInstance = new LinkedHashMap<>();
+            for (BaseAccount account : accounts) {
+                String instance = account.instance != null ? account.instance.trim().toLowerCase() : "";
+                List<BaseAccount> instanceAccounts = accountsByInstance.get(instance);
+                if (instanceAccounts == null) {
+                    instanceAccounts = new ArrayList<>();
+                    accountsByInstance.put(instance, instanceAccounts);
+                }
+                instanceAccounts.add(account);
+            }
+            List<BaseAccount> groupedAccounts = new ArrayList<>();
+            for (List<BaseAccount> instanceAccounts : accountsByInstance.values()) {
+                groupedAccounts.addAll(instanceAccounts);
+            }
+            return groupedAccounts;
         } catch (Exception e) {
             return null;
         }
