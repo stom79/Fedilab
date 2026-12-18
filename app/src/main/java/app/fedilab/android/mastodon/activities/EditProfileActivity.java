@@ -345,6 +345,53 @@ public class EditProfileActivity extends BaseBarActivity {
         binding.headerSelect.setOnClickListener(view -> startActivityForResult(prepareIntent(), EditProfileActivity.PICK_MEDIA_HEADER));
 
         binding.avatarSelect.setOnClickListener(view -> startActivityForResult(prepareIntent(), EditProfileActivity.PICK_MEDIA_AVATAR));
+
+        updateRemoveButtons(Helper.getCurrentAccount(EditProfileActivity.this).mastodon_account);
+        binding.headerRemove.setOnClickListener(view -> deleteProfilePicture(AccountsVM.UpdateMediaType.HEADER));
+        binding.avatarRemove.setOnClickListener(view -> deleteProfilePicture(AccountsVM.UpdateMediaType.AVATAR));
+    }
+
+    private void updateRemoveButtons(Account account) {
+        boolean canRemove = !isMisskey && MastodonHelper.getApiVersion(BaseMainActivity.instanceInfo) > 0;
+        binding.avatarRemove.setVisibility(canRemove && account.avatar != null && !account.avatar.endsWith("missing.png") ? View.VISIBLE : View.GONE);
+        binding.headerRemove.setVisibility(canRemove && account.header != null && !account.header.endsWith("missing.png") ? View.VISIBLE : View.GONE);
+    }
+
+    private void deleteProfilePicture(AccountsVM.UpdateMediaType type) {
+        AlertDialog.Builder deleteConfirm = new MaterialAlertDialogBuilder(EditProfileActivity.this);
+        deleteConfirm.setTitle(getString(R.string.delete_image_title));
+        deleteConfirm.setMessage(getString(R.string.delete_image_message));
+        deleteConfirm.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
+        deleteConfirm.setPositiveButton(R.string.delete, (dialog, which) -> {
+            View progress = type == AccountsVM.UpdateMediaType.AVATAR ? binding.avatarProgress : binding.headerProgress;
+            progress.setVisibility(View.VISIBLE);
+            accountsVM.deleteProfilePicture(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, type)
+                    .observe(EditProfileActivity.this, account -> {
+                        progress.setVisibility(View.GONE);
+                        if (account != null) {
+                            sendBroadCast(account);
+                            Helper.setCurrentAccountMastodonAccount(EditProfileActivity.this, account);
+                            new Thread(() -> {
+                                try {
+                                    new app.fedilab.android.mastodon.client.entities.app.Account(EditProfileActivity.this).insertOrUpdate(Helper.getCurrentAccount(EditProfileActivity.this));
+                                } catch (DBException e) {
+                                    e.printStackTrace();
+                                }
+                            }).start();
+                            Helper.recreateMainActivity(EditProfileActivity.this);
+                            if (type == AccountsVM.UpdateMediaType.AVATAR) {
+                                MastodonHelper.loadPPMastodon(binding.accountPp, account);
+                            } else {
+                                MastodonHelper.loadProfileMediaMastodon(EditProfileActivity.this, binding.bannerPp, account, MastodonHelper.MediaAccountType.HEADER);
+                            }
+                            updateRemoveButtons(account);
+                        } else {
+                            Helper.sendToastMessage(getApplication(), Helper.RECEIVE_TOAST_TYPE_ERROR, getString(R.string.toast_error));
+                        }
+                    });
+            dialog.dismiss();
+        });
+        deleteConfirm.show();
     }
 
     @Override
@@ -385,6 +432,7 @@ public class EditProfileActivity extends BaseBarActivity {
                                     sendBroadCast(account);
                                     binding.avatarProgress.setVisibility(View.GONE);
                                     Helper.setCurrentAccountMastodonAccount(EditProfileActivity.this, account);
+                                    updateRemoveButtons(account);
                                     Helper.recreateMainActivity(EditProfileActivity.this);
                                     new Thread(() -> {
                                         try {
@@ -434,6 +482,7 @@ public class EditProfileActivity extends BaseBarActivity {
                                 sendBroadCast(account);
                                 binding.headerProgress.setVisibility(View.GONE);
                                 Helper.setCurrentAccountMastodonAccount(EditProfileActivity.this, account);
+                                updateRemoveButtons(account);
                                 new Thread(() -> {
                                     try {
                                         new app.fedilab.android.mastodon.client.entities.app.Account(EditProfileActivity.this).insertOrUpdate(Helper.getCurrentAccount(EditProfileActivity.this));

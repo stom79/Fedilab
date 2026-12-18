@@ -89,6 +89,18 @@ public interface MastodonAccountsService {
     );
 
 
+    //Delete avatar
+    @DELETE("profile/avatar")
+    Call<Account> deleteAvatar(
+            @Header("Authorization") String token
+    );
+
+    //Delete header
+    @DELETE("profile/header")
+    Call<Account> deleteHeader(
+            @Header("Authorization") String token
+    );
+
     @Headers({"Accept: application/json"})
     @PATCH("accounts/update_credentials")
     Call<Account> update_credentials(

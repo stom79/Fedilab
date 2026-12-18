@@ -249,6 +249,35 @@ public class AccountsVM extends AndroidViewModel {
         return accountMutableLiveData;
     }
 
+    /**
+     * Delete avatar or header when editing profile
+     *
+     * @return {@link LiveData} containing an {@link Account}
+     */
+    public LiveData<Account> deleteProfilePicture(@NonNull String instance, String token, UpdateMediaType type) {
+        MastodonAccountsService mastodonAccountsService = init(instance);
+        accountMutableLiveData = new MutableLiveData<>();
+        new Thread(() -> {
+            Account account = null;
+            Call<Account> accountCall = type == UpdateMediaType.AVATAR ? mastodonAccountsService.deleteAvatar(token) : mastodonAccountsService.deleteHeader(token);
+            if (accountCall != null) {
+                try {
+                    Response<Account> accountResponse = accountCall.execute();
+                    if (accountResponse.isSuccessful()) {
+                        account = accountResponse.body();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+            Account finalAccount = account;
+            Runnable myRunnable = () -> accountMutableLiveData.setValue(finalAccount);
+            mainHandler.post(myRunnable);
+        }).start();
+        return accountMutableLiveData;
+    }
+
     public LiveData<Account> updateProfileMediaDescription(@NonNull String instance, String token, String avatarDescription, String headerDescription) {
         MastodonAccountsService mastodonAccountsService = init(instance);
         accountMutableLiveData = new MutableLiveData<>();
