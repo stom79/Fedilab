@@ -2174,6 +2174,8 @@
     <string name="hide_completely">Hide completely</string>
     <string name="hide_with_warning_description">Hide the filtered content behind a warning mentioning the filter\'s title</string>
     <string name="hide_completely_description">Completely hide the filtered content, behaving as if it did not exist</string>
+    <string name="hide_media_with_warning">Hide media with a warning</string>
+    <string name="hide_media_with_warning_description">Hide media behind a warning, without hiding the text itself</string>
     <string name="context_home_list">Home and lists</string>
     <string name="title">Title</string>
     <string name="keyword_or_phrase">Keyword or phrase</string>

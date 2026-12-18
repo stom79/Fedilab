@@ -45,6 +45,7 @@ import app.fedilab.android.databinding.ActivityFiltersBinding;
 import app.fedilab.android.databinding.PopupAddFilterBinding;
 import app.fedilab.android.mastodon.client.entities.api.Filter;
 import app.fedilab.android.mastodon.client.entities.api.FilterStatus;
+import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.ui.drawer.FilterAdapter;
 import app.fedilab.android.mastodon.ui.drawer.FilteredStatusAdapter;
 import app.fedilab.android.mastodon.ui.drawer.KeywordAdapter;
@@ -132,10 +133,16 @@ public class FilterActivity extends BaseBarActivity implements FilterAdapter.Del
             if (filter.filter_action.equalsIgnoreCase("warn")) {
                 popupAddFilterBinding.actionHide.setChecked(true);
                 popupAddFilterBinding.actionRemove.setChecked(false);
+            } else if (filter.filter_action.equalsIgnoreCase("blur")) {
+                popupAddFilterBinding.actionBlur.setChecked(true);
+                popupAddFilterBinding.actionRemove.setChecked(false);
             } else {
                 popupAddFilterBinding.actionHide.setChecked(false);
                 popupAddFilterBinding.actionRemove.setChecked(true);
             }
+        }
+        if (MastodonHelper.getApiVersion(BaseMainActivity.instanceInfo) >= 6 || popupAddFilterBinding.actionBlur.isChecked()) {
+            popupAddFilterBinding.actionBlurContainer.setVisibility(View.VISIBLE);
         }
         if (filterParams.keywords == null) {
             filterParams.keywords = new ArrayList<>();
@@ -178,11 +185,18 @@ public class FilterActivity extends BaseBarActivity implements FilterAdapter.Del
 
         popupAddFilterBinding.actionRemove.setOnClickListener(v -> {
             popupAddFilterBinding.actionHide.setChecked(false);
+            popupAddFilterBinding.actionBlur.setChecked(false);
             popupAddFilterBinding.actionRemove.setChecked(true);
         });
         popupAddFilterBinding.actionHide.setOnClickListener(v -> {
             popupAddFilterBinding.actionRemove.setChecked(false);
+            popupAddFilterBinding.actionBlur.setChecked(false);
             popupAddFilterBinding.actionHide.setChecked(true);
+        });
+        popupAddFilterBinding.actionBlur.setOnClickListener(v -> {
+            popupAddFilterBinding.actionRemove.setChecked(false);
+            popupAddFilterBinding.actionHide.setChecked(false);
+            popupAddFilterBinding.actionBlur.setChecked(true);
         });
 
         AlertDialog alertDialog = dialogBuilder.setPositiveButton(R.string.validate, null)
@@ -225,7 +239,13 @@ public class FilterActivity extends BaseBarActivity implements FilterAdapter.Del
                         filterParams.expires_in = null;
                     }
                     filterParams.title = popupAddFilterBinding.addTitle.getText().toString().trim();
-                    filterParams.filter_action = popupAddFilterBinding.actionRemove.isChecked() ? "hide" : "warn";
+                    if (popupAddFilterBinding.actionRemove.isChecked()) {
+                        filterParams.filter_action = "hide";
+                    } else if (popupAddFilterBinding.actionBlur.isChecked()) {
+                        filterParams.filter_action = "blur";
+                    } else {
+                        filterParams.filter_action = "warn";
+                    }
                     if (filterParams.id != null) {
                         filtersVM.editFilter(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, filterParams)
                                 .observe((LifecycleOwner) context, listener::callback);

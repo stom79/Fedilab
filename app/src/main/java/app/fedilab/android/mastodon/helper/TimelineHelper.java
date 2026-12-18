@@ -151,6 +151,7 @@ public class TimelineHelper {
 
         // Apply filters to statuses (inverted loop order for early exit)
         for (Status status : statuses) {
+            unblurMedia(status);
             status.filteredByApp = null;
             status.filteredKeywords = null;
             // Skip user's own statuses
@@ -164,6 +165,7 @@ public class TimelineHelper {
             List<Attachment> mediaAttachments = status.reblog != null ? status.reblog.media_attachments : status.media_attachments;
 
             // Check against all compiled filters
+            boolean blurMatched = false;
             for (CompiledFilter compiledFilter : compiledFilters) {
                 boolean matched = false;
 
@@ -196,10 +198,18 @@ public class TimelineHelper {
                 }
 
                 if (matched) {
+                    // Blur only applies if no other filter hides the status
+                    if (compiledFilter.filter.filter_action.equalsIgnoreCase("blur")) {
+                        blurMatched = true;
+                        continue;
+                    }
                     status.filteredByApp = compiledFilter.filter;
                     status.filteredKeywords = matchedKeywords;
                     break; // Stop checking other filters for this status
                 }
+            }
+            if (blurMatched && status.filteredByApp == null) {
+                blurMedia(status);
             }
         }
 
@@ -326,6 +336,28 @@ public class TimelineHelper {
     }
 
     /**
+     * Mark media as sensitive for a blur filter
+     */
+    private static void blurMedia(Status status) {
+        Status statusToDeal = status.reblog != null ? status.reblog : status;
+        if (!statusToDeal.sensitive && statusToDeal.media_attachments != null && !statusToDeal.media_attachments.isEmpty()) {
+            statusToDeal.sensitive = true;
+            status.isBlurredByFilter = true;
+        }
+    }
+
+    /**
+     * Restore media sensitivity changed by a blur filter
+     */
+    private static void unblurMedia(Status status) {
+        if (status.isBlurredByFilter) {
+            Status statusToDeal = status.reblog != null ? status.reblog : status;
+            statusToDeal.sensitive = false;
+            status.isBlurredByFilter = false;
+        }
+    }
+
+    /**
      * Add a filter keyword to a notification
      */
     private static void addFilteredKeyword(Notification notification, String keyword) {
@@ -372,6 +404,13 @@ public class TimelineHelper {
             }
             BaseMainActivity.filterFetchedRetry++;
         }
+        if (notifications != null) {
+            for (Notification notification : notifications) {
+                if (notification.status != null) {
+                    unblurMedia(notification.status);
+                }
+            }
+        }
         //If there are filters:
         if (BaseMainActivity.mainFilters != null && !BaseMainActivity.mainFilters.isEmpty() && notifications != null && !notifications.isEmpty()) {
 
@@ -413,6 +452,8 @@ public class TimelineHelper {
                                 if (filter.filter_action.equalsIgnoreCase("warn")) {
                                     notification.filteredByApp = filter;
                                     addFilteredKeyword(notification, filterKeyword.keyword);
+                                } else if (filter.filter_action.equalsIgnoreCase("blur")) {
+                                    blurMedia(notification.status);
                                 } else {
                                     notificationToRemove.add(notification);
                                 }
@@ -429,6 +470,8 @@ public class TimelineHelper {
                                     if (filter.filter_action.equalsIgnoreCase("warn")) {
                                         notification.filteredByApp = filter;
                                         addFilteredKeyword(notification, filterKeyword.keyword);
+                                    } else if (filter.filter_action.equalsIgnoreCase("blur")) {
+                                        blurMedia(notification.status);
                                     } else {
                                         notificationToRemove.add(notification);
                                     }
