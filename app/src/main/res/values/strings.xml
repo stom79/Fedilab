@@ -2719,4 +2719,7 @@
     <string name="list_exclusive">Hide members in Home</string>
     <string name="set_notif_quote">Notify when someone quotes you</string>
     <string name="filtered_details" translatable="false">%1$s (%2$s)</string>
+    <string name="remove_follower">Remove follower</string>
+    <string name="remove_follower_title">Remove follower?</string>
+    <string name="remove_follower_message">%1$s will stop following you. Are you sure you want to proceed?</string>
 </resources>

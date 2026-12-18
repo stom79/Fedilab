@@ -1128,6 +1128,9 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
                 if (relationship.blocking) {
                     menu.findItem(R.id.action_block).setTitle(R.string.action_unblock);
                 }
+                if (relationship.followed_by && !isOwner && !isMisskey) {
+                    menu.findItem(R.id.action_remove_follower).setVisible(true);
+                }
                 if (relationship.muting) {
                     menu.findItem(R.id.action_mute).setTitle(R.string.action_unmute);
                 }
@@ -1710,6 +1713,22 @@ public class ProfileActivity extends BaseActivity implements ColorPickerDialogLi
                                         });
                     }
                 }
+                dialog.dismiss();
+            });
+            builderInner.show();
+        } else if (itemId == R.id.action_remove_follower) {
+            AlertDialog.Builder builderInner = new MaterialAlertDialogBuilder(ProfileActivity.this);
+            builderInner.setTitle(R.string.remove_follower_title);
+            builderInner.setMessage(getString(R.string.remove_follower_message, "@" + account.acct));
+            builderInner.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
+            builderInner.setPositiveButton(R.string.remove_follower, (dialog, which) -> {
+                accountsVM.removeFromFollowers(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, account.id)
+                        .observe(ProfileActivity.this, relationShip -> {
+                            if (relationShip != null) {
+                                this.relationship = relationShip;
+                                updateAccount();
+                            }
+                        });
                 dialog.dismiss();
             });
             builderInner.show();

@@ -220,6 +220,13 @@ public interface MastodonAccountsService {
             @Path("id") String id
     );
 
+    //Remove account from followers
+    @POST("accounts/{id}/remove_from_followers")
+    Call<RelationShip> removeFromFollowers(
+            @Header("Authorization") String app_token,
+            @Path("id") String id
+    );
+
     //Mute account
     @FormUrlEncoded
     @POST("accounts/{id}/mute")

@@ -817,6 +817,36 @@ public class AccountsVM extends AndroidViewModel {
     }
 
     /**
+     * Remove the given account from followers.
+     *
+     * @param id The id of the account
+     * @return {@link LiveData} containing the {@link RelationShip} to the given account
+     */
+    public LiveData<RelationShip> removeFromFollowers(@NonNull String instance, String token, @NonNull String id) {
+        relationShipMutableLiveData = new MutableLiveData<>();
+        MastodonAccountsService mastodonAccountsService = init(instance);
+        new Thread(() -> {
+            RelationShip relationShip = null;
+            Call<RelationShip> removeFromFollowersCall = mastodonAccountsService.removeFromFollowers(token, id);
+            if (removeFromFollowersCall != null) {
+                try {
+                    Response<RelationShip> removeFromFollowersResponse = removeFromFollowersCall.execute();
+                    if (removeFromFollowersResponse.isSuccessful()) {
+                        relationShip = removeFromFollowersResponse.body();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                Handler mainHandler = new Handler(Looper.getMainLooper());
+                RelationShip finalRelationShip = relationShip;
+                Runnable myRunnable = () -> relationShipMutableLiveData.setValue(finalRelationShip);
+                mainHandler.post(myRunnable);
+            }
+        }).start();
+        return relationShipMutableLiveData;
+    }
+
+    /**
      * Mute the given account. Clients should filter statuses and notifications from this account, if received (e.g. due to a boost in the Home timeline).
      *
      * @param id            The id of the account
