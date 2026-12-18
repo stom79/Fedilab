@@ -86,11 +86,18 @@ public class LinkAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         linkViewHolder.binding.linkDescription.setText(link.description);
         linkViewHolder.binding.linkAuthor.setText(link.provider_name);
 
-        if(link.author_url != null && link.author_url.startsWith("http")) {
-            linkViewHolder.binding.linkAuthor.setText(link.provider_name + " (" +link.author_name + ")");
-            linkViewHolder.binding.linkAuthor.setOnClickListener(v->{
-                Helper.openBrowser(context, link.author_url);
-            });
+        String authorName = link.author_name;
+        String authorUrl = link.author_url;
+        if (link.authors != null && !link.authors.isEmpty()) {
+            authorName = link.authors.get(0).name;
+            authorUrl = link.authors.get(0).url;
+        }
+        if (authorName != null && !authorName.isEmpty() && authorUrl != null && authorUrl.startsWith("http")) {
+            String finalAuthorUrl = authorUrl;
+            linkViewHolder.binding.linkAuthor.setText(link.provider_name + " (" + authorName + ")");
+            linkViewHolder.binding.linkAuthor.setOnClickListener(v -> Helper.openBrowser(context, finalAuthorUrl));
+        } else {
+            linkViewHolder.binding.linkAuthor.setOnClickListener(null);
         }
 
         if(link.image != null) {
