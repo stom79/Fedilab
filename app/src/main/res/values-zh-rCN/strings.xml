@@ -1478,4 +1478,46 @@
     <string name="holos_min_boosts">最少转发</string>
     <string name="holos_pin_search">固定搜索</string>
     <string name="holos_unpin_search">取消固定搜索</string>
+    <string name="hide_media_with_warning">用警告信息隐藏多媒体</string>
+    <string name="hide_media_with_warning_description">将多媒体隐藏在警告信息后面，不隐藏文本本身</string>
+    <string name="kw_notif_quote">引用</string>
+    <string name="registrations_closed">这个实例关闭了注册</string>
+    <string name="notif_severed_relationships">失去了和 %1$s 的连接</string>
+    <string name="notif_severed_account_suspension">来自 %1$s 的管理员暂停了 %2$s，这表示你无法再收到它们的更新或与它们互动。</string>
+    <plurals name="notif_severed_domain_block">
+        <item quantity="one">An admin from %1$s has blocked %2$s, including %3$d of your followers and %4$d account you follow.</item>
+        <item quantity="other">%1$s 的管理员已封禁了 %2$s，包括你的 %3$d 位关注者和你关注的 %4$d 个账号。</item>
+    </plurals>
+    <plurals name="notif_severed_user_domain_block">
+        <item quantity="one">You have blocked %1$s, removing %2$d of your followers and %3$d account you follow.</item>
+        <item quantity="other">你已经封禁了 %1$s，删除了你的 %2$d 位关注者和你关注的 %3$d 个账号。</item>
+    </plurals>
+    <string name="notif_display_account_notices">账户通知</string>
+    <string name="notif_moderation_warning">你收到了一则管理警告</string>
+    <string name="notif_moderation_warning_none">你的账号收到了一则管理警告。</string>
+    <string name="notif_moderation_warning_disable">你的账号已被禁用。</string>
+    <string name="notif_moderation_warning_mark_statuses_as_sensitive">你的一些嘟文已被标记为敏感。</string>
+    <string name="notif_moderation_warning_delete_statuses">你的一些嘟文已被删除。</string>
+    <string name="notif_moderation_warning_sensitive">你的嘟文从现在起将被标记为敏感。</string>
+    <string name="notif_moderation_warning_silence">你的账号已被限制。</string>
+    <string name="notif_moderation_warning_suspend">你的账号已被暂停。</string>
+    <string name="feed_disabled">你的服务器管理员已禁用了这个源。</string>
+    <string name="feed_logged_in_only">仅登录时可用。</string>
+    <string name="revoke_quote">从 @%1$s 的嘟文中删除我的嘟文</string>
+    <string name="revoke_quote_title">删除嘟文？</string>
+    <string name="revoke_quote_message">无法撤销此操作。</string>
+    <string name="revoke_quote_confirm">删除嘟文</string>
+    <string name="list_exclusive">在首页隐藏成员</string>
+    <string name="set_notif_quote">当某人引用了你时进行通知</string>
+    <string name="remove_follower">删除关注者</string>
+    <string name="remove_follower_title">删除关注者吗？</string>
+    <string name="remove_follower_message">%1$s 会停止关注你。确定要继续吗？</string>
+    <string name="remove_image">删除图像</string>
+    <string name="delete_image_title">删除图像？</string>
+    <string name="delete_image_message">确定要删除此图像吗？此操作无法撤销。</string>
+    <string name="more_replies_found">发现了更多回复</string>
+    <string name="more_replies_show">显示</string>
+    <string name="new_replies_loaded">加载了新回复</string>
+    <string name="account_in_memoriam">为了纪念</string>
+    <string name="invalid_handle">用户名不可用</string>
 </resources>
