@@ -73,7 +73,7 @@
         <item quantity="other">%d hääletajat</item>
     </plurals>
     <string name="instance_token">Sinu tunnusluba</string>
-    <string name="toast_account_changed" formatted="false">Nüüd toimib kasutajakontoga: %1$s</string>
+    <string name="toast_account_changed" formatted="false">Kasutad nüüd kontot: %1$s</string>
     <string name="add_account">Lisa kasutajakonto</string>
     <string name="clipboard">Selle sõnumi sisu on kopeeritud lõikelauale</string>
     <string name="clipboard_url">Selle sõnumi võrguaadress on kopeeritud lõikelauale</string>
@@ -157,7 +157,7 @@
     <string name="cd_hide_media">Peida meedium</string>
     <string name="cd_show_media">Näita meediumi</string>
     <string name="choose_accounts">Vali kasutajakonto</string>
-    <string name="select_accounts">Vali mõned kasutajakontod</string>
+    <string name="select_accounts">Otsi sinu jälgitavaid kontosid</string>
     <string name="remove_draft">Kas kustutad kavandi?</string>
     <string name="upload_form_description">Kirjelda seda nägemispuudega inimeste jaoks</string>
     <string name="instance_no_description">Kirjeldust pole saadaval!</string>
@@ -178,4 +178,12 @@
     <string name="toast_unfollow">See kasutajakonto enam pole jälgimisel!</string>
     <string name="toast_error">Vaat, kus lops! Tekkis üks viga!</string>
     <string name="toast_error_internet">Internetiühendus puudub!</string>
+    <string name="volume">Valjus</string>
+    <string name="standard_emoji">Standardne</string>
+    <string name="tab_public_timeline">Avalik ajajoon</string>
+    <string name="tab_private_mentions">Privaatsed mainimised</string>
+    <string name="cd_translated_content">Tõlgitud sisu: %s</string>
+    <string name="cd_list_timeline">%s. Viimane ajajoon</string>
+    <string name="cd_hash_tag_timeline">%s. Teemaviidete ajajoon</string>
+    <string name="action_unreblog">Lõpeta hooandmine</string>
 </resources>
