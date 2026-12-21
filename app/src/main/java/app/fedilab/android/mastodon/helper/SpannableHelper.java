@@ -61,6 +61,7 @@ import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -258,6 +259,10 @@ public class SpannableHelper {
         return html.replaceAll("<(?!/?(a\\b|br\\b|p\\b|span\\b|blockquote\\b))[^>]*>", "");
     }
 
+    private static String removeAccents(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+    }
+
     public static String[] hasBottomTags(String text, List<Tag> statusTags, boolean withBottomTags) {
         if (text == null || text.length() > 10000) {
             return new String[]{};
@@ -284,13 +289,13 @@ public class SpannableHelper {
             tags = stringTags.split("\\s\\n?");
         }
         if (statusTags != null && !statusTags.isEmpty()) {
-            String lowerContent = initialContent.toString().toLowerCase();
+            String lowerContent = removeAccents(initialContent.toString().toLowerCase());
             List<String> allTags = new ArrayList<>(Arrays.asList(tags));
             for (Tag statusTag : statusTags) {
                 if (statusTag.name == null || statusTag.name.isEmpty()) {
                     continue;
                 }
-                String hashTag = "#" + statusTag.name.toLowerCase();
+                String hashTag = "#" + removeAccents(statusTag.name.toLowerCase());
                 boolean inContent = false;
                 int index = lowerContent.indexOf(hashTag);
                 while (index != -1) {
