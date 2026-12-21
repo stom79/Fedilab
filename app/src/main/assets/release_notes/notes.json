@@ -1,5 +1,10 @@
 [
   {
+    "version": "3.48.1",
+    "code": "576",
+    "note": "Added:\n- New action icons with a heart for likes (can be turned off)\n\nImproved:\n- Likes, boosts and bookmarks no longer wait for the server\n\nFixed:\n- Fix translations adding words in place of emojis\n- Fix crash on empty message searches\n- Fix crash when opening some hashtags\n- Fix crash on the message menu after a restart\n- Fix crash when going back to a profile media tab\n- Fix hidden tags duplicated when they contain accents\n- Fix search opening the wrong tab\n- Fix slow Home start and position sync\n"
+  },
+  {
     "version": "3.48.0",
     "code": "575",
     "note": "Added:\n- Sign up through the instance web page\n- Change who can quote a message after posting\n- Remove a quote of your message\n- Exclusive lists\n- Blur filter action\n- Remove a follower from their profile\n- Remove avatar and header\n- Separate toggle for quote notifications\n- Push notifications for quotes\n- Notifications for moves, moderation warnings and severed relationships\n- Role badges on profiles\n- Load more replies found by the server in threads\n- Memorial badge on profiles\n- Feature a hashtag on profile from its timeline\n\nImproved:\n- Show filtered keywords and author\n- Delete media immediately with deleted messages\n- Explain why a timeline is empty when login is required\n- Hide announcement reactions when disabled by the admin\n- Show \"Handle unavailable\" for unverified handles\n\nFixed:\n- Fix featuring accounts on profile\n- Fix searches made only of \"#\"\n- Fix messages hidden by media blur filters\n- Fix the notification badge counting cached notifications\n- Fix accounts of the same instance split into several groups\n- Fix profile links opening the wrong account\n"

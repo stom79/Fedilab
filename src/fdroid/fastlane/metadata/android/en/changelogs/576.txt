@@ -1,0 +1,15 @@
+Added:
+- New action icons with a heart for likes (can be turned off)
+
+Improved:
+- Likes, boosts and bookmarks no longer wait for the server
+
+Fixed:
+- Fix translations adding words in place of emojis
+- Fix crash on empty message searches
+- Fix crash when opening some hashtags
+- Fix crash on the message menu after a restart
+- Fix crash when going back to a profile media tab
+- Fix hidden tags duplicated when they contain accents
+- Fix search opening the wrong tab
+- Fix slow Home start and position sync
