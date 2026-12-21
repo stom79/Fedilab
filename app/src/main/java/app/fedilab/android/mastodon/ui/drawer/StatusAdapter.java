@@ -1126,6 +1126,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             holder.binding.actionButtonFavorite.setActiveImageTint(R.color.marked_icon);
         }
         holder.binding.actionButtonReply.setImageResource(newActionIcons ? R.drawable.ic_action_reply : R.drawable.ic_round_reply_24);
+        holder.binding.replyCount.setTranslationY(newActionIcons ? -Helper.convertDpToPixel(8, context) : 0);
         if (newActionIcons) {
             holder.binding.actionButtonBookmark.setActiveImage(R.drawable.ic_action_bookmark_active);
             holder.binding.actionButtonBookmark.setInactiveImage(R.drawable.ic_action_bookmark);
