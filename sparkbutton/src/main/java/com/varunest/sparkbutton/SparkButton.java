@@ -208,6 +208,9 @@ public class SparkButton extends FrameLayout implements View.OnClickListener {
 
     public void setPrimaryColor(@ColorInt int primaryColor) {
         this.primaryColor = primaryColor;
+        if (sparkAnimationView != null) {
+            sparkAnimationView.setColors(secondaryColor, primaryColor);
+        }
     }
 
     public @ColorInt
@@ -217,6 +220,9 @@ public class SparkButton extends FrameLayout implements View.OnClickListener {
 
     public void setSecondaryColor(@ColorInt int secondaryColor) {
         this.secondaryColor = secondaryColor;
+        if (sparkAnimationView != null) {
+            sparkAnimationView.setColors(secondaryColor, primaryColor);
+        }
     }
 
     public void setAnimationSpeed(float animationSpeed) {

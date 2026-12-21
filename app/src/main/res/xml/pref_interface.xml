@@ -79,6 +79,14 @@
         <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
+            app:key="@string/SET_NEW_ACTION_ICONS"
+            app:singleLineTitle="false"
+            app:summary="@string/set_new_action_icons_description"
+            app:title="@string/set_new_action_icons" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
             app:key="@string/SET_SHOW_FEATURED_TAB"
             app:singleLineTitle="false"
             app:summary="@string/set_show_featured_tab_description"
