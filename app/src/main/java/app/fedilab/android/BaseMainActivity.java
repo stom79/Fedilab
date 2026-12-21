@@ -1679,8 +1679,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 //Hide keyboard
                 InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
                 imm.hideSoftInputFromWindow(binding.toolbarSearch.getWindowToken(), 0);
-                query = query.replaceAll("^#+", "");
-                if (query.trim().isEmpty()) {
+                if (query.replaceAll("^#+", "").trim().isEmpty()) {
                     return true;
                 }
                 Intent intent;

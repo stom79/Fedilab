@@ -70,8 +70,8 @@ public class SearchResultTabActivity extends BaseBarActivity {
     public Boolean tagEmpty, accountEmpty;
     private static final String OPERATOR_SEARCH_REGEX = ".*\\b(from|in|has|before|after|during|language):.*";
     private String search;
+    private int searchTab;
     private ActivitySearchResultTabsBinding binding;
-    private TabLayout.Tab initial;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,13 +89,14 @@ public class SearchResultTabActivity extends BaseBarActivity {
             finish();
             return;
         }
+        searchTab = getSearchTab(search.trim(), 0);
+        search = search.replaceAll("^#+", "");
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
         setTitle(search);
-        initial = binding.searchTabLayout.newTab();
-        binding.searchTabLayout.addTab(initial.setText(getString(R.string.tags)));
+        binding.searchTabLayout.addTab(binding.searchTabLayout.newTab().setText(getString(R.string.tags)));
         binding.searchTabLayout.addTab(binding.searchTabLayout.newTab().setText(getString(R.string.accounts)));
         binding.searchTabLayout.addTab(binding.searchTabLayout.newTab().setText(getString(R.string.toots)));
         binding.searchTabLayout.addTab(binding.searchTabLayout.newTab().setText(getString(R.string.action_cache)));
@@ -146,21 +147,21 @@ public class SearchResultTabActivity extends BaseBarActivity {
             public boolean onQueryTextSubmit(String query) {
                 InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
                 imm.hideSoftInputFromWindow(binding.searchTabLayout.getWindowToken(), 0);
+                searchTab = getSearchTab(query.trim(), binding.searchTabLayout.getSelectedTabPosition());
                 query = query.replaceAll("^#+", "");
                 search = query.trim();
+                tagEmpty = null;
+                accountEmpty = null;
                 ScreenSlidePagerAdapter mPagerAdapter = new ScreenSlidePagerAdapter(getSupportFragmentManager());
                 binding.searchViewpager.setAdapter(mPagerAdapter);
                 setTitle(search);
                 searchView.setIconified(true);
                 searchView.setQuery(search, false);
                 searchView.clearFocus();
-                if (isOperatorSearch()) {
-                    TabLayout.Tab messagesTab = binding.searchTabLayout.getTabAt(2);
-                    if (messagesTab != null) {
-                        binding.searchTabLayout.selectTab(messagesTab);
-                    }
-                } else {
-                    binding.searchTabLayout.selectTab(initial);
+                binding.searchViewpager.setCurrentItem(searchTab);
+                TabLayout.Tab tab = binding.searchTabLayout.getTabAt(searchTab);
+                if (tab != null) {
+                    binding.searchTabLayout.selectTab(tab);
                 }
                 return false;
             }
@@ -251,11 +252,11 @@ public class SearchResultTabActivity extends BaseBarActivity {
 
         PagerAdapter mPagerAdapter = new ScreenSlidePagerAdapter(getSupportFragmentManager());
         binding.searchViewpager.setAdapter(mPagerAdapter);
-        if (isOperatorSearch()) {
-            binding.searchViewpager.setCurrentItem(2);
-            TabLayout.Tab messagesTab = binding.searchTabLayout.getTabAt(2);
-            if (messagesTab != null) {
-                messagesTab.select();
+        if (searchTab != 0) {
+            binding.searchViewpager.setCurrentItem(searchTab);
+            TabLayout.Tab tab = binding.searchTabLayout.getTabAt(searchTab);
+            if (tab != null) {
+                tab.select();
             }
         }
         binding.searchViewpager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
@@ -291,12 +292,24 @@ public class SearchResultTabActivity extends BaseBarActivity {
     }
 
 
-    private boolean isOperatorSearch() {
-        return search != null && search.matches(OPERATOR_SEARCH_REGEX);
+    private int getSearchTab(String query, int currentTab) {
+        if (query.matches(OPERATOR_SEARCH_REGEX)) {
+            return 2;
+        }
+        if (query.startsWith("@")) {
+            return 1;
+        }
+        if (query.startsWith("#") || query.startsWith("http")) {
+            return 0;
+        }
+        if (query.matches(".*\\s.*")) {
+            return 2;
+        }
+        return currentTab;
     }
 
     public void moveToAccount() {
-        if (isOperatorSearch()) {
+        if (searchTab != 0) {
             return;
         }
         tagEmpty = null;
@@ -305,6 +318,9 @@ public class SearchResultTabActivity extends BaseBarActivity {
     }
 
     public void moveToMessage() {
+        if (searchTab != 0) {
+            return;
+        }
         tagEmpty = null;
         accountEmpty = null;
         binding.searchViewpager.post(() -> binding.searchViewpager.setCurrentItem(2));
