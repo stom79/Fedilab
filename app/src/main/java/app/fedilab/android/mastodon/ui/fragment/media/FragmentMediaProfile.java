@@ -59,6 +59,7 @@ public class FragmentMediaProfile extends Fragment {
     private Account accountTimeline;
     private boolean flagLoading;
     private List<Status> mediaStatuses;
+    private List<Attachment> mediaAttachments;
     private String max_id;
     private ImageAdapter imageAdapter;
     private boolean checkRemotely;
@@ -166,7 +167,7 @@ public class FragmentMediaProfile extends Fragment {
      * @param statuses {@link Statuses}
      */
     private void initializeStatusesCommonView(final Statuses statuses) {
-        mediaAttachmentProfile = new ArrayList<>();
+        mediaAttachments = new ArrayList<>();
         flagLoading = false;
         if (binding == null || !isAdded() || getActivity() == null) {
             return;
@@ -191,7 +192,7 @@ public class FragmentMediaProfile extends Fragment {
                 }
             }
         }
-        imageAdapter = new ImageAdapter();
+        imageAdapter = new ImageAdapter(mediaAttachments);
 
         flagLoading = statuses.pagination.max_id == null;
         binding.recyclerView.setVisibility(View.VISIBLE);
@@ -266,9 +267,9 @@ public class FragmentMediaProfile extends Fragment {
                 }
             }
 
-            int oldSize = mediaAttachmentProfile.size();
+            int oldSize = mediaAttachments.size();
             fillWithMedia();
-            int newSize = mediaAttachmentProfile.size();
+            int newSize = mediaAttachments.size();
             if (newSize > oldSize) {
                 imageAdapter.notifyItemRangeInserted(oldSize, newSize - oldSize);
             }
@@ -290,8 +291,8 @@ public class FragmentMediaProfile extends Fragment {
                 if (status.media_attachments != null && status.media_attachments.size() > 0) {
                     for (Attachment attachment : status.media_attachments) {
                         attachment.status = status;
-                        if (!mediaAttachmentProfile.contains(attachment)) {
-                            mediaAttachmentProfile.add(attachment);
+                        if (!mediaAttachments.contains(attachment)) {
+                            mediaAttachments.add(attachment);
                         }
                     }
                 }

@@ -1886,7 +1886,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             case "public", "unlisted" ->
                     holder.binding.actionButtonBoost.setVisibility(View.VISIBLE);
             case "private" -> {
-                if (status.account.id.compareTo(BaseMainActivity.currentUserID) == 0) {
+                if (status.account.id.equals(BaseMainActivity.currentUserID)) {
                     holder.binding.actionButtonBoost.setVisibility(View.VISIBLE);
                 } else {
                     holder.binding.actionButtonBoost.setVisibility(View.GONE);
@@ -3084,7 +3084,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                         Status statusToDeal) {
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
         boolean share_details = sharedpreferences.getBoolean(context.getString(R.string.SET_SHARE_DETAILS), true);
-        boolean isOwner = statusToDeal.account.id.compareTo(BaseMainActivity.currentUserID) == 0;
+        boolean isOwner = statusToDeal.account.id.equals(BaseMainActivity.currentUserID);
         PopupMenu popup = new PopupMenu(context, holder.binding.actionButtonMore);
         popup.getMenuInflater()
                 .inflate(R.menu.option_toot, popup.getMenu());

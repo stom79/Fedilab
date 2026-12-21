@@ -28,6 +28,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 
+import java.util.List;
+
 import app.fedilab.android.databinding.DrawerMediaBinding;
 import app.fedilab.android.mastodon.activities.ContextActivity;
 import app.fedilab.android.mastodon.activities.MediaActivity;
@@ -39,17 +41,19 @@ import app.fedilab.android.mastodon.ui.fragment.media.FragmentMediaProfile;
 
 public class ImageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
+    private final List<Attachment> attachments;
     private Context context;
 
-    public ImageAdapter() {
+    public ImageAdapter(List<Attachment> attachments) {
+        this.attachments = attachments;
     }
 
     public int getCount() {
-        return FragmentMediaProfile.mediaAttachmentProfile.size();
+        return attachments.size();
     }
 
     public Attachment getItem(int position) {
-        return FragmentMediaProfile.mediaAttachmentProfile.get(position);
+        return attachments.get(position);
     }
 
     @NonNull
@@ -63,7 +67,7 @@ public class ImageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int position) {
 
-        Attachment attachment = FragmentMediaProfile.mediaAttachmentProfile.get(position);
+        Attachment attachment = attachments.get(position);
         final ViewHolder holder = (ViewHolder) viewHolder;
         if (Helper.isValidContextForGlide(context) && attachment != null) {
             if (attachment.preview_url != null) {
@@ -78,6 +82,7 @@ public class ImageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             args.putInt(Helper.ARG_MEDIA_POSITION, position + 1);
             args.putBoolean(Helper.ARG_MEDIA_ARRAY_PROFILE, true);
             if (attachment != null) {
+                FragmentMediaProfile.mediaAttachmentProfile = attachments;
                 new CachedBundle(context).insertBundle(args, Helper.getCurrentAccount(context), bundleId -> {
                     Bundle bundle = new Bundle();
                     bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
@@ -115,7 +120,7 @@ public class ImageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
     @Override
     public int getItemCount() {
-        return FragmentMediaProfile.mediaAttachmentProfile.size();
+        return attachments.size();
     }
 
 
