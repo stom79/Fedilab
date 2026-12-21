@@ -148,6 +148,9 @@ public class HashTagActivity extends BaseActivity {
             for (Filter filter : MainActivity.mainFilters) {
                 if (filter.title.equalsIgnoreCase(Helper.FEDILAB_MUTED_HASHTAGS)) {
                     fedilabFilter = filter;
+                    if (filter.keywords == null) {
+                        continue;
+                    }
                     String fetch = tag.startsWith("#") ? tag : "#" + tag;
                     for (Filter.KeywordsAttributes keywordsAttributes : filter.keywords) {
                         if (fetch.equalsIgnoreCase(keywordsAttributes.keyword)) {

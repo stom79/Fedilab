@@ -1540,6 +1540,9 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
         if (BaseMainActivity.instanceInfo == null || BaseMainActivity.instanceInfo.instanceV2 == null || BaseMainActivity.instanceInfo.instanceV2.configuration == null || BaseMainActivity.instanceInfo.instanceV2.configuration.timelinesAccess == null) {
             return R.string.no_status;
         }
+        if (timelineType == null) {
+            return R.string.no_status;
+        }
         InstanceV2.TimelinesAccess timelinesAccess = BaseMainActivity.instanceInfo.instanceV2.configuration.timelinesAccess;
         InstanceV2.FeedAccess feedAccess = null;
         boolean localOnly = false;
