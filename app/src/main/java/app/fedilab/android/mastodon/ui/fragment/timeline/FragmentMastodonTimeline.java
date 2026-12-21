@@ -1839,6 +1839,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                         initialStatuses = statuses;
                         if (!retry_for_home_done && timelineType == Timeline.TimeLineEnum.HOME && timelineParams.maxId != null && (statuses == null || statuses.statuses == null || statuses.statuses.isEmpty())) {
                             retry_for_home_done = true;
+                            restoredWithMarker = false;
                             //Marker no longer available, use since_id to get oldest posts after that point
                             timelineParams.sinceId = timelineParams.maxId;
                             timelineParams.maxId = null;
