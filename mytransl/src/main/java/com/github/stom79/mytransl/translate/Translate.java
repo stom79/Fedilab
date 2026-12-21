@@ -32,7 +32,6 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -51,6 +50,8 @@ public class Translate {
     private static final Pattern mentionPattern = Pattern.compile("(@[\\w]+)");
     private static final Pattern mentionOtherInstancePattern = Pattern.compile("(@[\\w]*@[\\w.-]+)");
     private static final Pattern emojiShortcodePattern = Pattern.compile("(:[\\w_+-]+:)");
+    private static final Pattern unicodeEmojiPattern = Pattern.compile("\\p{So}[\\p{So}\\p{Sk}\\p{M}\\p{Cf}]*");
+    private static final Pattern placeholderPattern = Pattern.compile("§\\d+");
     private final Translate translate;
     private String targetedLanguage;
     private String initialLanguage;
@@ -233,7 +234,20 @@ public class Translate {
             }
             i++;
         }
-        this.obfuscateContent = text;
+        //Unicode emojis
+        matcher = unicodeEmojiPattern.matcher(text);
+        StringBuffer stringBuffer = new StringBuffer();
+        while (matcher.find()) {
+            String key = "§" + i;
+            String value = matcher.group(0);
+            if (value != null) {
+                this.emojiConversion.put(key, value);
+                matcher.appendReplacement(stringBuffer, key);
+            }
+            i++;
+        }
+        matcher.appendTail(stringBuffer);
+        this.obfuscateContent = stringBuffer.toString();
     }
 
     public void deobfuscate() {
@@ -244,46 +258,39 @@ public class Translate {
             else
                 aJsonString = translatedContent;
             if (aJsonString != null) {
+                Map<String, String> conversions = new HashMap<>();
                 if (this.urlConversion != null) {
-                    Iterator<Map.Entry<String, String>> itU = this.urlConversion.entrySet().iterator();
-                    while (itU.hasNext()) {
-                        Map.Entry<String, String> pair = itU.next();
-                        aJsonString = aJsonString.replace(pair.getKey(), pair.getValue());
-                        itU.remove();
-                    }
+                    conversions.putAll(this.urlConversion);
+                    this.urlConversion.clear();
                 }
                 if (this.tagConversion != null) {
-                    Iterator<Map.Entry<String, String>> itT = this.tagConversion.entrySet().iterator();
-                    while (itT.hasNext()) {
-                        Map.Entry<String, String> pair = itT.next();
-                        aJsonString = aJsonString.replace(pair.getKey(), pair.getValue());
-                        itT.remove();
-                    }
+                    conversions.putAll(this.tagConversion);
+                    this.tagConversion.clear();
                 }
                 if (this.mentionConversion != null) {
-                    Iterator<Map.Entry<String, String>> itM = this.mentionConversion.entrySet().iterator();
-                    while (itM.hasNext()) {
-                        Map.Entry<String, String> pair = itM.next();
-                        aJsonString = aJsonString.replace(pair.getKey(), pair.getValue());
-                        itM.remove();
-                    }
+                    conversions.putAll(this.mentionConversion);
+                    this.mentionConversion.clear();
                 }
                 if (this.mailConversion != null) {
-                    Iterator<Map.Entry<String, String>> itE = this.mailConversion.entrySet().iterator();
-                    while (itE.hasNext()) {
-                        Map.Entry<String, String> pair = itE.next();
-                        aJsonString = aJsonString.replace(pair.getKey(), pair.getValue());
-                        itE.remove();
-                    }
+                    conversions.putAll(this.mailConversion);
+                    this.mailConversion.clear();
                 }
                 if (this.emojiConversion != null) {
-                    Iterator<Map.Entry<String, String>> itEm = this.emojiConversion.entrySet().iterator();
-                    while (itEm.hasNext()) {
-                        Map.Entry<String, String> pair = itEm.next();
-                        aJsonString = aJsonString.replace(pair.getKey(), pair.getValue());
-                        itEm.remove();
-                    }
+                    conversions.putAll(this.emojiConversion);
+                    this.emojiConversion.clear();
                 }
+                Matcher matcher = placeholderPattern.matcher(aJsonString);
+                StringBuffer restored = new StringBuffer();
+                while (matcher.find()) {
+                    String key = matcher.group(0);
+                    String value = conversions.get(key);
+                    if (value == null) {
+                        value = key;
+                    }
+                    matcher.appendReplacement(restored, Matcher.quoteReplacement(value));
+                }
+                matcher.appendTail(restored);
+                aJsonString = restored.toString();
             }
         } catch (UnsupportedEncodingException | IllegalArgumentException e) {
             e.printStackTrace();
