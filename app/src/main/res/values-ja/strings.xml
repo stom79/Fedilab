@@ -1489,4 +1489,46 @@
     <string name="holos_min_boosts">ブーストが少ない</string>
     <string name="holos_pin_search">ピンサーチ</string>
     <string name="holos_unpin_search">アンピンサーチ</string>
+    <string name="hide_media_with_warning">警告があるメディアは非表示</string>
+    <string name="hide_media_with_warning_description">テキスト自体は非表示にせず警告メッセージ背後のメディアを非表示</string>
+    <string name="kw_notif_quote">引用</string>
+    <string name="registrations_closed">このインスタンスの登録は締め切られました</string>
+    <string name="notif_severed_relationships">%1$s との接続が切断されました</string>
+    <string name="notif_severed_account_suspension">%1$s の管理者により %2$s が一時停止されており、更新情報の受取や連絡ができません。</string>
+    <plurals name="notif_severed_domain_block">
+        <item quantity="one">An admin from %1$s has blocked %2$s, including %3$d of your followers and %4$d account you follow.</item>
+        <item quantity="other">%1$s の管理者が %2$s をブロック中、対象にはあなたのフォロワー %3$d 人とフォロー中のアカウント %4$d 人が含まれます。</item>
+    </plurals>
+    <plurals name="notif_severed_user_domain_block">
+        <item quantity="one">You have blocked %1$s, removing %2$d of your followers and %3$d account you follow.</item>
+        <item quantity="other">%1$s をブロックしたため、フォロワーが %2$d 人、フォロー中アカウントが %3$d 人削除されました。</item>
+    </plurals>
+    <string name="notif_display_account_notices">アカウント通知</string>
+    <string name="notif_moderation_warning">モデレーションに関する警告があります</string>
+    <string name="notif_moderation_warning_none">あなたのアカウントにモデレーション警告が発行されています。</string>
+    <string name="notif_moderation_warning_disable">あなたのアカウントが利用停止になりました。</string>
+    <string name="notif_moderation_warning_mark_statuses_as_sensitive">あなたの投稿の一部が機微な情報としてマークされています。</string>
+    <string name="notif_moderation_warning_delete_statuses">あなたの投稿の一部が削除されました。</string>
+    <string name="notif_moderation_warning_sensitive">あなたの投稿は以後「機微な情報」としてマークされるようになります。</string>
+    <string name="notif_moderation_warning_silence">あなたのアカウントには利用制限がかけられています。</string>
+    <string name="notif_moderation_warning_suspend">あなたのアカウントは利用停止になりました。</string>
+    <string name="feed_disabled">このフィードはサーバー管理者により無効化されています。</string>
+    <string name="feed_logged_in_only">ログイン時のみ利用可能です。</string>
+    <string name="revoke_quote">\@%1$s の投稿から自分の投稿を削除</string>
+    <string name="revoke_quote_title">投稿を削除しますか？</string>
+    <string name="revoke_quote_message">この操作は元に戻せません。</string>
+    <string name="revoke_quote_confirm">投稿を削除</string>
+    <string name="list_exclusive">メンバーをホーム画面で非表示</string>
+    <string name="set_notif_quote">あなたを誰かが引用したときに通知</string>
+    <string name="remove_follower">フォロワーを削除</string>
+    <string name="remove_follower_title">フォロワーを削除しますか？</string>
+    <string name="remove_follower_message">あなたへのフォローを %1$s が解除します。本当に続行しますか？</string>
+    <string name="remove_image">画像を削除</string>
+    <string name="delete_image_title">画像を削除しますか？</string>
+    <string name="delete_image_message">この画像を削除してもよろしいですか？この操作は元に戻せません。</string>
+    <string name="more_replies_found">返信がさらに見つかりました</string>
+    <string name="more_replies_show">表示</string>
+    <string name="new_replies_loaded">新規のリプライをロード</string>
+    <string name="account_in_memoriam">追悼</string>
+    <string name="invalid_handle">ハンドルが利用できません</string>
 </resources>
