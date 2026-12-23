@@ -1520,4 +1520,6 @@
     <string name="new_replies_loaded">加载了新回复</string>
     <string name="account_in_memoriam">为了纪念</string>
     <string name="invalid_handle">用户名不可用</string>
+    <string name="set_new_action_icons">新操作图标</string>
+    <string name="set_new_action_icons_description">点赞操作使用爱心图标，回复、转嘟和加入书签使用新图标</string>
 </resources>
