@@ -1007,6 +1007,23 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
         if (status.visibility.equalsIgnoreCase("public") && unlistedReplies) {
             status.visibility = "unlisted";
         }
+        //Private messages keep the recipients of the previous message
+        String previousText = statusList.get(position - 1).text;
+        if (initialContent == null && previousText != null && (status.visibility.equalsIgnoreCase("private") || status.visibility.equalsIgnoreCase("direct"))) {
+            List<String> recipients = new ArrayList<>();
+            Matcher matcher = Helper.mentionPatternALL.matcher(previousText);
+            while (matcher.find()) {
+                String recipient = matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
+                if (recipient != null && !recipients.contains(recipient)) {
+                    recipients.add(recipient);
+                }
+            }
+            if (!recipients.isEmpty()) {
+                boolean capitalize = sharedpreferences.getBoolean(getString(R.string.SET_CAPITALIZE), true);
+                status.text = String.join(" ", recipients) + (capitalize ? "\n" : " ");
+                status.cursorPosition = status.text.length();
+            }
+        }
         status.spoiler_text = statusList.get(position - 1).spoiler_text;
         status.sensitive = statusList.get(position - 1).sensitive;
         status.spoilerChecked = statusList.get(position - 1).spoilerChecked;
