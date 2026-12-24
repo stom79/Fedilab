@@ -93,8 +93,7 @@ public class MainApplication extends MultiDexApplication {
                     .withPluginConfigurations(
                             new MailSenderConfigurationBuilder()
                                     .withMailTo("hello@fedilab.app")
-                                    .withReportAsFile(true)
-                                    .withReportFileName("crash_report.txt")
+                                    .withReportAsFile(false)
                                     .withSubject("[Fedilab] - Crash Report " + BuildConfig.VERSION_CODE)
                                     .build(),
                             new DialogConfigurationBuilder()
@@ -105,6 +104,7 @@ public class MainApplication extends MultiDexApplication {
                                     .withNegativeButtonText(getString(R.string.cancel))
                                     .build()
                     ).withReportContent(
+                            ReportField.USER_COMMENT,
                             ReportField.INSTALLATION_ID,
                             ReportField.APP_VERSION_CODE,
                             ReportField.ANDROID_VERSION,

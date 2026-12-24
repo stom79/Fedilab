@@ -1843,6 +1843,9 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                         anrTrace.append(threadBlock).append("\n\n");
                     }
                 }
+                if (anrTrace.length() > 30000) {
+                    anrTrace.setLength(30000);
+                }
                 sharedpreferences.edit().putLong(getString(R.string.SET_LAST_ANR_TIMESTAMP), exitInfo.getTimestamp()).apply();
                 Exception anrException = new Exception("ANR: " + exitInfo.getDescription() + "\n" + anrTrace);
                 anrException.setStackTrace(new StackTraceElement[0]);
