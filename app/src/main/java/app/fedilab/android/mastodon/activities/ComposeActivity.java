@@ -86,6 +86,7 @@ import app.fedilab.android.activities.MainActivity;
 import app.fedilab.android.databinding.ActivityPaginationBinding;
 import app.fedilab.android.databinding.PopupContactBinding;
 import app.fedilab.android.databinding.PopupPreviewBinding;
+import app.fedilab.android.mastodon.broadcastreceiver.ScheduledAlarm;
 import app.fedilab.android.mastodon.client.entities.api.Account;
 import app.fedilab.android.mastodon.client.entities.api.Attachment;
 import app.fedilab.android.mastodon.client.entities.api.Context;
@@ -108,7 +109,6 @@ import app.fedilab.android.mastodon.helper.MediaHelper;
 import app.fedilab.android.mastodon.helper.SpannableHelper;
 import app.fedilab.android.mastodon.interfaces.OnDownloadInterface;
 import app.fedilab.android.mastodon.jobs.ComposeWorker;
-import app.fedilab.android.mastodon.jobs.ScheduleThreadWorker;
 import app.fedilab.android.mastodon.services.ThreadMessageService;
 import app.fedilab.android.mastodon.ui.drawer.AccountsReplyAdapter;
 import app.fedilab.android.mastodon.ui.drawer.ComposeAdapter;
@@ -1251,8 +1251,8 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
                 e.printStackTrace();
             }
         }
-        //Only one single message scheduled
-        if (sendMessage && scheduledDate != null && statusDraft.statusDraftList.size() > 1) {
+        //Threads and Pixelfed messages are scheduled on the device
+        if (sendMessage && scheduledDate != null && (statusDraft.statusDraftList.size() > 1 || account.api == app.fedilab.android.mastodon.client.entities.app.Account.API.PIXELFED)) {
             //Schedule a thread
             SimpleDateFormat sdf = new SimpleDateFormat(Helper.SCHEDULE_DATE_FORMAT, Locale.getDefault());
             Date date;
@@ -1263,19 +1263,13 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
                     delayToPass = (date.getTime() - new Date().getTime());
                 }
                 Data inputData = new Data.Builder()
-                        .putString(Helper.ARG_INSTANCE, currentInstance)
-                        .putString(Helper.ARG_TOKEN, BaseMainActivity.currentToken)
-                        .putString(Helper.ARG_USER_ID, BaseMainActivity.currentUserID)
-                        .putLong(Helper.ARG_STATUS_DRAFT_ID, statusDraft.id)
+                        .putString(Helper.ARG_INSTANCE, instance)
+                        .putString(Helper.ARG_TOKEN, token)
+                        .putString(Helper.ARG_USER_ID, account.user_id)
+                        .putString(Helper.ARG_STATUS_DRAFT_ID, String.valueOf(statusDraft.id))
                         .build();
 
-                OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(ScheduleThreadWorker.class)
-                        .setInputData(inputData)
-                        .addTag(Helper.WORKER_SCHEDULED_STATUSES)
-                        .setInitialDelay(delayToPass, TimeUnit.MILLISECONDS)
-                        .build();
-                WorkManager.getInstance(ComposeActivity.this).enqueue(oneTimeWorkRequest);
-                statusDraft.workerUuid = oneTimeWorkRequest.getId();
+                statusDraft.workerUuid = ScheduledAlarm.schedule(ComposeActivity.this, Helper.WORKER_SCHEDULED_THREAD + statusDraft.id, inputData, delayToPass);
                 statusDraft.scheduled_at = date;
                 try {
                     new StatusDraft(ComposeActivity.this).updateStatusDraft(statusDraft);

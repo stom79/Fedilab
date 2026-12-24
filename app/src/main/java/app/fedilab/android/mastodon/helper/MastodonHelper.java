@@ -36,8 +36,6 @@ import androidx.lifecycle.ViewModelStoreOwner;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.Data;
-import androidx.work.OneTimeWorkRequest;
-import androidx.work.WorkManager;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
@@ -52,7 +50,7 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -60,6 +58,7 @@ import app.fedilab.android.BaseMainActivity;
 import app.fedilab.android.R;
 import app.fedilab.android.activities.MainActivity;
 import app.fedilab.android.databinding.DatetimePickerBinding;
+import app.fedilab.android.mastodon.broadcastreceiver.ScheduledAlarm;
 import app.fedilab.android.mastodon.client.entities.api.Account;
 import app.fedilab.android.mastodon.client.entities.api.Pagination;
 import app.fedilab.android.mastodon.client.entities.api.RelationShip;
@@ -67,7 +66,6 @@ import app.fedilab.android.mastodon.client.entities.api.Instance;
 import app.fedilab.android.mastodon.client.entities.api.Status;
 import app.fedilab.android.mastodon.client.entities.app.ScheduledBoost;
 import app.fedilab.android.mastodon.exception.DBException;
-import app.fedilab.android.mastodon.jobs.ScheduleBoostWorker;
 import app.fedilab.android.mastodon.ui.drawer.ComposeAdapter;
 import app.fedilab.android.mastodon.viewmodel.mastodon.AccountsVM;
 import app.fedilab.android.misskey.viewmodel.MisskeyAccountsVM;
@@ -472,23 +470,21 @@ public class MastodonHelper {
 
                 long delayToPass = (time - new Date().getTime());
                 if (scheduleType == ScheduleType.BOOST) {
+                    String statusId = status.reblog != null ? status.reblog.id : status.id;
                     Data inputData = new Data.Builder()
                             .putString(Helper.ARG_INSTANCE, BaseMainActivity.currentInstance)
                             .putString(Helper.ARG_TOKEN, BaseMainActivity.currentToken)
                             .putString(Helper.ARG_USER_ID, BaseMainActivity.currentUserID)
-                            .putString(Helper.ARG_STATUS_ID, status.reblog != null ? status.reblog.id : status.id)
+                            .putString(Helper.ARG_STATUS_ID, statusId)
                             .build();
-                    OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(ScheduleBoostWorker.class)
-                            .setInputData(inputData)
-                            .setInitialDelay(delayToPass, TimeUnit.MILLISECONDS)
-                            .build();
-                    WorkManager.getInstance(context).enqueue(oneTimeWorkRequest);
+                    String workName = Helper.WORKER_SCHEDULED_BOOST + BaseMainActivity.currentUserID + "_" + statusId;
+                    UUID workerUuid = ScheduledAlarm.schedule(context, workName, inputData, delayToPass);
                     ScheduledBoost scheduledBoost = new ScheduledBoost();
                     scheduledBoost.userId = BaseMainActivity.currentUserID;
-                    scheduledBoost.statusId = status.reblog != null ? status.reblog.id : status.id;
+                    scheduledBoost.statusId = statusId;
                     scheduledBoost.scheduledAt = calendar.getTime();
                     scheduledBoost.instance = BaseMainActivity.currentInstance;
-                    scheduledBoost.workerUuid = oneTimeWorkRequest.getId();
+                    scheduledBoost.workerUuid = workerUuid;
                     scheduledBoost.status = status.reblog != null ? status.reblog : status;
                     try {
                         new ScheduledBoost(context).insertScheduledBoost(scheduledBoost);

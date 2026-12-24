@@ -326,6 +326,8 @@ public class Helper {
     public static final String WORKER_REFRESH_NOTIFICATION = "WORKER_REFRESH_NOTIFICATION";
     public static final String WORKER_REFRESH_HOME = "WORKER_REFRESH_HOME";
     public static final String WORKER_SCHEDULED_STATUSES = "WORKER_SCHEDULED_STATUSES";
+    public static final String WORKER_SCHEDULED_THREAD = "WORKER_SCHEDULED_THREAD_";
+    public static final String WORKER_SCHEDULED_BOOST = "WORKER_SCHEDULED_BOOST_";
     public static final String WORKER_SCHEDULED_REBLOGS = "WORKER_SCHEDULED_REBLOGS";
 
     public static final String VALUE_TRENDS = "VALUE_TRENDS";
