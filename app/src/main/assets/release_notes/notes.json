@@ -1,5 +1,10 @@
 [
   {
+    "version": "3.49.0",
+    "code": "577",
+    "note": "Added:\n- Proton translator\n- Option to wait for the server on likes, boosts and bookmarks\n\nImproved:\n- Use a star for likes again, the heart becomes an option\n- Use the new action icons in notifications\n- Send scheduled messages and boosts on time when the phone sleeps\n- Show the account in grouped notifications\n- Keep the recipients in private threads\n- Warn before a direct reply without recipient\n- Order Home like the server\n\nFixed:\n- Fix custom emojis with GoToSocial\n- Fix custom emojis missing when posting from another account\n- Fix crash reports with some email apps\n- Fix jerky scrolling in reverse order\n- Fix the like icon in message details\n- Fix notifications hidden after removing a filter\n- Fix the cursor after splitting a long message\n- Fix buttons staying colored when an action fails\n- Fix scheduled threads never sent\n- Fix scheduled messages sent immediately with Pixelfed\n- Fix the app reloading when reopened from the icon\n- Fix fetch more not loading missing messages\n- Fix a crash with a broken scheduled boost\n- Fix counters overlapping action icons\n"
+  },
+  {
     "version": "3.48.1",
     "code": "576",
     "note": "Added:\n- New action icons with a heart for likes (can be turned off)\n\nImproved:\n- Likes, boosts and bookmarks no longer wait for the server\n\nFixed:\n- Fix translations adding words in place of emojis\n- Fix crash on empty message searches\n- Fix crash when opening some hashtags\n- Fix crash on the message menu after a restart\n- Fix crash when going back to a profile media tab\n- Fix hidden tags duplicated when they contain accents\n- Fix search opening the wrong tab\n- Fix slow Home start and position sync\n"

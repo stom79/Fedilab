@@ -1,0 +1,28 @@
+Added:
+- Proton translator
+- Option to wait for the server on likes, boosts and bookmarks
+
+Improved:
+- Use a star for likes again, the heart becomes an option
+- Use the new action icons in notifications
+- Send scheduled messages and boosts on time when the phone sleeps
+- Show the account in grouped notifications
+- Keep the recipients in private threads
+- Warn before a direct reply without recipient
+- Order Home like the server
+
+Fixed:
+- Fix custom emojis with GoToSocial
+- Fix custom emojis missing when posting from another account
+- Fix crash reports with some email apps
+- Fix jerky scrolling in reverse order
+- Fix the like icon in message details
+- Fix notifications hidden after removing a filter
+- Fix the cursor after splitting a long message
+- Fix buttons staying colored when an action fails
+- Fix scheduled threads never sent
+- Fix scheduled messages sent immediately with Pixelfed
+- Fix the app reloading when reopened from the icon
+- Fix fetch more not loading missing messages
+- Fix a crash with a broken scheduled boost
+- Fix counters overlapping action icons
