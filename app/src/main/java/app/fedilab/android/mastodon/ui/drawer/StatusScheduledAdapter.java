@@ -102,7 +102,7 @@ public class StatusScheduledAdapter extends RecyclerView.Adapter<StatusScheduled
             }
         } else if (scheduledBoosts != null && scheduledBoosts.size() > position) {
             scheduledDate = Helper.dateToString(scheduledBoosts.get(position).scheduledAt);
-            if (scheduledBoosts.get(position).status.in_reply_to_id != null) {
+            if (scheduledBoosts.get(position).status != null && scheduledBoosts.get(position).status.in_reply_to_id != null) {
                 holder.binding.reply.setVisibility(View.VISIBLE);
             } else {
                 holder.binding.reply.setVisibility(View.GONE);
@@ -111,7 +111,7 @@ public class StatusScheduledAdapter extends RecyclerView.Adapter<StatusScheduled
 
         holder.binding.date.setText(scheduledDate);
 
-        if (scheduledBoosts != null && scheduledBoosts.size() > position) {
+        if (scheduledBoosts != null && scheduledBoosts.size() > position && scheduledBoosts.get(position).status != null) {
             SpannableString statusContentSpan;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
                 statusContentSpan = new SpannableString(Html.fromHtml(scheduledBoosts.get(position).status.content, FROM_HTML_MODE_LEGACY));
@@ -141,7 +141,7 @@ public class StatusScheduledAdapter extends RecyclerView.Adapter<StatusScheduled
                     intent.putExtras(bundle);
                     context.startActivity(intent);
                 });
-            } else if(scheduledBoosts != null) {
+            } else if (scheduledBoosts != null && scheduledBoosts.get(adapterPosition).status != null) {
                 Intent intentContext = new Intent(context, ContextActivity.class);
                 Bundle args2 = new Bundle();
                 args2.putSerializable(Helper.ARG_STATUS, scheduledBoosts.get(adapterPosition).status);
