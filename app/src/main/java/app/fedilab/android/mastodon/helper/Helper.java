@@ -1834,6 +1834,7 @@ public class Helper {
             }
         }*/
         String groupKey = account.mastodon_account != null ? account.mastodon_account.username + "@" + account.instance : "@" + account.instance;
+        String accountName = account.mastodon_account != null ? String.format("@%s@%s", account.mastodon_account.username, account.instance) : "@" + account.instance;
         notificationBuilder.setGroup(groupKey)
                 .setContentIntent(pIntent)
                 .setAutoCancel(true)
@@ -1888,7 +1889,7 @@ public class Helper {
         }
         notificationBuilder.setContentTitle(title);
         notificationBuilder.setLargeIcon(icon);
-        notificationBuilder.setSubText(String.format("@%s@%s", account.mastodon_account.username, account.instance));
+        notificationBuilder.setSubText(accountName);
 
         Notification summaryNotification = new NotificationCompat.Builder(context, channelId)
                 .setContentTitle(title)
@@ -1897,6 +1898,7 @@ public class Helper {
                 .setLargeIcon(icon)
                 .setSmallIcon(getNotificationIcon(context))
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
+                .setSubText(accountName)
                 .setGroup(groupKey)
                 .setGroupSummary(true)
                 .setAutoCancel(true)
