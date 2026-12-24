@@ -65,6 +65,9 @@ public class FragmentTranslationSettings extends PreferenceFragmentCompat implem
                 preferenceScreen.removePreferenceRecursively("SET_TRANSLATOR_DOMAIN");
             }
         }
+        if (SET_TRANSLATOR != null && !SET_TRANSLATOR.getValue().equals("PROTON")) {
+            preferenceScreen.removePreferenceRecursively("SET_TRANSLATOR_API_KEY_PROTON");
+        }
         if (SET_TRANSLATOR != null && !SET_TRANSLATOR.getValue().equals("MINT")) {
             preferenceScreen.removePreferenceRecursively("SET_TRANSLATOR_DOMAIN_MINT");
         }

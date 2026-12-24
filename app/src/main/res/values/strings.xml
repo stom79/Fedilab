@@ -1062,6 +1062,7 @@
         <item>Fedilab</item>
         <item>Lingva</item>
         <item>DeepL</item>
+        <item>Proton</item>
         <item>Mint</item>
         <item>Apertium</item>
         <item>Offline Translator</item>
@@ -1075,6 +1076,7 @@
         <item>FEDILAB</item>
         <item>LINGVA</item>
         <item>DEEPL</item>
+        <item>PROTON</item>
         <item>MINT</item>
         <item>APERTIUM</item>
         <item>OFFLINE_TRANSLATOR</item>
@@ -1452,6 +1454,8 @@
     <string name="SET_TRANSLATOR_VERSION" translatable="false">SET_TRANSLATOR_VERSION</string>
 
     <string name="SET_TRANSLATOR_API_KEY" translatable="false">SET_TRANSLATOR_API_KEY</string>
+    <string name="SET_TRANSLATOR_API_KEY_PROTON" translatable="false">SET_TRANSLATOR_API_KEY_PROTON</string>
+    <string name="SET_TRANSLATOR_DOMAIN_PROTON" translatable="false">translate-api.proton.me</string>
 
 
     <string name="SET_NOTIF_VALIDATION_FAV" translatable="false">SET_NOTIF_VALIDATION_FAV</string>

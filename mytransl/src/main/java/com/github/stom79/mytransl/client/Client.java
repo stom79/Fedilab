@@ -119,6 +119,10 @@ public class Client {
      */
     @SuppressWarnings({"SameParameterValue", "unused", "RedundantSuppression"})
     public String post(String urlConnection, int timeout, JSONObject jsonObject) throws IOException, NoSuchAlgorithmException, KeyManagementException, HttpsConnectionException {
+        return post(urlConnection, timeout, jsonObject, null);
+    }
+
+    public String post(String urlConnection, int timeout, JSONObject jsonObject, String authorizationHeader) throws IOException, NoSuchAlgorithmException, KeyManagementException, HttpsConnectionException {
         URL url = new URL(urlConnection);
         HttpsURLConnection httpsURLConnection = (HttpsURLConnection) url.openConnection();
         byte[] postDataBytes;
@@ -132,6 +136,9 @@ public class Client {
         httpsURLConnection.setRequestProperty("Content-Type", "application/json");
         httpsURLConnection.setRequestProperty("Accept", "application/json");
         httpsURLConnection.setRequestProperty("Content-Length", String.valueOf(postDataBytes.length));
+        if (authorizationHeader != null) {
+            httpsURLConnection.setRequestProperty("Authorization", authorizationHeader);
+        }
         // Send POST output
         DataOutputStream printout = new DataOutputStream(httpsURLConnection.getOutputStream());
         httpsURLConnection.getOutputStream().write(postDataBytes);

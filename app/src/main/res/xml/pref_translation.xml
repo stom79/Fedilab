@@ -29,6 +29,13 @@
         app:useSimpleSummaryProvider="true" />
 
     <EditTextPreference
+        app:dependency="@string/SET_TRANSLATOR"
+        app:iconSpaceReserved="false"
+        app:key="@string/SET_TRANSLATOR_API_KEY_PROTON"
+        app:title="@string/api_key"
+        app:useSimpleSummaryProvider="true" />
+
+    <EditTextPreference
         app:defaultValue="lingva.ml"
         app:dependency="@string/SET_TRANSLATOR"
         app:iconSpaceReserved="false"

@@ -31,6 +31,7 @@ public class MyTransL {
     private static String lingvaDomain;
     private static String mintDomain;
     private static String apertiumDomain;
+    private static String deeplDomain;
     private translatorEngine te;
     private String yandexAPIKey, deeplAPIKey, systranAPIKey, libreTranslateAPIKey, lingvaAPIKey;
     private int timeout = 30;
@@ -75,6 +76,15 @@ public class MyTransL {
      */
     public static String getMintUrl() {
         return "https://" + mintDomain + "/api/translate";
+    }
+
+    /**
+     * Allows to get the url of a DeepL compatible API
+     *
+     * @return String - null for DeepL
+     */
+    public static String getDeeplCompatibleUrl() {
+        return deeplDomain != null ? "https://" + deeplDomain + "/v2/translate" : null;
     }
 
     /**
@@ -153,6 +163,10 @@ public class MyTransL {
 
     public void setLingvaDomain(String lingvaDomain) {
         MyTransL.lingvaDomain = lingvaDomain;
+    }
+
+    public void setDeeplDomain(String deeplDomain) {
+        MyTransL.deeplDomain = deeplDomain;
     }
 
 

@@ -25,6 +25,7 @@ import com.github.stom79.mytransl.translate.Helper;
 import com.github.stom79.mytransl.translate.Params;
 import com.github.stom79.mytransl.translate.Translate;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -127,10 +128,23 @@ public class TransAsync {
                 str_response = new Client().get(url, this.timeout);
             } else if (te == MyTransL.translatorEngine.DEEPL) {
                 String key = MyTransL.getInstance(te).getDeeplAPIKey();
-                params.setSplit_sentences(true);
-                url = Helper.getDeeplAbsoluteUrl(contentToSend, toLanguage, params, params.isPro());
                 String authHeader = Helper.getDeeplAuthorizationHeader(key);
-                str_response = new Client().get(url, this.timeout, authHeader);
+                String compatibleUrl = MyTransL.getDeeplCompatibleUrl();
+                //DeepL compatible APIs
+                if (compatibleUrl != null) {
+                    JSONObject deeplParams = new JSONObject();
+                    try {
+                        deeplParams.put("text", new JSONArray().put(contentToSend));
+                        deeplParams.put("target_lang", toLanguage.toUpperCase());
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                    }
+                    str_response = new Client().post(compatibleUrl, this.timeout, deeplParams, authHeader);
+                } else {
+                    params.setSplit_sentences(true);
+                    url = Helper.getDeeplAbsoluteUrl(contentToSend, toLanguage, params, params.isPro());
+                    str_response = new Client().get(url, this.timeout, authHeader);
+                }
             } else if (te == MyTransL.translatorEngine.SYSTRAN) {
                 String key = MyTransL.getInstance(te).getSystranAPIKey();
                 url = Helper.getSystranAbsoluteUrl(contentToSend, key, toLanguage);

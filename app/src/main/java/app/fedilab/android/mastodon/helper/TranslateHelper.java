@@ -120,9 +120,12 @@ public class TranslateHelper {
             }
             myTransL.setApertiumDomain(host);
         } else {
+            //Proton supports the DeepL API
+            boolean proton = translator.compareToIgnoreCase("PROTON") == 0;
+            myTransL.setDeeplDomain(proton ? context.getString(R.string.SET_TRANSLATOR_DOMAIN_PROTON) : null);
             String translatorVersion = sharedpreferences.getString(context.getString(R.string.SET_TRANSLATOR_VERSION), "PRO");
             params.setPro(translatorVersion.equals("PRO"));
-            String apikey = sharedpreferences.getString(context.getString(R.string.SET_TRANSLATOR_API_KEY), null);
+            String apikey = sharedpreferences.getString(context.getString(proton ? R.string.SET_TRANSLATOR_API_KEY_PROTON : R.string.SET_TRANSLATOR_API_KEY), null);
             if (apikey != null) {
                 apikey = apikey.replaceAll("\\s", "");
             }
