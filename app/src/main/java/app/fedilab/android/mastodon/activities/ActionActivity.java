@@ -20,6 +20,7 @@ import android.view.MenuItem;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.preference.PreferenceManager;
 
 import android.view.View;
 
@@ -38,6 +39,7 @@ public class ActionActivity extends BaseBarActivity {
     private ActivityActionsBinding binding;
     private boolean canGoBack;
     private boolean isMisskey;
+    private boolean likeHeart;
     private FragmentMastodonTimeline fragmentMastodonTimeline;
     private FragmentMastodonAccount fragmentMastodonAccount;
     private FragmentMastodonDomainBlock fragmentMastodonDomainBlock;
@@ -59,6 +61,7 @@ public class ActionActivity extends BaseBarActivity {
             currentApi = Helper.getCurrentAccount(ActionActivity.this).api;
         }
         isMisskey = currentApi == app.fedilab.android.mastodon.client.entities.app.Account.API.MISSKEY;
+        likeHeart = PreferenceManager.getDefaultSharedPreferences(ActionActivity.this).getBoolean(getString(R.string.SET_LIKE_HEART), false);
 
         binding.favourites.setOnClickListener(v -> displayTimeline(Timeline.TimeLineEnum.FAVOURITE_TIMELINE));
         binding.bookmarks.setOnClickListener(v -> displayTimeline(Timeline.TimeLineEnum.BOOKMARK_TIMELINE));
@@ -70,6 +73,8 @@ public class ActionActivity extends BaseBarActivity {
         if (isMisskey) {
             binding.domainBlock.setVisibility(View.GONE);
             binding.favourites.setText(R.string.reactions);
+        } else if (likeHeart) {
+            binding.favourites.setText(R.string.likes);
         }
     }
 
@@ -118,7 +123,7 @@ public class ActionActivity extends BaseBarActivity {
         }
         switch (type) {
             case MUTED_TIMELINE -> setTitle(R.string.muted_menu);
-            case FAVOURITE_TIMELINE -> setTitle(isMisskey ? R.string.reactions : R.string.favourite);
+            case FAVOURITE_TIMELINE -> setTitle(isMisskey ? R.string.reactions : likeHeart ? R.string.likes : R.string.favourite);
             case BLOCKED_TIMELINE -> setTitle(R.string.blocked_menu);
             case BOOKMARK_TIMELINE -> setTitle(R.string.bookmarks);
             case BLOCKED_DOMAIN_TIMELINE -> setTitle(R.string.blocked_domains);

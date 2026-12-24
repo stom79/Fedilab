@@ -85,6 +85,14 @@
             app:title="@string/set_new_action_icons" />
 
         <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="@string/SET_LIKE_HEART"
+            app:singleLineTitle="false"
+            app:summary="@string/set_like_heart_description"
+            app:title="@string/set_like_heart" />
+
+        <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="@string/SET_SHOW_FEATURED_TAB"

@@ -144,6 +144,7 @@ public class SettingsSearchIndex {
         list.add(new SettingsSearchEntry(R.string.set_display_counters, R.string.kw_display_counters, catInterface, navInterface, "SET_DISPLAY_COUNTERS"));
         list.add(new SettingsSearchEntry(R.string.set_display_compact_buttons, R.string.kw_compact_buttons, catInterface, navInterface, "SET_DISPLAY_COMPACT_ACTION_BUTTON"));
         list.add(new SettingsSearchEntry(R.string.set_new_action_icons, R.string.kw_new_action_icons, catInterface, navInterface, "SET_NEW_ACTION_ICONS"));
+        list.add(new SettingsSearchEntry(R.string.set_like_heart, R.string.kw_like_heart, catInterface, navInterface, "SET_LIKE_HEART"));
         list.add(new SettingsSearchEntry(R.string.set_show_featured_tab, R.string.kw_featured_tab, catInterface, navInterface, "SET_SHOW_FEATURED_TAB"));
         list.add(new SettingsSearchEntry(R.string.set_highlight_dm_title, R.string.kw_highlight_dm, catInterface, navInterface, "SET_HIGHLIGHT_DM"));
         list.add(new SettingsSearchEntry(R.string.set_show_poll_results_button_title, R.string.kw_poll_results, catInterface, navInterface, "SET_SHOW_POLL_RESULTS_BUTTON"));

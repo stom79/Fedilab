@@ -24,6 +24,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -113,7 +114,8 @@ public class StatusInfoActivity extends BaseActivity {
         flagLoading = false;
         max_id = null;
         setTitle("");
-        binding.title.setText(type == typeOfInfo.BOOSTED_BY ? R.string.boosted_by : R.string.favourited_by);
+        boolean likeHeart = PreferenceManager.getDefaultSharedPreferences(StatusInfoActivity.this).getBoolean(getString(R.string.SET_LIKE_HEART), false);
+        binding.title.setText(type == typeOfInfo.BOOSTED_BY ? R.string.boosted_by : likeHeart ? R.string.liked_by : R.string.favourited_by);
         StatusesVM statusesVM = new ViewModelProvider(StatusInfoActivity.this).get(StatusesVM.class);
         accountAdapter = new AccountAdapter(accountList, false, checkRemotely ? instance : null);
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(StatusInfoActivity.this);

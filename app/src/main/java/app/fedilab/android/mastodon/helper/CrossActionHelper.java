@@ -83,6 +83,7 @@ public class CrossActionHelper {
             try {
                 boolean confirmFav = sharedpreferences.getBoolean(context.getString(R.string.SET_NOTIF_VALIDATION_FAV), false);
                 boolean confirmBoost = sharedpreferences.getBoolean(context.getString(R.string.SET_NOTIF_VALIDATION), true);
+                boolean likeHeart = sharedpreferences.getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
                 List<BaseAccount> accounts = new Account(context).getCrossAccounts();
                 if (actionType == TypeOfCrossAction.QUOTE_ACTION) {
                     accounts.removeIf(a -> a.api != Account.API.MASTODON && a.api != Account.API.PLEROMA && a.api != Account.API.FRIENDICA);
@@ -95,7 +96,7 @@ public class CrossActionHelper {
                             if (actionType == TypeOfCrossAction.REBLOG_ACTION) {
                                 alt_bld.setMessage(context.getString(R.string.reblog_add));
                             } else {
-                                alt_bld.setMessage(context.getString(R.string.favourite_add));
+                                alt_bld.setMessage(context.getString(likeHeart ? R.string.like_add : R.string.favourite_add));
                             }
                             alt_bld.setPositiveButton(R.string.yes, (dia, id) -> {
                                 fetchRemote(context, actionType, accounts.get(0), targetedAccount, targetedStatus);
@@ -135,7 +136,7 @@ public class CrossActionHelper {
                                 if (actionType == TypeOfCrossAction.REBLOG_ACTION) {
                                     alt_bld.setMessage(context.getString(R.string.reblog_add));
                                 } else {
-                                    alt_bld.setMessage(context.getString(R.string.favourite_add));
+                                    alt_bld.setMessage(context.getString(likeHeart ? R.string.like_add : R.string.favourite_add));
                                 }
                                 alt_bld.setPositiveButton(R.string.yes, (dia, id) -> {
                                     fetchRemote(context, actionType, selectedAccount, targetedAccount, targetedStatus);
@@ -292,6 +293,7 @@ public class CrossActionHelper {
         if (targetedStatus != null) {
             statusesVM = new ViewModelProvider((ViewModelStoreOwner) context).get("crossactions", StatusesVM.class);
         }
+        boolean likeHeart = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
         switch (actionType) {
             case MUTE_ACTION -> {
                 assert accountsVM != null;
@@ -328,12 +330,12 @@ public class CrossActionHelper {
             case FAVOURITE_ACTION -> {
                 assert statusesVM != null;
                 statusesVM.favourite(ownerAccount.instance, ownerAccount.token, targetedStatus.id)
-                        .observe((LifecycleOwner) context, status -> Toasty.info(context, context.getString(R.string.toast_favourite), Toasty.LENGTH_SHORT).show());
+                        .observe((LifecycleOwner) context, status -> Toasty.info(context, context.getString(likeHeart ? R.string.toast_like : R.string.toast_favourite), Toasty.LENGTH_SHORT).show());
             }
             case UNFAVOURITE_ACTION -> {
                 assert statusesVM != null;
                 statusesVM.unFavourite(ownerAccount.instance, ownerAccount.token, targetedStatus.id)
-                        .observe((LifecycleOwner) context, status -> Toasty.info(context, context.getString(R.string.toast_unfavourite), Toasty.LENGTH_SHORT).show());
+                        .observe((LifecycleOwner) context, status -> Toasty.info(context, context.getString(likeHeart ? R.string.toast_unlike : R.string.toast_unfavourite), Toasty.LENGTH_SHORT).show());
             }
             case BOOKMARK_ACTION -> {
                 assert statusesVM != null;

@@ -1325,6 +1325,7 @@
     <string name="SET_DISPLAY_COUNTERS" translatable="false">SET_DISPLAY_COUNTERS</string>
     <string name="SET_DISPLAY_COMPACT_ACTION_BUTTON" translatable="false">SET_DISPLAY_COMPACT_ACTION_BUTTON</string>
     <string name="SET_NEW_ACTION_ICONS" translatable="false">SET_NEW_ACTION_ICONS</string>
+    <string name="SET_LIKE_HEART" translatable="false">SET_LIKE_HEART</string>
 
     <string name="SET_TIMELINES_IN_A_LIST" translatable="false">SET_TIMELINES_IN_A_LIST</string>
     <string name="SET_LED_COLOUR_VAL_N" translatable="false">SET_LED_COLOUR_VAL_N</string>
@@ -2321,7 +2322,18 @@
     <string name="set_display_compact_buttons">Compact action buttons</string>
     <string name="set_display_compact_buttons_description">Buttons at the bottom of messages will not take the whole width</string>
     <string name="set_new_action_icons">New action icons</string>
-    <string name="set_new_action_icons_description">Use a heart for likes and new icons for replies, boosts and bookmarks</string>
+    <string name="set_new_action_icons_description">Use new icons for replies, boosts, favourites and bookmarks</string>
+    <string name="set_like_heart">Likes with a heart</string>
+    <string name="set_like_heart_description">Show a heart and \"Like\" instead of a star and \"Favourite\"</string>
+    <string name="likes">Likes</string>
+    <string name="action_like">Like</string>
+    <string name="like_add">Like this message?</string>
+    <string name="like_remove">Remove your like from this message?</string>
+    <string name="toast_like">The message was added to your likes!</string>
+    <string name="toast_unlike">The message was removed from your likes!</string>
+    <string name="liked_by">Liked by</string>
+    <string name="also_liked_by">"Also liked by: "</string>
+    <string name="notif_like">liked your status</string>
     <string name="also_followed_by">Followed by:</string>
     <string name="Directory">Directory</string>
     <string name="boost_original_date">Display original date for boosts</string>
@@ -2544,6 +2556,7 @@
     <string name="kw_display_counters">counters, followers, following</string>
     <string name="kw_compact_buttons">compact, buttons, actions</string>
     <string name="kw_new_action_icons">icons, heart, star, like, favourite, reply, boost, bookmark</string>
+    <string name="kw_like_heart">heart, star, like, favourite</string>
     <string name="kw_use_cache">cache, offline</string>
     <string name="kw_custom_tabs">browser, custom tabs, in-app, links</string>
     <string name="kw_clear_cache">clear, cache, exit, storage</string>

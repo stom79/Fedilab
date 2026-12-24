@@ -252,6 +252,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     private static boolean displayReactions;
     private static boolean compactButtons;
     private static boolean newActionIcons;
+    private static boolean likeHeart;
     private static boolean showPollResultsButton;
     private static boolean originalDateForBoost;
     private static boolean relativeDate;
@@ -278,6 +279,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     private static boolean mediaDescriptionAlways;
 
     private static int iconSize;
+    private static int favouriteIconSize;
     private static int dp6;
     private static int dp48;
 
@@ -707,6 +709,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             quoteButton = sharedpreferences.getString(context.getString(R.string.SET_QUOTE_BUTTON) + MainActivity.currentUserID + MainActivity.currentInstance, "auto");
             quoteButtonEntryValues = context.getResources().getStringArray(R.array.set_quote_button_entry_values);
             newActionIcons = sharedpreferences.getBoolean(context.getString(R.string.SET_NEW_ACTION_ICONS), true);
+            likeHeart = sharedpreferences.getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
         }
 
         boolean remote = timelineType == Timeline.TimeLineEnum.REMOTE || checkRemotely || status.isRemote;
@@ -1114,15 +1117,16 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             holder.binding.actionButtonFavorite.setActiveImageTint(R.color.reaction_icon);
             holder.binding.actionButtonFavorite.setPrimaryColor(ContextCompat.getColor(context, R.color.reaction_icon));
             holder.binding.actionButtonFavorite.setSecondaryColor(ContextCompat.getColor(context, R.color.reaction_icon));
-        } else if (newActionIcons) {
+        } else if (likeHeart) {
+            holder.binding.actionButtonFavorite.setContentDescription(context.getString(R.string.action_like));
             holder.binding.actionButtonFavorite.setActiveImage(R.drawable.ic_action_like_active);
             holder.binding.actionButtonFavorite.setInactiveImage(R.drawable.ic_action_like);
             holder.binding.actionButtonFavorite.setActiveImageTint(R.color.reaction_icon);
             holder.binding.actionButtonFavorite.setPrimaryColor(ContextCompat.getColor(context, R.color.reaction_icon));
             holder.binding.actionButtonFavorite.setSecondaryColor(ContextCompat.getColor(context, R.color.reaction_icon));
         } else {
-            holder.binding.actionButtonFavorite.setActiveImage(R.drawable.ic_round_star_24);
-            holder.binding.actionButtonFavorite.setInactiveImage(R.drawable.ic_round_star_border_24);
+            holder.binding.actionButtonFavorite.setActiveImage(newActionIcons ? R.drawable.ic_baseline_star_24 : R.drawable.ic_round_star_24);
+            holder.binding.actionButtonFavorite.setInactiveImage(newActionIcons ? R.drawable.ic_star_outline : R.drawable.ic_round_star_border_24);
             holder.binding.actionButtonFavorite.setActiveImageTint(R.color.marked_icon);
         }
         holder.binding.actionButtonReply.setImageResource(newActionIcons ? R.drawable.ic_action_reply : R.drawable.ic_round_reply_24);
@@ -1599,9 +1603,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 if (confirmFav) {
                     AlertDialog.Builder alt_bld = new MaterialAlertDialogBuilder(context);
                     if (status.favourited) {
-                        alt_bld.setMessage(context.getString(R.string.favourite_remove));
+                        alt_bld.setMessage(context.getString(likeHeart ? R.string.like_remove : R.string.favourite_remove));
                     } else {
-                        alt_bld.setMessage(context.getString(R.string.favourite_add));
+                        alt_bld.setMessage(context.getString(likeHeart ? R.string.like_add : R.string.favourite_add));
                     }
                     alt_bld.setPositiveButton(R.string.yes, (dialog, id) -> {
                         if (remote) {
@@ -1697,7 +1701,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         holder.binding.actionButtonTranslate.requestLayout();
 
         holder.binding.actionButtonBoost.setImageSize(iconSize);
-        holder.binding.actionButtonFavorite.setImageSize(iconSize);
+        holder.binding.actionButtonFavorite.setImageSize(favouriteIconSize);
         holder.binding.actionButtonBookmark.setImageSize(iconSize);
 
         holder.binding.actionButtonMore.setIconSize(iconSize);
@@ -1749,6 +1753,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             holder.binding.reblogInfo.setText(String.valueOf(status.reblogs_count));
             holder.binding.quoteInfo.setText(String.valueOf(status.quotes_count));
             holder.binding.favouriteInfo.setText(String.valueOf(status.favourites_count));
+            holder.binding.favouriteInfo.setIconResource(likeHeart || favIconApi == Account.API.MISSKEY ? R.drawable.ic_action_like : R.drawable.ic_star_outline);
             holder.binding.boostCount.setVisibility(View.GONE);
             holder.binding.favoriteCount.setVisibility(View.GONE);
             holder.binding.replyCount.setVisibility(View.GONE);
@@ -4222,6 +4227,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             Helper.changeDrawableColor(context, R.drawable.ic_action_reply, theme_icons_color);
             Helper.changeDrawableColor(context, R.drawable.ic_action_boost, theme_icons_color);
             Helper.changeDrawableColor(context, R.drawable.ic_action_like, theme_icons_color);
+            Helper.changeDrawableColor(context, R.drawable.ic_star_outline, theme_icons_color);
             Helper.changeDrawableColor(context, holder.binding.actionButtonTranslate, theme_icons_color);
             holder.binding.actionButtonBoost.setInActiveImageTintColor(theme_icons_color);
             holder.binding.actionButtonFavorite.setInActiveImageTintColor(theme_icons_color);
@@ -4359,6 +4365,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         displayReactions = sharedpreferences.getBoolean(context.getString(R.string.SET_DISPLAY_REACTIONS) + MainActivity.currentUserID + MainActivity.currentInstance, true);
         compactButtons = sharedpreferences.getBoolean(context.getString(R.string.SET_DISPLAY_COMPACT_ACTION_BUTTON), false);
         newActionIcons = sharedpreferences.getBoolean(context.getString(R.string.SET_NEW_ACTION_ICONS), true);
+        likeHeart = sharedpreferences.getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
         showPollResultsButton = sharedpreferences.getBoolean(context.getString(R.string.SET_SHOW_POLL_RESULTS_BUTTON), true);
         originalDateForBoost = sharedpreferences.getBoolean(context.getString(R.string.SET_BOOST_ORIGINAL_DATE), true);
         relativeDate = sharedpreferences.getBoolean(context.getString(R.string.SET_DISPLAY_RELATIVE_DATE), true);
@@ -4386,6 +4393,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         mediaDescriptionAlways = sharedpreferences.getBoolean(context.getString(R.string.SET_MEDIA_DESCRIPTION_ALWAYS), false);
 
         iconSize = (int) (Helper.convertDpToPixel(newActionIcons ? 24 : 28, context) * scaleIcon);
+        favouriteIconSize = (int) (Helper.convertDpToPixel(newActionIcons || likeHeart ? 24 : 28, context) * scaleIcon);
         dp6 = (int) Helper.convertDpToPixel(6, context);
         dp48 = (int) Helper.convertDpToPixel(48, context);
 
@@ -4842,9 +4850,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 if (confirmFav) {
                     AlertDialog.Builder alt_bld = new MaterialAlertDialogBuilder(context);
                     if (status.favourited) {
-                        alt_bld.setMessage(context.getString(R.string.favourite_remove));
+                        alt_bld.setMessage(context.getString(R.string.like_remove));
                     } else {
-                        alt_bld.setMessage(context.getString(R.string.favourite_add));
+                        alt_bld.setMessage(context.getString(R.string.like_add));
                     }
                     alt_bld.setPositiveButton(R.string.yes, (dialog, id) -> {
                         if (remote) {

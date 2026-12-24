@@ -105,7 +105,7 @@
             android:layout_height="48dp"
             android:layout_gravity="center"
             android:adjustViewBounds="true"
-            android:contentDescription="@string/favourite_add"
+            android:contentDescription="@string/action_like"
             app:activeImage="@drawable/ic_heart_filled_24"
             app:animationSpeed="1.5"
             app:inactiveImage="@drawable/ic_heart_24"

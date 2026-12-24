@@ -174,6 +174,7 @@ public class NotificationsHelper {
         boolean notif_share = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_SHARE);
         boolean notif_poll = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_POLL);
         boolean notif_fav = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_FAVOURITE);
+        boolean likeHeart = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
         boolean notif_status = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_STATUS);
         boolean notif_update = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_UPDATE);
         boolean notif_signup = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_ADMIN_SIGNUP);
@@ -287,9 +288,9 @@ public class NotificationsHelper {
                     notifType = Helper.NotifType.FAV;
                     if (notif_fav) {
                         if (notification.account.display_name != null && notification.account.display_name.length() > 0)
-                            title = String.format("%s %s", notification.account.display_name, context.getString(R.string.notif_favourite));
+                            title = String.format("%s %s", notification.account.display_name, context.getString(likeHeart ? R.string.notif_like : R.string.notif_favourite));
                         else
-                            title = String.format("@%s %s", notification.account.acct, context.getString(R.string.notif_favourite));
+                            title = String.format("@%s %s", notification.account.acct, context.getString(likeHeart ? R.string.notif_like : R.string.notif_favourite));
                         if (notification.status != null) {
                             if (notification.status.spoiler_text != null && notification.status.spoiler_text.length() > 0) {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
