@@ -406,6 +406,8 @@ public class TimelineHelper {
         }
         if (notifications != null) {
             for (Notification notification : notifications) {
+                notification.filteredByApp = null;
+                notification.filteredKeywords = null;
                 if (notification.status != null) {
                     unblurMedia(notification.status);
                 }
