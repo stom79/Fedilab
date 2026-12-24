@@ -428,6 +428,20 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         adapter.notifyDataSetChanged();
     }
 
+    /**
+     * Place a counter next to its icon without changing the width of the button
+     *
+     * @param context Context
+     * @param counter TextView - the counter
+     */
+    private static void placeCounterNextToIcon(Context context, TextView counter) {
+        RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) counter.getLayoutParams();
+        params.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        params.addRule(RelativeLayout.CENTER_VERTICAL);
+        counter.setLayoutParams(params);
+        counter.setTranslationX(counter.getPaint().measureText(counter.getText().toString()) - Helper.convertDpToPixel(8, context));
+    }
+
     /***
      * Methode that will deal with results of actions (bookmark, favourite, boost)
      * @param context Context
@@ -1146,7 +1160,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             holder.binding.actionButtonFavorite.setActiveImageTint(R.color.marked_icon);
         }
         holder.binding.actionButtonReply.setImageResource(newActionIcons ? R.drawable.ic_action_reply : R.drawable.ic_round_reply_24);
-        holder.binding.replyCount.setTranslationY(newActionIcons ? -Helper.convertDpToPixel(8, context) : 0);
+        holder.binding.replyCount.setTranslationY(newActionIcons && !displayCounters ? -Helper.convertDpToPixel(8, context) : 0);
         if (newActionIcons) {
             holder.binding.actionButtonBookmark.setActiveImage(R.drawable.ic_action_bookmark_active);
             holder.binding.actionButtonBookmark.setInactiveImage(R.drawable.ic_action_bookmark);
@@ -1827,18 +1841,21 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 if (statusToDeal.replies_count > 0 && !(context instanceof ContextActivity)) {
                     holder.binding.replyCount.setVisibility(View.VISIBLE);
                     holder.binding.replyCount.setText(String.valueOf(statusToDeal.replies_count));
+                    placeCounterNextToIcon(context, holder.binding.replyCount);
                 } else {
                     holder.binding.replyCount.setVisibility(View.GONE);
                 }
                 if (statusToDeal.reblogs_count > 0) {
                     holder.binding.boostCount.setText(String.valueOf(statusToDeal.reblogs_count));
                     holder.binding.boostCount.setVisibility(View.VISIBLE);
+                    placeCounterNextToIcon(context, holder.binding.boostCount);
                 } else {
                     holder.binding.boostCount.setVisibility(View.GONE);
                 }
                 if (statusToDeal.favourites_count > 0) {
                     holder.binding.favoriteCount.setText(String.valueOf(statusToDeal.favourites_count));
                     holder.binding.favoriteCount.setVisibility(View.VISIBLE);
+                    placeCounterNextToIcon(context, holder.binding.favoriteCount);
                 } else {
                     holder.binding.favoriteCount.setVisibility(View.GONE);
                 }

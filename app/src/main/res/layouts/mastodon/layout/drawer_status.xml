@@ -808,6 +808,7 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:clickable="true"
+                android:clipChildren="false"
                 android:contentDescription="@string/reply"
                 android:focusable="true"
                 app:layout_constraintWidth_max="48dp">
@@ -839,6 +840,7 @@
                 android:id="@+id/action_button_boost_container"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
+                android:clipChildren="false"
                 android:orientation="horizontal"
                 app:layout_constraintWidth_max="48dp">
 
@@ -887,6 +889,7 @@
                 android:id="@+id/action_button_favorite_container"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
+                android:clipChildren="false"
                 android:orientation="horizontal"
                 app:layout_constraintWidth_max="48dp">
 
