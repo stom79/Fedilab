@@ -93,6 +93,14 @@
             app:title="@string/set_like_heart" />
 
         <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="@string/SET_WAIT_SERVER_ACTIONS"
+            app:singleLineTitle="false"
+            app:summary="@string/set_wait_server_actions_description"
+            app:title="@string/set_wait_server_actions" />
+
+        <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="@string/SET_SHOW_FEATURED_TAB"

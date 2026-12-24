@@ -1326,6 +1326,7 @@
     <string name="SET_DISPLAY_COMPACT_ACTION_BUTTON" translatable="false">SET_DISPLAY_COMPACT_ACTION_BUTTON</string>
     <string name="SET_NEW_ACTION_ICONS" translatable="false">SET_NEW_ACTION_ICONS</string>
     <string name="SET_LIKE_HEART" translatable="false">SET_LIKE_HEART</string>
+    <string name="SET_WAIT_SERVER_ACTIONS" translatable="false">SET_WAIT_SERVER_ACTIONS</string>
 
     <string name="SET_TIMELINES_IN_A_LIST" translatable="false">SET_TIMELINES_IN_A_LIST</string>
     <string name="SET_LED_COLOUR_VAL_N" translatable="false">SET_LED_COLOUR_VAL_N</string>
@@ -2334,6 +2335,9 @@
     <string name="liked_by">Liked by</string>
     <string name="also_liked_by">"Also liked by: "</string>
     <string name="notif_like">liked your status</string>
+    <string name="set_wait_server_actions">Wait for confirmation</string>
+    <string name="set_wait_server_actions_description">Color like, boost and bookmark buttons only once your instance has confirmed the action</string>
+    <string name="kw_wait_server_actions">instance, server, wait, confirm, color, like, boost, bookmark</string>
     <string name="also_followed_by">Followed by:</string>
     <string name="Directory">Directory</string>
     <string name="boost_original_date">Display original date for boosts</string>

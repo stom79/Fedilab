@@ -253,6 +253,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     private static boolean compactButtons;
     private static boolean newActionIcons;
     private static boolean likeHeart;
+    private static boolean waitServerActions;
     private static boolean showPollResultsButton;
     private static boolean originalDateForBoost;
     private static boolean relativeDate;
@@ -443,6 +444,14 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                      Status statusReturned,
                                      boolean remote) {
         if (statusReturned == null) {
+            Account.API api = BaseMainActivity.api;
+            if (api == null && Helper.getCurrentAccount(context) != null) {
+                api = Helper.getCurrentAccount(context).api;
+            }
+            //Friendica can answer without the status
+            if (api != Account.API.FRIENDICA) {
+                return;
+            }
             switch (typeOfAction) {
                 case BOOKMARK_ACTION -> statusToDeal.bookmarked = true;
                 case REBLOG_ACTION -> {
@@ -562,7 +571,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                             }
                         });
             } else {
-                ((SparkButton) v).setChecked(true);
+                if (!waitServerActions) {
+                    ((SparkButton) v).setChecked(true);
+                }
                 ((SparkButton) v).playAnimation();
                 misskeyStatusesVM.renote(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                         .observe((LifecycleOwner) context, _status -> {
@@ -631,7 +642,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                     }
                                 });
                     } else {
-                        ((SparkButton) v).setChecked(true);
+                        if (!waitServerActions) {
+                            ((SparkButton) v).setChecked(true);
+                        }
                         ((SparkButton) v).playAnimation();
                         statusesVM.reblog(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id, selectedVisibility)
                                 .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.REBLOG_ACTION, statusToDeal, _status, false));
@@ -660,7 +673,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     statusesVM.unReblog(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                             .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.UNREBLOG_ACTION, statusToDeal, _status, false));
                 } else {
-                    ((SparkButton) v).setChecked(true);
+                    if (!waitServerActions) {
+                        ((SparkButton) v).setChecked(true);
+                    }
                     ((SparkButton) v).playAnimation();
                     statusesVM.reblog(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id, null)
                             .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.REBLOG_ACTION, statusToDeal, _status, false));
@@ -710,6 +725,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             quoteButtonEntryValues = context.getResources().getStringArray(R.array.set_quote_button_entry_values);
             newActionIcons = sharedpreferences.getBoolean(context.getString(R.string.SET_NEW_ACTION_ICONS), true);
             likeHeart = sharedpreferences.getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
+            waitServerActions = sharedpreferences.getBoolean(context.getString(R.string.SET_WAIT_SERVER_ACTIONS), false);
         }
 
         boolean remote = timelineType == Timeline.TimeLineEnum.REMOTE || checkRemotely || status.isRemote;
@@ -1359,7 +1375,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                     }
                                 });
                     } else {
-                        ((SparkButton) v).setChecked(true);
+                        if (!waitServerActions) {
+                            ((SparkButton) v).setChecked(true);
+                        }
                         ((SparkButton) v).playAnimation();
                         misskeyBookmarkVM.createFavorite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                 .observe((LifecycleOwner) context, success -> {
@@ -1386,7 +1404,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                         statusesVM.unBookmark(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                 .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.UNBOOKMARK_ACTION, statusToDeal, _status, false));
                     } else {
-                        ((SparkButton) v).setChecked(true);
+                        if (!waitServerActions) {
+                            ((SparkButton) v).setChecked(true);
+                        }
                         ((SparkButton) v).playAnimation();
                         statusesVM.bookmark(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                 .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.BOOKMARK_ACTION, statusToDeal, _status, false));
@@ -1587,7 +1607,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                     }
                                 });
                     } else {
-                        ((SparkButton) v).setChecked(true);
+                        if (!waitServerActions) {
+                            ((SparkButton) v).setChecked(true);
+                        }
                         ((SparkButton) v).playAnimation();
                         misskeyStatusesVM.createReaction(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id, null)
                                 .observe((LifecycleOwner) context, success -> {
@@ -1625,7 +1647,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                 statusesVM.unFavourite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                         .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.UNFAVOURITE_ACTION, statusToDeal, _status, false));
                             } else {
-                                ((SparkButton) v).setChecked(true);
+                                if (!waitServerActions) {
+                                    ((SparkButton) v).setChecked(true);
+                                }
                                 ((SparkButton) v).playAnimation();
                                 statusesVM.favourite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                         .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.FAVOURITE_ACTION, statusToDeal, _status, false));
@@ -1654,7 +1678,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                             statusesVM.unFavourite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                     .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.UNFAVOURITE_ACTION, statusToDeal, _status, false));
                         } else {
-                            ((SparkButton) v).setChecked(true);
+                            if (!waitServerActions) {
+                                ((SparkButton) v).setChecked(true);
+                            }
                             ((SparkButton) v).playAnimation();
                             statusesVM.favourite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                     .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.FAVOURITE_ACTION, statusToDeal, _status, false));
@@ -4366,6 +4392,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         compactButtons = sharedpreferences.getBoolean(context.getString(R.string.SET_DISPLAY_COMPACT_ACTION_BUTTON), false);
         newActionIcons = sharedpreferences.getBoolean(context.getString(R.string.SET_NEW_ACTION_ICONS), true);
         likeHeart = sharedpreferences.getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
+        waitServerActions = sharedpreferences.getBoolean(context.getString(R.string.SET_WAIT_SERVER_ACTIONS), false);
         showPollResultsButton = sharedpreferences.getBoolean(context.getString(R.string.SET_SHOW_POLL_RESULTS_BUTTON), true);
         originalDateForBoost = sharedpreferences.getBoolean(context.getString(R.string.SET_BOOST_ORIGINAL_DATE), true);
         relativeDate = sharedpreferences.getBoolean(context.getString(R.string.SET_DISPLAY_RELATIVE_DATE), true);
@@ -4872,7 +4899,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                                 statusesVM.unFavourite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                         .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.UNFAVOURITE_ACTION, statusToDeal, _status, false));
                             } else {
-                                ((SparkButton) v).setChecked(true);
+                                if (!waitServerActions) {
+                                    ((SparkButton) v).setChecked(true);
+                                }
                                 ((SparkButton) v).playAnimation();
                                 statusesVM.favourite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                         .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.FAVOURITE_ACTION, statusToDeal, _status, false));
@@ -4901,7 +4930,9 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                             statusesVM.unFavourite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                     .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.UNFAVOURITE_ACTION, statusToDeal, _status, false));
                         } else {
-                            ((SparkButton) v).setChecked(true);
+                            if (!waitServerActions) {
+                                ((SparkButton) v).setChecked(true);
+                            }
                             ((SparkButton) v).playAnimation();
                             statusesVM.favourite(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, statusToDeal.id)
                                     .observe((LifecycleOwner) context, _status -> manageAction(context, adapter, holder, CrossActionHelper.TypeOfCrossAction.FAVOURITE_ACTION, statusToDeal, _status, false));
