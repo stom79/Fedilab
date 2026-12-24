@@ -65,6 +65,8 @@ public class FragmentNotificationContainer extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity());
         boolean display_all_notification = sharedpreferences.getBoolean(getString(R.string.SET_DISPLAY_ALL_NOTIFICATIONS_TYPE) + BaseMainActivity.currentUserID + BaseMainActivity.currentInstance, false);
+        boolean newActionIcons = sharedpreferences.getBoolean(getString(R.string.SET_NEW_ACTION_ICONS), true);
+        boolean likeHeart = sharedpreferences.getBoolean(getString(R.string.SET_LIKE_HEART), false);
         if (!display_all_notification) {
             binding.tabLayout.addTab(binding.tabLayout.newTab().setText(getString(R.string.all)));
             binding.tabLayout.addTab(binding.tabLayout.newTab().setText(getString(R.string.mention)));
@@ -74,9 +76,9 @@ public class FragmentNotificationContainer extends Fragment {
         } else {
             binding.tabLayout.setTabMode(TabLayout.MODE_SCROLLABLE);
             binding.tabLayout.addTab(binding.tabLayout.newTab().setText(getString(R.string.all)));
-            binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(R.drawable.ic_baseline_reply_24));
-            binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(R.drawable.ic_baseline_star_24));
-            binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(R.drawable.ic_repeat));
+            binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(newActionIcons ? R.drawable.ic_action_reply : R.drawable.ic_baseline_reply_24));
+            binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(likeHeart ? R.drawable.ic_action_like_active : R.drawable.ic_baseline_star_24));
+            binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(newActionIcons ? R.drawable.ic_action_boost : R.drawable.ic_repeat));
             binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(R.drawable.ic_baseline_format_quote_24));
             binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(R.drawable.ic_baseline_people_alt_24));
             binding.tabLayout.addTab(binding.tabLayout.newTab().setIcon(R.drawable.ic_baseline_poll_24));
@@ -93,6 +95,12 @@ public class FragmentNotificationContainer extends Fragment {
             AlertDialog.Builder dialogBuilder = new MaterialAlertDialogBuilder(requireActivity());
             PopupNotificationSettingsBinding dialogView = PopupNotificationSettingsBinding.inflate(getLayoutInflater());
             dialogBuilder.setView(dialogView.getRoot());
+            dialogView.displayMentions.setIconResource(newActionIcons ? R.drawable.ic_action_reply : R.drawable.ic_baseline_message_24);
+            dialogView.displayFavourites.setIconResource(likeHeart ? R.drawable.ic_action_like_active : R.drawable.ic_baseline_star_24);
+            dialogView.displayReblogs.setIconResource(newActionIcons ? R.drawable.ic_action_boost : R.drawable.ic_baseline_repeat_24);
+            if (likeHeart) {
+                dialogView.displayFavourites.setText(R.string.likes);
+            }
 
 
             boolean displayAllCategory = sharedpreferences.getBoolean(getString(R.string.SET_DISPLAY_ALL_NOTIFICATIONS_TYPE) + BaseMainActivity.currentUserID + BaseMainActivity.currentInstance, false);

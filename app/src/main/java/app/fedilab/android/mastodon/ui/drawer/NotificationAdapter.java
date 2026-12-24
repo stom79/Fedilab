@@ -598,12 +598,14 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 holderStatus.binding.dividerCard.setVisibility(View.GONE);
             }
             holderStatus.bindingNotification.status.typeOfNotification.setVisibility(View.VISIBLE);
+            boolean newActionIcons = sharedpreferences.getBoolean(context.getString(R.string.SET_NEW_ACTION_ICONS), true);
+            boolean likeHeart = sharedpreferences.getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
 
             switch (itemViewType) {
                 case TYPE_MENTION, TYPE_STATUS ->
-                        holderStatus.bindingNotification.status.typeOfNotification.setImageResource(R.drawable.ic_baseline_message_24);
-                case TYPE_FAVOURITE -> holderStatus.bindingNotification.status.typeOfNotification.setImageResource(R.drawable.ic_baseline_star_24);
-                case TYPE_REBLOG -> holderStatus.bindingNotification.status.typeOfNotification.setImageResource(R.drawable.ic_baseline_repeat_24);
+                        holderStatus.bindingNotification.status.typeOfNotification.setImageResource(newActionIcons ? R.drawable.ic_action_reply : R.drawable.ic_baseline_message_24);
+                case TYPE_FAVOURITE -> holderStatus.bindingNotification.status.typeOfNotification.setImageResource(likeHeart ? R.drawable.ic_action_like_active : R.drawable.ic_baseline_star_24);
+                case TYPE_REBLOG -> holderStatus.bindingNotification.status.typeOfNotification.setImageResource(newActionIcons ? R.drawable.ic_action_boost : R.drawable.ic_baseline_repeat_24);
                 case TYPE_QUOTE ->
                         holderStatus.bindingNotification.status.typeOfNotification.setImageResource(R.drawable.ic_baseline_format_quote_24);
                 case TYPE_UPDATE -> holderStatus.bindingNotification.status.typeOfNotification.setImageResource(R.drawable.ic_baseline_edit_24);
@@ -683,7 +685,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 MastodonHelper.loadPPMastodon(holderStatus.binding.avatar, notification.account);
                 if (notification.relatedNotifications != null && !notification.relatedNotifications.isEmpty()) {
                     if (notification.type.equals("favourite")) {
-                        holderStatus.bindingNotification.typeOfConcat.setText(R.string.also_favourite_by);
+                        holderStatus.bindingNotification.typeOfConcat.setText(likeHeart ? R.string.also_liked_by : R.string.also_favourite_by);
                     } else if (notification.type.equals("reblog")) {
                         holderStatus.bindingNotification.typeOfConcat.setText(R.string.also_boosted_by);
                     }
