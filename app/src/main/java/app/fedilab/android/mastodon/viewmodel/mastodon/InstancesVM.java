@@ -78,13 +78,13 @@ public class InstancesVM extends AndroidViewModel {
         return retrofit.create(MastodonInstanceService.class);
     }
 
-    public LiveData<EmojiInstance> getEmoji(@NonNull String instance) {
+    public LiveData<EmojiInstance> getEmoji(@NonNull String instance, String token) {
         MastodonInstanceService mastodonInstanceService = init(instance);
         emojiInstanceMutableLiveData = new MutableLiveData<>();
         new Thread(() -> {
             EmojiInstance emojiInstance = new EmojiInstance();
             emojiInstance.instance = BaseMainActivity.currentInstance;
-            Call<List<Emoji>> emojiCall = mastodonInstanceService.customEmoji();
+            Call<List<Emoji>> emojiCall = mastodonInstanceService.customEmoji(token);
             if (emojiCall != null) {
                 try {
                     Response<List<Emoji>> emojiResponse = emojiCall.execute();

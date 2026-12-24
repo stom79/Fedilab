@@ -592,7 +592,7 @@ public class SpannableHelper {
         if ((emojiList == null || emojiList.isEmpty()) && content.toString().contains(":")) {
             try {
                 EmojiInstance emojiInstance = new EmojiInstance(context);
-                emojiList = emojiInstance.getEmojiList(BaseMainActivity.currentInstance);
+                emojiList = emojiInstance.getEmojiList(BaseMainActivity.currentInstance, null);
             } catch (DBException ignored) {
             }
         }

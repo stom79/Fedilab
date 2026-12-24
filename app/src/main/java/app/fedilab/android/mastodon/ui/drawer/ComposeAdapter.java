@@ -1052,7 +1052,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         List<Emoji> emojisToDisplay = new ArrayList<>();
                         try {
                             if (emojisList == null || emojisList.isEmpty()) {
-                                emojisList = new EmojiInstance(context).getEmojiList(account.instance);
+                                emojisList = new EmojiInstance(context).getEmojiList(account.instance, account.token);
                             }
                             if (emojis == null) {
                                 return;

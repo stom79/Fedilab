@@ -382,7 +382,7 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
         new Thread(() -> {
             List<Emoji> emojiList = null;
             try {
-                emojiList = new EmojiInstance(ComposeActivity.this).getEmojiList(account.instance);
+                emojiList = new EmojiInstance(ComposeActivity.this).getEmojiList(account.instance, account.token);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -762,7 +762,7 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
                 if (emojis == null || !emojis.containsKey(instance)) {
                     new Thread(() -> {
                         try {
-                            emojis.put(instance, new EmojiInstance(ComposeActivity.this).getEmojiList(instance));
+                            emojis.put(instance, new EmojiInstance(ComposeActivity.this).getEmojiList(instance, token));
                         } catch (DBException e) {
                             e.printStackTrace();
                         }

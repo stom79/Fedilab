@@ -200,18 +200,23 @@ public class EmojiInstance implements Serializable {
      * Returns the emojis for an instance
      *
      * @param instance String
+     * @param token    String
      * @return List<Emoji> - List of {@link Emoji}
      */
-    public List<Emoji> getEmojiList(String instance) throws DBException {
+    public List<Emoji> getEmojiList(String instance, String token) throws DBException {
         if (db == null) {
             throw new DBException("db is null. Wrong initialization.");
         }
+        List<Emoji> emojiList = null;
         try {
             Cursor c = db.query(Sqlite.TABLE_EMOJI_INSTANCE, null, Sqlite.COL_INSTANCE + " = '" + instance + "'", null, null, null, null, "1");
-            return cursorToEmojiList(c);
+            emojiList = cursorToEmojiList(c);
         } catch (Exception e) {
+            e.printStackTrace();
+        }
+        if (emojiList == null && token != null) {
             MastodonInstanceService mastodonInstanceService = init(instance);
-            Call<List<Emoji>> emojiCall = mastodonInstanceService.customEmoji();
+            Call<List<Emoji>> emojiCall = mastodonInstanceService.customEmoji(token);
             if (emojiCall != null) {
                 try {
                     Response<List<Emoji>> emojiResponse = emojiCall.execute();
@@ -224,6 +229,7 @@ public class EmojiInstance implements Serializable {
             }
             return null;
         }
+        return emojiList;
     }
 
     /**
@@ -247,7 +253,7 @@ public class EmojiInstance implements Serializable {
                     emojiArrayList = cursorToEmojiList(c);
                 } catch (Exception e) {
                     MastodonInstanceService mastodonInstanceService = init(instance);
-                    Call<List<Emoji>> emojiCall = mastodonInstanceService.customEmoji();
+                    Call<List<Emoji>> emojiCall = mastodonInstanceService.customEmoji(null);
                     if (emojiCall != null) {
                         try {
                             Response<List<Emoji>> emojiResponse = emojiCall.execute();

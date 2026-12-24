@@ -25,6 +25,7 @@ import app.fedilab.android.mastodon.client.entities.api.InstanceV2;
 import app.fedilab.android.mastodon.client.entities.api.Tag;
 import retrofit2.Call;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.Query;
 
 
@@ -54,5 +55,5 @@ public interface MastodonInstanceService {
     );
 
     @GET("custom_emojis")
-    Call<List<Emoji>> customEmoji();
+    Call<List<Emoji>> customEmoji(@Header("Authorization") String token);
 }

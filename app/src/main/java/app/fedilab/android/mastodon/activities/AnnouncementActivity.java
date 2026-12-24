@@ -16,6 +16,7 @@ package app.fedilab.android.mastodon.activities;
 
 
 import static app.fedilab.android.BaseMainActivity.currentInstance;
+import static app.fedilab.android.BaseMainActivity.currentToken;
 import static app.fedilab.android.BaseMainActivity.emojis;
 
 import android.content.SharedPreferences;
@@ -63,7 +64,7 @@ public class AnnouncementActivity extends BaseActivity {
         if (emojis == null || !emojis.containsKey(currentInstance)) {
             new Thread(() -> {
                 try {
-                    emojis.put(currentInstance, new EmojiInstance(AnnouncementActivity.this).getEmojiList(currentInstance));
+                    emojis.put(currentInstance, new EmojiInstance(AnnouncementActivity.this).getEmojiList(currentInstance, currentToken));
                 } catch (DBException e) {
                     e.printStackTrace();
                 }

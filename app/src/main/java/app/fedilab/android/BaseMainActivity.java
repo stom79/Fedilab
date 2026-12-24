@@ -1482,7 +1482,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                         });
 
                 //Update emoji in db for the current instance
-                new ViewModelProvider(BaseMainActivity.this).get(InstancesVM.class).getEmoji(currentInstance);
+                new ViewModelProvider(BaseMainActivity.this).get(InstancesVM.class).getEmoji(currentInstance, currentToken);
                 //Retrieve instance info
                 new ViewModelProvider(BaseMainActivity.this).get(InstancesVM.class).getInstance(currentInstance)
                         .observe(BaseMainActivity.this, instance -> {
@@ -1797,7 +1797,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                             emojis.put(currentInstance, emojiList);
                         }
                     } else {
-                        emojis.put(currentInstance, new EmojiInstance(BaseMainActivity.this).getEmojiList(BaseMainActivity.currentInstance));
+                        emojis.put(currentInstance, new EmojiInstance(BaseMainActivity.this).getEmojiList(BaseMainActivity.currentInstance, BaseMainActivity.currentToken));
                     }
                 } catch (Exception e) {
                     e.printStackTrace();
