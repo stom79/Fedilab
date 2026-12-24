@@ -51,7 +51,9 @@ import com.bumptech.glide.util.ViewPreloadSizeProvider;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import app.fedilab.android.BaseMainActivity;
 import app.fedilab.android.R;
@@ -859,7 +861,7 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                 }
             }
             boolean broughtSomething = timelineStatuses.size() > sizeBeforeInsert;
-            markGaps(fetched_statuses.statuses);
+            markGaps(fetched_statuses, fetchingMissing);
             //Do not replay an empty TOP load on every scroll event
             if (!fetchingMissing && direction == DIRECTION.TOP) {
                 topExhausted = !broughtSomething;
@@ -916,6 +918,8 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
             } else if (fetchingMissing && (gapBridged || rangeEmptyOnServer)) {
                 clearRecordedGap(fetchStatus);
             }
+            clearFetchMoreInsideServerPage(fetched_statuses);
+            mergeDoubleFetchMore();
             //For these directions, the app will display counters for new messages
             if (insertedStatus >= 0 && update != null && direction != DIRECTION.FETCH_NEW && !fetchingMissing) {
                 update.onUpdate(insertedStatus, timelineType, slug);
@@ -1248,7 +1252,14 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                     for (Status statusAlreadyPresent : timelineStatuses) {
                         //We compare the date of each status and we only add status having a date greater than the another, it is inserted at this position
                         //Pinned messages are ignored because their date can be older
-                        if (statusReceived.created_at != null && statusAlreadyPresent.created_at != null && statusReceived.created_at.compareTo(statusAlreadyPresent.created_at) > 0 && !statusAlreadyPresent.pinned) {
+                        boolean newer;
+                        if (timelineType == Timeline.TimeLineEnum.HOME && statusReceived.id != null && statusAlreadyPresent.id != null) {
+                            //Home is ordered by id
+                            newer = Helper.compareTo(statusReceived.id, statusAlreadyPresent.id) > 0;
+                        } else {
+                            newer = statusReceived.created_at != null && statusAlreadyPresent.created_at != null && statusReceived.created_at.compareTo(statusAlreadyPresent.created_at) > 0;
+                        }
+                        if (newer && !statusAlreadyPresent.pinned) {
                             //We add the status to a list of id - thus we know it is already in the timeline
                             if (!timelineStatuses.contains(statusReceived)) {
                                 timelineStatuses.add(position, statusReceived);
@@ -1668,10 +1679,11 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
         }).start();
     }
 
-    private void markGaps(List<Status> fetchedStatuses) {
-        if (timelineType != Timeline.TimeLineEnum.HOME || timelineStatuses == null || fetchedStatuses == null || statusAdapter == null) {
+    private void markGaps(Statuses fetched, boolean fetchingMissing) {
+        if (timelineType != Timeline.TimeLineEnum.HOME || timelineStatuses == null || fetched == null || fetched.statuses == null || statusAdapter == null) {
             return;
         }
+        List<Status> fetchedStatuses = fetched.statuses;
         int top = -1, bottom = -1;
         for (int position = 0; position < timelineStatuses.size(); position++) {
             if (fetchedStatuses.contains(timelineStatuses.get(position))) {
@@ -1684,11 +1696,56 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
         if (top == -1) {
             return;
         }
-        if (top > 0) {
+        //No gap next to the message the fill started from
+        boolean touchesAbove = fetchingMissing && top > 0 && fetched.requestMaxId != null && fetched.requestMaxId.equals(timelineStatuses.get(top - 1).id);
+        boolean touchesBelow = fetchingMissing && bottom < timelineStatuses.size() - 1 && fetched.requestMinId != null && fetched.requestMinId.equals(timelineStatuses.get(bottom + 1).id);
+        if (top > 0 && !touchesAbove) {
             markGapBetween(top - 1, top);
         }
-        if (bottom < timelineStatuses.size() - 1) {
+        if (bottom < timelineStatuses.size() - 1 && !touchesBelow) {
             markGapBetween(bottom, bottom + 1);
+        }
+    }
+
+    private void clearFetchMoreInsideServerPage(Statuses fetchedStatuses) {
+        if (timelineType != Timeline.TimeLineEnum.HOME || timelineStatuses == null || statusAdapter == null
+                || fetchedStatuses == null || !fetchedStatuses.fromServer || fetchedStatuses.statuses == null) {
+            return;
+        }
+        Set<String> pageIds = new HashSet<>();
+        for (Status status : fetchedStatuses.statuses) {
+            pageIds.add(status.id);
+        }
+        //No gap inside a server page
+        for (int position = 0; position < timelineStatuses.size() - 1; position++) {
+            Status upper = timelineStatuses.get(position);
+            Status lower = timelineStatuses.get(position + 1);
+            if (!pageIds.contains(upper.id) || !pageIds.contains(lower.id)) {
+                continue;
+            }
+            if (upper.isFetchMore && upper.positionFetchMore == Status.PositionFetchMore.TOP) {
+                upper.isFetchMore = false;
+                statusAdapter.notifyItemChanged(position);
+            }
+            if (lower.isFetchMore && lower.positionFetchMore == Status.PositionFetchMore.BOTTOM) {
+                lower.isFetchMore = false;
+                statusAdapter.notifyItemChanged(position + 1);
+            }
+        }
+    }
+
+    private void mergeDoubleFetchMore() {
+        if (timelineType != Timeline.TimeLineEnum.HOME || timelineStatuses == null || statusAdapter == null) {
+            return;
+        }
+        for (int position = 0; position < timelineStatuses.size() - 1; position++) {
+            Status upper = timelineStatuses.get(position);
+            Status lower = timelineStatuses.get(position + 1);
+            if (upper.isFetchMore && upper.positionFetchMore == Status.PositionFetchMore.TOP
+                    && lower.isFetchMore && lower.positionFetchMore == Status.PositionFetchMore.BOTTOM) {
+                lower.isFetchMore = false;
+                statusAdapter.notifyItemChanged(position + 1);
+            }
         }
     }
 

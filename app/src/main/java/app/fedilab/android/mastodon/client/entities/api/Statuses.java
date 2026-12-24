@@ -22,5 +22,8 @@ public class Statuses implements Serializable {
     public List<Status> statuses;
     public boolean cachePageFull = false;
     public String idBelowGap = null;
+    public boolean fromServer = false;
+    public String requestMinId = null;
+    public String requestMaxId = null;
     public int errorCode = 0;
 }

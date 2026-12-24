@@ -769,6 +769,9 @@ public class TimelinesVM extends AndroidViewModel {
                         List<Status> statusList = timelineResponse.body();
                         statuses.statuses = TimelineHelper.filterStatus(getApplication().getApplicationContext(), statusList, timelineParams.type);
                         statuses.pagination = MastodonHelper.getPagination(timelineResponse.headers());
+                        statuses.fromServer = true;
+                        statuses.requestMinId = timelineParams.minId;
+                        statuses.requestMaxId = timelineParams.maxId;
                         if (statuses.statuses != null && !statuses.statuses.isEmpty()) {
                             //Fetch More is added on filtered statuses
                             addFetchMore(statuses.statuses, timelineStatuses, timelineParams);
@@ -856,6 +859,11 @@ public class TimelinesVM extends AndroidViewModel {
                                             List<Status> filteredMissing = TimelineHelper.filterStatus(getApplication().getApplicationContext(), missing, timelineParams.type);
                                             if (filteredMissing != null && statuses.statuses != null) {
                                                 statuses.statuses.addAll(filteredMissing);
+                                                //Move Fetch More to the end
+                                                for (Status status : statuses.statuses) {
+                                                    status.isFetchMore = false;
+                                                }
+                                                addFetchMore(statuses.statuses, timelineStatuses, timelineParams);
                                             }
                                             //The page reached the cache
                                             if (below.size() > missing.size()) {
@@ -960,6 +968,10 @@ public class TimelinesVM extends AndroidViewModel {
                         for (Status status : cachePage) {
                             if (timelineStatuses.contains(status)) {
                                 reachedTimeline = true;
+                                //Gap filled
+                                if (gapFill) {
+                                    break;
+                                }
                             } else {
                                 status.cached = true;
                                 statusesDb.add(status);
@@ -996,9 +1008,9 @@ public class TimelinesVM extends AndroidViewModel {
                         }
                     }
                     if (statuses.statuses.size() > 0) {
-                        //Sort by date, min_id windows keep asc order
+                        //Sort by id like the server
                         if (timelineParams.minId == null) {
-                            Collections.sort(statuses.statuses, (status1, status2) -> status2.created_at.compareTo(status1.created_at));
+                            Collections.sort(statuses.statuses, (status1, status2) -> Helper.compareTo(status2.id, status1.id));
                         }
                         addFetchMore(statuses.statuses, timelineStatuses, timelineParams);
                         statuses.pagination = new Pagination();
