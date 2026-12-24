@@ -250,6 +250,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
     Fragment currentFragment;
     private AppBarConfiguration mAppBarConfiguration;
     private ActivityMainBinding binding;
+    private boolean launchedOverTask;
     private final BroadcastReceiver broadcast_error_message = new BroadcastReceiver() {
         @Override
         public void onReceive(android.content.Context context, Intent intent) {
@@ -1213,6 +1214,11 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
             currentToken = prefs.getString(PREF_USER_TOKEN, currentToken);
         }
         super.onCreate(savedInstanceState);
+        if (!isTaskRoot() && getIntent() != null && Intent.ACTION_MAIN.equals(getIntent().getAction()) && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            launchedOverTask = true;
+            finish();
+            return;
+        }
         if (savedInstanceState != null) {
             savedViewPagerPosition = savedInstanceState.getInt(Helper.ARG_SAVED_SCROLL_POSITION, -1);
         }
@@ -2336,7 +2342,10 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
 
     @Override
     protected void onDestroy() {
-
+        if (launchedOverTask) {
+            super.onDestroy();
+            return;
+        }
         try {
             unregisterReceiver(broadcast_data);
             unregisterReceiver(broadcast_error_message);
