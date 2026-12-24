@@ -1114,6 +1114,16 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
                 Runnable myRunnable = () -> {
                     if (canBeSent(statusDraft) == -1) {
                         Toasty.warning(ComposeActivity.this, getString(R.string.toot_error_no_media_description), Toasty.LENGTH_SHORT).show();
+                    } else if (canBeSent(statusDraft) == -3) {
+                        MaterialAlertDialogBuilder materialAlertDialogBuilder = new MaterialAlertDialogBuilder(this);
+                        materialAlertDialogBuilder.setMessage(R.string.toot_error_no_recipient);
+                        materialAlertDialogBuilder.setPositiveButton(R.string.send_anyway, (dialog, id) -> {
+                            sendMessage(true, scheduledDate);
+                            dialog.dismiss();
+                        });
+                        materialAlertDialogBuilder.setNegativeButton(R.string.cancel, (dialog, id) -> dialog.cancel());
+                        AlertDialog alert = materialAlertDialogBuilder.create();
+                        alert.show();
                     } else if (canBeSent(statusDraft) == -2) {
                         MaterialAlertDialogBuilder materialAlertDialogBuilder = new MaterialAlertDialogBuilder(this);
                         materialAlertDialogBuilder.setMessage(R.string.toot_error_no_media_description);
@@ -1338,6 +1348,18 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
     private int canBeSent(StatusDraft statusDraft) {
         if (statusDraft == null) {
             return 0;
+        }
+        //All mentions removed from a direct reply
+        if (statusDraft.statusDraftList != null && !statusDraft.statusDraftList.isEmpty()) {
+            Status firstStatus = statusDraft.statusDraftList.get(0);
+            if (firstStatus != null && firstStatus.in_reply_to_id != null && firstStatus.mentions != null && !firstStatus.mentions.isEmpty()) {
+                for (Status status : statusDraft.statusDraftList) {
+                    if (status != null && status.visibility.equalsIgnoreCase("direct") && status.text != null
+                            && !status.text.trim().isEmpty() && !Helper.mentionPatternALL.matcher(status.text).find()) {
+                        return -3;
+                    }
+                }
+            }
         }
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(this);
         boolean checkAlt = sharedpreferences.getBoolean(getString(R.string.SET_MANDATORY_ALT_TEXT), true);

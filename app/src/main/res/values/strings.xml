@@ -2398,6 +2398,7 @@
     <string name="set_alt_text_mandatory_warn">Warn only</string>
     <string name="set_alt_text_mandatory_description_warn">If there are missing media a dialog will be displayed with the ability to send the message without media description</string>
     <string name="send_anyway">Send anyway</string>
+    <string name="toot_error_no_recipient">No one is mentioned, nobody will see your reply</string>
     <string name="set_language_check">Check language when posting</string>
     <string name="set_language_check_description">Detect text language and warn if it doesn\'t match the selected language</string>
     <string name="language_mismatch">Language mismatch: detected %1$s but you selected %2$s</string>
