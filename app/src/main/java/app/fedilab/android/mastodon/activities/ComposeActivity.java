@@ -1000,6 +1000,7 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
         status.visibility = statusList.get(position - 1).visibility;
         if (initialContent != null) {
             status.text = initialContent;
+            status.cursorPosition = initialContent.length();
         }
         final SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(ComposeActivity.this);
         boolean unlistedReplies = sharedpreferences.getBoolean(getString(R.string.SET_UNLISTED_REPLIES), true);
