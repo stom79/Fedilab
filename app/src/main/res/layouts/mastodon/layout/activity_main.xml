@@ -32,7 +32,8 @@
             android:id="@+id/appBar"
             app:liftOnScroll="false"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            app:layout_behavior="app.fedilab.android.mastodon.helper.ReverseAppBarLayoutBehavior">
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"

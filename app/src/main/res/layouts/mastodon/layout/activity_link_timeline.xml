@@ -22,7 +22,8 @@
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        app:layout_behavior="app.fedilab.android.mastodon.helper.ReverseAppBarLayoutBehavior">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
