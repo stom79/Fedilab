@@ -1532,6 +1532,7 @@
     <string name="account_in_memoriam">追悼</string>
     <string name="invalid_handle">ハンドルが利用できません</string>
     <string name="set_new_action_icons">新たなアクションアイコン</string>
-    <string name="set_new_action_icons_description">いいねがハートマークを使い、返信、ブーストとブックマークには新たなアイコンを使います</string>
+    <string name="set_new_action_icons_description">新しい返信、ブースト、お気に入りとブックマークのアイコンを使う</string>
     <string name="kw_new_action_icons">アイコン、ハート、スター、いいね、お気に入り、リプライ、ブースト、ブックマーク</string>
+    <string name="set_like_heart">ハートの「いいね」</string>
 </resources>
