@@ -31,7 +31,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import app.fedilab.android.BaseMainActivity;
 import app.fedilab.android.R;
@@ -452,10 +451,10 @@ public class StatusesVM extends AndroidViewModel {
                             TimelineHelper.filterStatus(getApplication().getApplicationContext(), context.descendants, Timeline.TimeLineEnum.CONTEXT);
                             TimelineHelper.filterStatus(getApplication().getApplicationContext(), context.ancestors, Timeline.TimeLineEnum.CONTEXT);
                             //Remote replies fetched by the server (Mastodon 4.5+)
-                            String asyncRefresh = contextResponse.headers().get("Mastodon-Async-Refresh");
+                            String asyncRefresh = contextResponse.headers().get(Helper.HEADER_ASYNC_REFRESH);
                             if (asyncRefresh != null) {
-                                Matcher idMatcher = Pattern.compile("id=\"([^\"]+)\"").matcher(asyncRefresh);
-                                Matcher retryMatcher = Pattern.compile("retry=(\\d+)").matcher(asyncRefresh);
+                                Matcher idMatcher = Helper.asyncRefreshIdPattern.matcher(asyncRefresh);
+                                Matcher retryMatcher = Helper.asyncRefreshRetryPattern.matcher(asyncRefresh);
                                 if (idMatcher.find()) {
                                     context.asyncRefreshId = idMatcher.group(1);
                                     context.asyncRefreshRetry = retryMatcher.find() ? Integer.parseInt(retryMatcher.group(1)) : 3;

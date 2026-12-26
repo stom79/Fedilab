@@ -51,6 +51,8 @@ public class Notification {
     public List<Notification> relatedNotifications;
     public String group_key;
     public transient boolean isFetchMore;
+    public transient Status thread;
+    public transient int threadReplies;
 
     /**
      * Serialized a list of Notification class

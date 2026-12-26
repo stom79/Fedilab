@@ -38,6 +38,10 @@
                         android:icon="@drawable/ic_baseline_tag_24"
                         android:title="@string/followed_tags" />
                     <item
+                        android:id="@+id/nav_followed_threads"
+                        android:icon="@drawable/ic_baseline_notifications_active_24"
+                        android:title="@string/followed_threads" />
+                    <item
                         android:id="@+id/nav_collections"
                         android:icon="@drawable/ic_baseline_people_alt_24"
                         android:title="@string/action_collections" />

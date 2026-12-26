@@ -44,6 +44,7 @@ import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.PushHelper;
 import app.fedilab.android.mastodon.helper.settings.TimePreference;
 import app.fedilab.android.mastodon.helper.settings.TimePreferenceDialogFragment;
+import app.fedilab.android.mastodon.jobs.FollowedThreadsWorker;
 import es.dmoral.toasty.Toasty;
 
 
@@ -76,7 +77,7 @@ public class FragmentNotificationsSettings extends PreferenceFragmentCompat impl
             R.string.SET_NOTIF_FOLLOW, R.string.SET_NOTIF_MENTION, R.string.SET_NOTIF_FAVOURITE,
             R.string.SET_NOTIF_SHARE, R.string.SET_NOTIF_POLL, R.string.SET_NOTIF_STATUS,
             R.string.SET_NOTIF_UPDATE, R.string.SET_NOTIF_ADMIN_SIGNUP, R.string.SET_NOTIF_ADMIN_REPORT,
-            R.string.SET_NOTIF_COLLECTION, R.string.SET_NOTIF_QUOTE};
+            R.string.SET_NOTIF_COLLECTION, R.string.SET_NOTIF_QUOTE, R.string.SET_NOTIF_THREAD};
 
     private void createPref() {
 
@@ -119,6 +120,10 @@ public class FragmentNotificationsSettings extends PreferenceFragmentCompat impl
         ListPreference SET_NOTIFICATION_ACTION = findPreference(getString(R.string.SET_NOTIFICATION_ACTION));
         if (SET_NOTIFICATION_ACTION != null) {
             SET_NOTIFICATION_ACTION.getContext().setTheme(Helper.dialogStyle());
+        }
+        ListPreference SET_FOLLOWED_THREADS_DELAY_VALUE = findPreference(getString(R.string.SET_FOLLOWED_THREADS_DELAY_VALUE));
+        if (SET_FOLLOWED_THREADS_DELAY_VALUE != null) {
+            SET_FOLLOWED_THREADS_DELAY_VALUE.getContext().setTheme(Helper.dialogStyle());
         }
         //---------
 
@@ -283,6 +288,10 @@ public class FragmentNotificationsSettings extends PreferenceFragmentCompat impl
             if (key.compareToIgnoreCase(getString(R.string.SET_NOTIFICATION_DELAY_VALUE)) == 0) {
                 createPref();
                 PushHelper.setRepeat(requireActivity());
+            }
+
+            if (key.compareToIgnoreCase(getString(R.string.SET_FOLLOWED_THREADS_DELAY_VALUE)) == 0) {
+                FollowedThreadsWorker.setRepeat(requireActivity().getApplicationContext());
             }
 
             if (key.compareToIgnoreCase(getString(R.string.SET_PUSH_DISTRIBUTOR)) == 0) {

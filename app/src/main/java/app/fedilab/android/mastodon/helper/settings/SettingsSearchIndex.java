@@ -204,6 +204,8 @@ public class SettingsSearchIndex {
         list.add(new SettingsSearchEntry(R.string.set_notif_update, R.string.kw_notif_update, catNotifications, navNotifications, "SET_NOTIF_UPDATE"));
         list.add(new SettingsSearchEntry(R.string.set_notif_user_sign_up, R.string.kw_notif_signup, catNotifications, navNotifications, "SET_NOTIF_ADMIN_SIGNUP"));
         list.add(new SettingsSearchEntry(R.string.set_notif_admin_report, R.string.kw_notif_report, catNotifications, navNotifications, "SET_NOTIF_ADMIN_REPORT"));
+        list.add(new SettingsSearchEntry(R.string.set_notif_thread, R.string.kw_followed_threads, catNotifications, navNotifications, "SET_NOTIF_THREAD"));
+        list.add(new SettingsSearchEntry(R.string.set_followed_threads_delay, R.string.kw_followed_threads, catNotifications, navNotifications, "SET_FOLLOWED_THREADS_DELAY_VALUE"));
         list.add(new SettingsSearchEntry(R.string.set_notif_silent, R.string.kw_silent_notif, catNotifications, navNotifications, "SET_NOTIF_SILENT"));
         list.add(new SettingsSearchEntry(R.string.set_led_colour, R.string.kw_led_colour, catNotifications, navNotifications, "SET_LED_COLOUR_VAL_N"));
         list.add(new SettingsSearchEntry(R.string.set_enable_time_slot, R.string.kw_time_slot, catNotifications, navNotifications, "SET_ENABLE_TIME_SLOT"));

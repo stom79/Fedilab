@@ -24,7 +24,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class Sqlite extends SQLiteOpenHelper {
 
 
-    public static final int DB_VERSION = 19;
+    public static final int DB_VERSION = 20;
     public static final String DB_NAME = "fedilab_db";
 
     //Table of owned accounts
@@ -131,6 +131,16 @@ public class Sqlite extends SQLiteOpenHelper {
     public static final String TABLE_SEEN_COMMENTS = "SEEN_COMMENTS";
     public static final String COL_CONTEXT_STATUS_ID = "CONTEXT_STATUS_ID";
     public static final String COL_DESCENDANT_IDS = "DESCENDANT_IDS";
+
+    //Followed conversations
+    public static final String TABLE_FOLLOWED_THREADS = "FOLLOWED_THREADS";
+    public static final String COL_URI = "URI";
+    public static final String COL_REPLY_URIS = "REPLY_URIS";
+    public static final String COL_REPLIES_COUNT = "REPLIES_COUNT";
+    public static final String COL_UNREAD_COUNT = "UNREAD_COUNT";
+    public static final String COL_EXPIRES_AT = "EXPIRES_AT";
+    public static final String COL_DURATION = "DURATION";
+    public static final String COL_RENEW = "RENEW";
 
 
     private static final String CREATE_TABLE_USER_ACCOUNT = "CREATE TABLE " + TABLE_USER_ACCOUNT + " ("
@@ -306,6 +316,20 @@ public class Sqlite extends SQLiteOpenHelper {
             + COL_CONTEXT_STATUS_ID + " TEXT NOT NULL, "
             + COL_DESCENDANT_IDS + " TEXT NOT NULL)";
 
+    private static final String CREATE_TABLE_FOLLOWED_THREADS = "CREATE TABLE IF NOT EXISTS " + TABLE_FOLLOWED_THREADS + " ("
+            + COL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+            + COL_INSTANCE + " TEXT NOT NULL, "
+            + COL_USER_ID + " TEXT NOT NULL, "
+            + COL_URI + " TEXT NOT NULL, "
+            + COL_STATUS + " TEXT NOT NULL, "
+            + COL_REPLY_URIS + " TEXT, "
+            + COL_REPLIES_COUNT + " INTEGER NOT NULL DEFAULT 0, "
+            + COL_UNREAD_COUNT + " INTEGER NOT NULL DEFAULT 0, "
+            + COL_CREATED_AT + " INTEGER NOT NULL, "
+            + COL_EXPIRES_AT + " INTEGER NOT NULL DEFAULT 0, "
+            + COL_DURATION + " INTEGER NOT NULL DEFAULT 0, "
+            + COL_RENEW + " INTEGER NOT NULL DEFAULT 0)";
+
 
     public Sqlite(Context context, String name, SQLiteDatabase.CursorFactory factory, int version) {
         super(context, name, factory, version);
@@ -342,6 +366,7 @@ public class Sqlite extends SQLiteOpenHelper {
         db.execSQL(CREATE_TABLE_INTENT);
         db.execSQL(CREATE_TABLE_SEEN_COMMENTS);
         db.execSQL(CREATE_TABLE_LABELED_ACCOUNTS);
+        db.execSQL(CREATE_TABLE_FOLLOWED_THREADS);
     }
 
     @Override
@@ -392,6 +417,8 @@ public class Sqlite extends SQLiteOpenHelper {
                 }
             case 18:
                 db.execSQL(CREATE_TABLE_LABELED_ACCOUNTS);
+            case 19:
+                db.execSQL(CREATE_TABLE_FOLLOWED_THREADS);
             default:
                 break;
         }

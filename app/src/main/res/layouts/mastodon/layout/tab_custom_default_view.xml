@@ -27,6 +27,7 @@
         android:gravity="top|end"
         android:paddingLeft="2dp"
         android:paddingRight="2dp"
+        android:textColor="?colorOnPrimary"
         android:textSize="12sp"
         android:visibility="gone"
         app:layout_constraintStart_toEndOf="@+id/icon"

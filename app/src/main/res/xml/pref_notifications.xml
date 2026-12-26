@@ -136,6 +136,12 @@
             app:key="@string/SET_NOTIF_COLLECTION"
             app:singleLineTitle="false"
             app:title="@string/set_notif_collection" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="@string/SET_NOTIF_THREAD"
+            app:singleLineTitle="false"
+            app:title="@string/set_notif_thread" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -228,6 +234,20 @@
             app:title="@string/notifications_are"
             app:useSimpleSummaryProvider="true" />
     </app.fedilab.android.mastodon.helper.settings.LongSummaryPreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/followed_threads">
+        <ListPreference
+            app:defaultValue="60"
+            app:dialogTitle="@string/set_followed_threads_delay"
+            app:entries="@array/set_followed_threads_delay_values"
+            app:entryValues="@array/SET_FOLLOWED_THREADS_DELAY_VALUES"
+            app:iconSpaceReserved="false"
+            app:key="@string/SET_FOLLOWED_THREADS_DELAY_VALUE"
+            app:summary="@string/set_followed_threads_delay_summary"
+            app:title="@string/set_followed_threads_delay" />
+    </PreferenceCategory>
 
     <PreferenceCategory
         app:iconSpaceReserved="false"

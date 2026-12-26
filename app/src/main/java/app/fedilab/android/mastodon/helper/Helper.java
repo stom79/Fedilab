@@ -318,6 +318,8 @@ public class Helper {
     public static final String ARG_COLLECTION_ACCOUNT_ID = "ARG_COLLECTION_ACCOUNT_ID";
     public static final String ARG_OWN_COLLECTIONS = "ARG_OWN_COLLECTIONS";
     public static final String ARG_COLLECTION_ID = "ARG_COLLECTION_ID";
+    public static final String ARG_FOLLOWED_THREAD_ID = "ARG_FOLLOWED_THREAD_ID";
+    public static final String ARG_FOLLOWED_THREADS = "ARG_FOLLOWED_THREADS";
     public static final String ARG_SAVED_MAX_ID = "ARG_SAVED_MAX_ID";
     public static final String ARG_SAVED_MIN_ID = "ARG_SAVED_MIN_ID";
     public static final String ARG_SAVED_SCROLL_POSITION = "ARG_SAVED_SCROLL_POSITION";
@@ -325,6 +327,8 @@ public class Helper {
 
     public static final String WORKER_REFRESH_NOTIFICATION = "WORKER_REFRESH_NOTIFICATION";
     public static final String WORKER_REFRESH_HOME = "WORKER_REFRESH_HOME";
+    public static final String WORKER_FOLLOWED_THREADS = "WORKER_FOLLOWED_THREADS_";
+    public static final String WORKER_FOLLOWED_THREADS_NOW = "WORKER_FOLLOWED_THREADS_NOW_";
     public static final String WORKER_SCHEDULED_STATUSES = "WORKER_SCHEDULED_STATUSES";
     public static final String WORKER_SCHEDULED_THREAD = "WORKER_SCHEDULED_THREAD_";
     public static final String WORKER_SCHEDULED_BOOST = "WORKER_SCHEDULED_BOOST_";
@@ -359,6 +363,8 @@ public class Helper {
 
     public static final String SET_SECURITY_PROVIDER = "SET_SECURITY_PROVIDER";
 
+    public static final String NOTIFICATION_THREAD_REPLY = "thread_reply";
+    public static final String HEADER_ASYNC_REFRESH = "Mastodon-Async-Refresh";
     public static final int NOTIFICATION_INTENT = 1;
     public static final int OPEN_NOTIFICATION = 2;
     public static final int OPEN_WITH_ANOTHER_ACCOUNT = 3;
@@ -409,6 +415,8 @@ public class Helper {
     public static final Pattern nitterIDPattern = Pattern.compile("/status/(\\d+)");
     public static final Pattern emailPattern = Pattern.compile("(\\s+[\\w_.-]+@[a-zA-Z0-9][a-zA-Z0-9.-]{1,61}[a-zA-Z0-9](?:\\.[a-zA-Z]{2,})+)");
     public static final Pattern statusIdInUrl = Pattern.compile("statuses/(\\w+)");
+    public static final Pattern asyncRefreshIdPattern = Pattern.compile("id=\"([^\"]+)\"");
+    public static final Pattern asyncRefreshRetryPattern = Pattern.compile("retry=(\\d+)");
 
     /*public static final Pattern urlPattern = Pattern.compile(
             "(?i)\\b((?:[a-z][\\w-]+:(?:/{1,3}|[a-z0-9%])|www\\d{0,3}[.]|[a-z0-9.\\-]+[.][a-z]{2,10}/)(?:[^\\s()<>]+|\\(([^\\s()<>]+|(\\([^\\s()<>]+\\)))*\\))+(?:\\(([^\\s()<>]+|(\\([^\\s()<>]+\\)))*\\)|[^\\s`!()\\[\\]{};:'\".,<>?«»“”‘’]))",
@@ -1765,7 +1773,10 @@ public class Helper {
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
         int requestCode = (int) System.currentTimeMillis();
         PendingIntent pIntent;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+        if (notifType == NotifType.THREAD) {
+            requestCode = (account.user_id + account.instance + intent.getStringExtra(ARG_FOLLOWED_THREAD_ID)).hashCode();
+            pIntent = PendingIntent.getActivity(context, requestCode, intent, getThreadIntentFlags());
+        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             pIntent = PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
         } else {
             pIntent = PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_ONE_SHOT);
@@ -1821,6 +1832,10 @@ public class Helper {
                 channelId = "channel_collection";
                 channelTitle = context.getString(R.string.action_collections);
             }
+            case THREAD -> {
+                channelId = "channel_thread";
+                channelTitle = context.getString(R.string.followed_threads);
+            }
             default -> {
                 channelId = "channel_boost";
                 channelTitle = context.getString(R.string.channel_notif_boost);
@@ -1835,6 +1850,13 @@ public class Helper {
         }*/
         String groupKey = account.mastodon_account != null ? account.mastodon_account.username + "@" + account.instance : "@" + account.instance;
         String accountName = account.mastodon_account != null ? String.format("@%s@%s", account.mastodon_account.username, account.instance) : "@" + account.instance;
+        PendingIntent summaryIntent = pIntent;
+        if (notifType == NotifType.THREAD) {
+            groupKey += "_threads";
+            Intent intentThreads = new Intent(intent);
+            intentThreads.putExtra(ARG_FOLLOWED_THREADS, true);
+            summaryIntent = PendingIntent.getActivity(context, groupKey.hashCode(), intentThreads, getThreadIntentFlags());
+        }
         notificationBuilder.setGroup(groupKey)
                 .setContentIntent(pIntent)
                 .setAutoCancel(true)
@@ -1894,7 +1916,7 @@ public class Helper {
         Notification summaryNotification = new NotificationCompat.Builder(context, channelId)
                 .setContentTitle(title)
                 .setContentText(channelTitle)
-                .setContentIntent(pIntent)
+                .setContentIntent(summaryIntent)
                 .setLargeIcon(icon)
                 .setSmallIcon(getNotificationIcon(context))
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
@@ -1908,6 +1930,13 @@ public class Helper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             notificationManager.notify(groupKey.hashCode(), summaryNotification);
         }
+    }
+
+    private static int getThreadIntentFlags() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            return PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
+        }
+        return PendingIntent.FLAG_UPDATE_CURRENT;
     }
 
     public static String dateDiffFull(Date dateToot) {
@@ -2444,7 +2473,8 @@ public class Helper {
         STORE,
         TOOT,
         QUOTE,
-        COLLECTION
+        COLLECTION,
+        THREAD
     }
 
     public interface OnAttachmentCopied {

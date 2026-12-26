@@ -50,7 +50,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.BaseColumns;
 import android.text.Editable;
-import android.graphics.Typeface;
 import android.text.Html;
 import android.text.TextWatcher;
 import android.util.Patterns;
@@ -142,6 +141,7 @@ import app.fedilab.android.activities.AboutActivity;
 import app.fedilab.android.activities.LoginActivity;
 import app.fedilab.android.activities.MainActivity;
 import app.fedilab.android.databinding.ActivityMainBinding;
+import app.fedilab.android.databinding.MenuCounterBinding;
 import app.fedilab.android.databinding.NavHeaderMainBinding;
 import app.fedilab.android.databinding.PopupFilterTimelineBinding;
 import app.fedilab.android.mastodon.activities.ActionActivity;
@@ -158,6 +158,7 @@ import app.fedilab.android.mastodon.activities.DraftActivity;
 import app.fedilab.android.mastodon.activities.FilterActivity;
 import app.fedilab.android.mastodon.activities.FollowRequestActivity;
 import app.fedilab.android.mastodon.activities.FollowedTagActivity;
+import app.fedilab.android.mastodon.activities.FollowedThreadActivity;
 import app.fedilab.android.mastodon.activities.HolosDiscoverActivity;
 import app.fedilab.android.mastodon.activities.InstanceActivity;
 import app.fedilab.android.mastodon.activities.MastodonListActivity;
@@ -184,6 +185,7 @@ import app.fedilab.android.mastodon.client.entities.app.Account;
 import app.fedilab.android.mastodon.client.entities.app.BaseAccount;
 import app.fedilab.android.mastodon.client.entities.app.BottomMenu;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
+import app.fedilab.android.mastodon.client.entities.app.FollowedThread;
 import app.fedilab.android.mastodon.client.entities.app.LabeledAccounts;
 import app.fedilab.android.mastodon.client.entities.app.MutedAccounts;
 import app.fedilab.android.mastodon.client.entities.app.Pinned;
@@ -198,6 +200,7 @@ import app.fedilab.android.mastodon.helper.CrossActionHelper;
 import app.fedilab.android.mastodon.helper.AlternativeHostsHelper;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.jobs.FetchHomeWorker;
+import app.fedilab.android.mastodon.jobs.FollowedThreadsWorker;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.helper.PinnedTimelineHelper;
 import app.fedilab.android.mastodon.helper.PushHelper;
@@ -421,6 +424,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 } catch (NumberFormatException ignored) {
                 }
                 FetchHomeWorker.scheduleIfEnabled(activity, Helper.getCurrentAccount(activity));
+                FollowedThreadsWorker.scheduleIfNeeded(activity, Helper.getCurrentAccount(activity));
                 AlternativeHostsHelper.updateIfNeeded(activity);
                 new StatusCache(activity).deleteForAllAccountAfter(retentionDays);
                 new TimelineCacheLogs(activity).deleteForAllAccountAfter(retentionDays);
@@ -727,6 +731,11 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
      * @param intent - Intent intent that will be cancelled
      */
     private static void openNotifications(Activity activity, Intent intent) {
+        if (intent != null && intent.getBooleanExtra(Helper.ARG_FOLLOWED_THREADS, false)) {
+            activity.startActivity(new Intent(activity, FollowedThreadActivity.class));
+            intent.removeExtra(Helper.INTENT_ACTION);
+            return;
+        }
         if (intent != null && intent.getExtras() != null) {
             Bundle args = intent.getExtras();
             long bundleId = args.getLong(Helper.ARG_INTENT_ID, -1);
@@ -1376,6 +1385,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 if (api == Account.API.MISSKEY) {
                     binding.navView.getMenu().findItem(R.id.nav_filter).setVisible(false);
                     binding.navView.getMenu().findItem(R.id.nav_followed_tags).setVisible(false);
+                    binding.navView.getMenu().findItem(R.id.nav_followed_threads).setVisible(false);
                     binding.navView.getMenu().findItem(R.id.nav_collections).setVisible(false);
                     binding.navView.getMenu().findItem(R.id.nav_announcements).setVisible(false);
                     binding.navView.getMenu().findItem(R.id.nav_trends).setVisible(false);
@@ -1437,7 +1447,10 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 regex_public = sharedpreferences.getString(getString(R.string.SET_FILTER_REGEX_PUBLIC) + currentUserID + currentInstance, null);
                 show_art_nsfw = sharedpreferences.getBoolean(getString(R.string.SET_ART_WITH_NSFW) + currentUserID + currentInstance, false);
 
-                binding.profilePicture.setOnClickListener(v -> binding.drawerLayout.openDrawer(GravityCompat.START));
+                binding.profilePicture.setOnClickListener(v -> {
+                    countFollowedThreads();
+                    binding.drawerLayout.openDrawer(GravityCompat.START);
+                });
                 Helper.loadPP(BaseMainActivity.this, binding.profilePicture, Helper.getCurrentAccount(BaseMainActivity.this));
                 headerMainBinding.accountAcc.setText(String.format("%s@%s", Helper.getCurrentAccount(BaseMainActivity.this).mastodon_account.username, Helper.getCurrentAccount(BaseMainActivity.this).instance));
                 if (Helper.getCurrentAccount(BaseMainActivity.this).mastodon_account.display_name == null || Helper.getCurrentAccount(BaseMainActivity.this).mastodon_account.display_name.isEmpty()) {
@@ -1595,6 +1608,9 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 startActivity(intent);
             } else if (id == R.id.nav_followed_tags) {
                 Intent intent = new Intent(this, FollowedTagActivity.class);
+                startActivity(intent);
+            } else if (id == R.id.nav_followed_threads) {
+                Intent intent = new Intent(this, FollowedThreadActivity.class);
                 startActivity(intent);
             } else if (id == R.id.nav_collections) {
                 Intent intent = new Intent(this, CollectionsActivity.class);
@@ -1872,6 +1888,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
             fetchUnreadConversations();
         }
         fetchAnnouncements();
+        countFollowedThreads();
         if (!anrReportChecked) {
             anrReportChecked = true;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && sharedpreferences.getBoolean(getString(R.string.SET_SEND_CRASH_REPORTS), false)) {
@@ -2271,6 +2288,39 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
         setCounterToTab(slug, count);
     }
 
+    private void setMenuCounter(int itemId, int count) {
+        MenuItem menuItem = binding.navView.getMenu().findItem(itemId);
+        if (menuItem == null) {
+            return;
+        }
+        if (count > 0) {
+            MenuCounterBinding menuCounterBinding = MenuCounterBinding.inflate(getLayoutInflater());
+            menuCounterBinding.counter.setText(String.valueOf(count));
+            menuItem.setActionView(menuCounterBinding.getRoot());
+        } else {
+            menuItem.setActionView(null);
+        }
+    }
+
+    private void countFollowedThreads() {
+        BaseAccount account = Helper.getCurrentAccount(BaseMainActivity.this);
+        if (account == null || api == Account.API.MISSKEY) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                int unreadCount = 0;
+                for (FollowedThread followedThread : new FollowedThread(BaseMainActivity.this).getThreads(account, false)) {
+                    unreadCount += followedThread.unread_count;
+                }
+                int finalUnreadCount = unreadCount;
+                runOnUiThread(() -> setMenuCounter(R.id.nav_followed_threads, finalUnreadCount));
+            } catch (DBException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
     private void fetchAnnouncements() {
         if (api == Account.API.MISSKEY) {
             return;
@@ -2287,20 +2337,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                             unreadCount++;
                         }
                     }
-                    MenuItem announcementItem = binding.navView.getMenu().findItem(R.id.nav_announcements);
-                    if (announcementItem != null) {
-                        if (unreadCount > 0) {
-                            TextView badge = new TextView(BaseMainActivity.this);
-                            badge.setText(String.valueOf(unreadCount));
-                            badge.setTextSize(12);
-                            badge.setGravity(Gravity.CENTER);
-                            badge.setTypeface(null, Typeface.BOLD);
-                            badge.setTextColor(ThemeHelper.getAttColor(BaseMainActivity.this, com.google.android.material.R.attr.colorPrimary));
-                            announcementItem.setActionView(badge);
-                        } else {
-                            announcementItem.setActionView(null);
-                        }
-                    }
+                    setMenuCounter(R.id.nav_announcements, unreadCount);
                     boolean popupEnabled = sharedpreferences.getBoolean(getString(R.string.SET_ANNOUNCEMENT_POPUP), false);
                     if (popupEnabled && !announcements.isEmpty()) {
                         Announcement latest = announcements.get(0);

@@ -1411,6 +1411,16 @@
     <string name="SET_NOTIF_ADMIN_REPORT" translatable="false">SET_NOTIF_ADMIN_REPORT</string>
     <string name="SET_NOTIF_COLLECTION" translatable="false">SET_NOTIF_COLLECTION</string>
     <string name="SET_NOTIF_QUOTE" translatable="false">SET_NOTIF_QUOTE</string>
+    <string name="SET_NOTIF_THREAD" translatable="false">SET_NOTIF_THREAD</string>
+    <string name="SET_FOLLOWED_THREADS_DELAY_VALUE" translatable="false">SET_FOLLOWED_THREADS_DELAY_VALUE</string>
+    <string-array name="SET_FOLLOWED_THREADS_DELAY_VALUES" translatable="false">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>360</item>
+        <item>720</item>
+        <item>1440</item>
+    </string-array>
     <string name="SET_FONT_SCALE" translatable="false">SET_FONT_SCALE</string>
     <string name="SET_MAX_INDENTATION" translatable="false">SET_MAX_INDENTATION</string>
     <string name="SET_FONT_SCALE_INT" translatable="false">SET_FONT_SCALE_INT</string>
@@ -2756,4 +2766,32 @@
     <string name="new_replies_loaded">New replies loaded</string>
     <string name="account_in_memoriam">In Memoriam</string>
     <string name="invalid_handle">Handle unavailable</string>
+    <string name="followed_threads">Followed conversations</string>
+    <string name="followed_threads_empty">You don\'t follow any conversations!</string>
+    <string name="follow_thread">Follow the conversation</string>
+    <string name="followed_thread">Conversation followed</string>
+    <string name="followed_thread_until">Followed until %1$s</string>
+    <string name="follow_thread_12_hours">12 hours</string>
+    <string name="follow_thread_no_limit">No time limit</string>
+    <string name="follow_thread_renew">Extend when there are new replies</string>
+    <string name="followed_thread_renew">Auto-extend</string>
+    <string name="followed_thread_disable_renew">Disable auto-extend</string>
+    <string name="followed_thread_time_left">%1$s left</string>
+    <string name="notif_thread_reply">replied in a conversation you follow</string>
+    <plurals name="notif_thread_replies">
+        <item quantity="one">%d new reply in a conversation you follow</item>
+        <item quantity="other">%d new replies in a conversation you follow</item>
+    </plurals>
+    <string name="set_notif_thread">Notify for new replies in followed conversations</string>
+    <string name="set_followed_threads_delay">Check followed conversations every</string>
+    <string name="set_followed_threads_delay_summary">%1$s, more often for short durations</string>
+    <string-array name="set_followed_threads_delay_values">
+        <item>15 minutes</item>
+        <item>30 minutes</item>
+        <item>1 hour</item>
+        <item>6 hours</item>
+        <item>12 hours</item>
+        <item>24 hours</item>
+    </string-array>
+    <string name="kw_followed_threads">conversation, thread, follow, replies, frequency</string>
 </resources>

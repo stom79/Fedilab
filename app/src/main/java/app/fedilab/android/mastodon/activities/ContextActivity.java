@@ -39,10 +39,12 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -50,13 +52,19 @@ import app.fedilab.android.BaseMainActivity;
 import app.fedilab.android.R;
 import app.fedilab.android.activities.MainActivity;
 import app.fedilab.android.databinding.ActivityConversationBinding;
+import app.fedilab.android.databinding.PopupFollowThreadBinding;
 import app.fedilab.android.mastodon.client.entities.api.Status;
+import app.fedilab.android.mastodon.client.entities.app.Account;
+import app.fedilab.android.mastodon.client.entities.app.BaseAccount;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
+import app.fedilab.android.mastodon.client.entities.app.FollowedThread;
 import app.fedilab.android.mastodon.client.entities.app.StatusCache;
 import app.fedilab.android.mastodon.client.entities.app.StatusDraft;
 import app.fedilab.android.mastodon.exception.DBException;
+import app.fedilab.android.mastodon.helper.CrossActionHelper;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
+import app.fedilab.android.mastodon.jobs.FollowedThreadsWorker;
 import app.fedilab.android.mastodon.ui.drawer.StatusAdapter;
 import app.fedilab.android.mastodon.ui.fragment.timeline.FragmentMastodonContext;
 import app.fedilab.android.mastodon.viewmodel.mastodon.StatusesVM;
@@ -69,6 +77,7 @@ public class ContextActivity extends BaseActivity implements FragmentMastodonCon
     public static Resources.Theme theme;
     Fragment currentFragment;
     private Status firstMessage;
+    private FollowedThread followedThread;
     private String remote_instance;
     private Status focusedStatus;
     private String focusedStatusURI;
@@ -249,6 +258,16 @@ public class ContextActivity extends BaseActivity implements FragmentMastodonCon
         } else {
             itemDisplayCW.setIcon(R.drawable.ic_outline_remove_red_eye_24);
         }
+        MenuItem itemFollowThread = menu.findItem(R.id.action_follow_thread);
+        BaseAccount currentAccount = Helper.getCurrentAccount(ContextActivity.this);
+        itemFollowThread.setVisible(firstMessage != null && firstMessage.uri != null && currentAccount != null && currentAccount.api != Account.API.MISSKEY);
+        if (followedThread != null) {
+            itemFollowThread.setIcon(R.drawable.ic_baseline_notifications_active_24);
+            itemFollowThread.setTitle(R.string.followed_thread);
+        } else {
+            itemFollowThread.setIcon(R.drawable.ic_baseline_notifications_24);
+            itemFollowThread.setTitle(R.string.follow_thread);
+        }
         MenuItem action_remote = menu.findItem(R.id.action_remote);
         if (remote_instance != null || !Helper.CONVERSATION_MODE_LOCAL.equals(conversationMode)) {
             action_remote.setVisible(false);
@@ -289,8 +308,137 @@ public class ContextActivity extends BaseActivity implements FragmentMastodonCon
         } else if (item.getItemId() == R.id.action_remote) {
             loadRemotelyConversation(false);
 
+        } else if (item.getItemId() == R.id.action_follow_thread) {
+            loadFollowedThread(true);
         }
         return true;
+    }
+
+    private void manageFollowedThread() {
+        String[] durations = {
+                getString(R.string.poll_6_hours),
+                getString(R.string.follow_thread_12_hours),
+                getString(R.string.poll_1_day),
+                getString(R.string.poll_3_days),
+                getString(R.string.poll_7_days),
+                getString(R.string.poll_30_days),
+                getString(R.string.follow_thread_no_limit)
+        };
+        long[] durationValues = {
+                TimeUnit.HOURS.toMillis(6),
+                TimeUnit.HOURS.toMillis(12),
+                TimeUnit.DAYS.toMillis(1),
+                TimeUnit.DAYS.toMillis(3),
+                TimeUnit.DAYS.toMillis(7),
+                TimeUnit.DAYS.toMillis(30),
+                0
+        };
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(ContextActivity.this);
+        if (followedThread == null) {
+            builder.setTitle(R.string.follow_thread);
+        } else if (followedThread.expires_at != null) {
+            builder.setTitle(getString(R.string.followed_thread_until, Helper.dateDiffFullShort(followedThread.expires_at)));
+        } else {
+            builder.setTitle(R.string.followed_thread);
+        }
+        //1 day by default
+        int checkedItem = 2;
+        if (followedThread != null) {
+            for (int position = 0; position < durationValues.length; position++) {
+                if (durationValues[position] == followedThread.duration) {
+                    checkedItem = position;
+                }
+            }
+        }
+        PopupFollowThreadBinding popupBinding = PopupFollowThreadBinding.inflate(getLayoutInflater());
+        popupBinding.renew.setChecked(followedThread != null && followedThread.renew);
+        popupBinding.renew.setEnabled(durationValues[checkedItem] > 0);
+        builder.setView(popupBinding.getRoot());
+        final long[] duration = {durationValues[checkedItem]};
+        builder.setSingleChoiceItems(durations, checkedItem, (dialog, which) -> {
+            duration[0] = durationValues[which];
+            popupBinding.renew.setEnabled(duration[0] > 0);
+        });
+        builder.setPositiveButton(followedThread != null ? R.string.save : R.string.action_follow, (dialog, which) -> followThread(duration[0], popupBinding.renew.isChecked()));
+        if (followedThread != null) {
+            builder.setNeutralButton(R.string.action_unfollow, (dialog, which) -> unfollowThread());
+        }
+        builder.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
+        builder.show();
+    }
+
+    private void followThread(long duration, boolean renew) {
+        if (followedThread != null) {
+            saveFollowedThread(followedThread.status, duration, renew);
+        } else if (remote_instance == null && !Helper.CONVERSATION_MODE_REMOTE.equals(conversationMode)) {
+            saveFollowedThread(firstMessage, duration, renew);
+        } else {
+            CrossActionHelper.fetchRemoteStatus(ContextActivity.this, Helper.getCurrentAccount(ContextActivity.this), firstMessage.uri, new CrossActionHelper.Callback() {
+                @Override
+                public void federatedStatus(Status status) {
+                    saveFollowedThread(status, duration, renew);
+                }
+
+                @Override
+                public void federatedAccount(app.fedilab.android.mastodon.client.entities.api.Account account) {
+                }
+
+                @Override
+                public void onFailed() {
+                    Toasty.error(ContextActivity.this, getString(R.string.toast_error_fetch_message), Toasty.LENGTH_SHORT).show();
+                }
+            });
+        }
+    }
+
+    private void saveFollowedThread(Status status, long duration, boolean renew) {
+        BaseAccount account = Helper.getCurrentAccount(ContextActivity.this);
+        new Thread(() -> {
+            try {
+                new FollowedThread(ContextActivity.this).follow(account, status, duration, renew);
+                FollowedThreadsWorker.scheduleIfNeeded(ContextActivity.this, account);
+                FollowedThreadsWorker.checkNow(ContextActivity.this, account);
+            } catch (DBException e) {
+                e.printStackTrace();
+            }
+            loadFollowedThread(false);
+        }).start();
+    }
+
+    private void unfollowThread() {
+        BaseAccount account = Helper.getCurrentAccount(ContextActivity.this);
+        String uri = followedThread.uri;
+        new Thread(() -> {
+            try {
+                new FollowedThread(ContextActivity.this).unfollow(account, uri);
+                FollowedThreadsWorker.scheduleIfNeeded(ContextActivity.this, account);
+            } catch (DBException e) {
+                e.printStackTrace();
+            }
+            loadFollowedThread(false);
+        }).start();
+    }
+
+    private void loadFollowedThread(boolean displayDialog) {
+        BaseAccount account = Helper.getCurrentAccount(ContextActivity.this);
+        if (account == null || firstMessage == null || firstMessage.uri == null) {
+            return;
+        }
+        String uri = firstMessage.uri;
+        new Thread(() -> {
+            try {
+                FollowedThread thread = new FollowedThread(ContextActivity.this).getThread(account, uri);
+                runOnUiThread(() -> {
+                    followedThread = thread;
+                    invalidateOptionsMenu();
+                    if (displayDialog && !isFinishing()) {
+                        manageFollowedThread();
+                    }
+                });
+            } catch (DBException e) {
+                e.printStackTrace();
+            }
+        }).start();
     }
 
     private void loadRemotelyConversation(boolean fallback) {
@@ -411,5 +559,6 @@ public class ContextActivity extends BaseActivity implements FragmentMastodonCon
     public void get(Status status) {
         firstMessage = status;
         invalidateOptionsMenu();
+        loadFollowedThread(false);
     }
 }

@@ -12,9 +12,15 @@
         android:title="@string/display_remote_conversation"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_follow_thread"
+        android:icon="@drawable/ic_baseline_notifications_24"
+        android:title="@string/follow_thread"
+        android:visible="false"
+        app:showAsAction="always" />
+    <item
         android:id="@+id/action_show_cw"
         android:icon="@drawable/ic_outline_remove_red_eye_24"
         android:title="@string/expand_cw"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="always" />
 
 </menu>

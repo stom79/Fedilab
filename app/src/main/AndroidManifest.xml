@@ -248,6 +248,11 @@
             android:label="@string/followed_tags"
             android:theme="@style/AppThemeBar" />
         <activity
+            android:name=".mastodon.activities.FollowedThreadActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/followed_threads"
+            android:theme="@style/AppThemeBar" />
+        <activity
             android:name=".mastodon.activities.CollectionsActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/action_collections"

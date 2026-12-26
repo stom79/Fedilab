@@ -181,6 +181,7 @@ public class NotificationsHelper {
         boolean notif_report = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_ADMIN_REPORT);
         boolean notif_collection = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_COLLECTION);
         boolean notif_quote = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_QUOTE);
+        boolean notif_thread = Helper.getNotificationValue(context, account.user_id, account.instance, R.string.SET_NOTIF_THREAD);
 
         final List<Notification> notifications = new ArrayList<>();
         int pos = 0;
@@ -457,6 +458,23 @@ public class NotificationsHelper {
                         targeted_account = notification.account;
                     }
                     break;
+                case Helper.NOTIFICATION_THREAD_REPLY:
+                    notifType = Helper.NotifType.THREAD;
+                    if (notif_thread && notification.status != null) {
+                        if (notification.threadReplies > 1)
+                            title = Helper.getQuantityString(context, R.plurals.notif_thread_replies, notification.threadReplies, notification.threadReplies);
+                        else if (notification.account.display_name != null && notification.account.display_name.length() > 0)
+                            title = String.format("%s %s", notification.account.display_name, context.getString(R.string.notif_thread_reply));
+                        else
+                            title = String.format("@%s %s", notification.account.acct, context.getString(R.string.notif_thread_reply));
+                        String replyText = notification.status.spoiler_text != null && notification.status.spoiler_text.length() > 0 ? notification.status.spoiler_text : notification.status.content;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+                            message = new SpannableString(Html.fromHtml(replyText, FROM_HTML_MODE_LEGACY)).toString();
+                        else
+                            message = new SpannableString(Html.fromHtml(replyText)).toString();
+                        targeted_status = notification.thread != null ? notification.thread : notification.status;
+                    }
+                    break;
                 default:
             }
             if (message != null) {
@@ -466,6 +484,9 @@ public class NotificationsHelper {
                 Bundle args = new Bundle();
                 intent.putExtra(Helper.INTENT_ACTION, Helper.NOTIFICATION_INTENT);
                 intent.putExtra(Helper.PREF_USER_ID, account.user_id);
+                if (notifType == Helper.NotifType.THREAD) {
+                    intent.putExtra(Helper.ARG_FOLLOWED_THREAD_ID, targeted_status.id);
+                }
                 if (targeted_account != null) {
                     args.putSerializable(Helper.INTENT_TARGETED_ACCOUNT, targeted_account);
                 } else if (targeted_status != null) {

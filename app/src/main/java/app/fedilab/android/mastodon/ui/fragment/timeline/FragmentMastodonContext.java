@@ -56,8 +56,10 @@ import app.fedilab.android.mastodon.client.entities.api.Context;
 import app.fedilab.android.mastodon.client.entities.api.Status;
 import app.fedilab.android.mastodon.client.entities.app.BaseAccount;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
+import app.fedilab.android.mastodon.client.entities.app.FollowedThread;
 import app.fedilab.android.mastodon.client.entities.app.SeenComments;
 import app.fedilab.android.mastodon.client.entities.app.Timeline;
+import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.CommentDecorationHelper;
 import app.fedilab.android.mastodon.helper.DividerDecoration;
 import app.fedilab.android.mastodon.helper.Helper;
@@ -349,6 +351,7 @@ public class FragmentMastodonContext extends Fragment {
         if (firstMessage != null) {
             firstMessage.get(firstStatus);
         }
+        markFollowedThreadAsRead(context.descendants);
 
         int statusPosition = context.ancestors.size();
         //Build the array of statuses
@@ -428,6 +431,23 @@ public class FragmentMastodonContext extends Fragment {
                 checkAsyncRefresh(context.asyncRefreshId, context.asyncRefreshRetry, 1);
             }
         }
+    }
+
+    private void markFollowedThreadAsRead(List<Status> replies) {
+        BaseAccount currentAccount = Helper.getCurrentAccount(requireActivity());
+        if (currentAccount == null || firstStatus == null || firstStatus.uri == null || !firstStatus.uri.equals(focusedStatus.uri)) {
+            return;
+        }
+        String uri = firstStatus.uri;
+        List<Status> threadReplies = new ArrayList<>(replies);
+        android.content.Context appContext = requireActivity().getApplicationContext();
+        new Thread(() -> {
+            try {
+                new FollowedThread(appContext).markAsRead(currentAccount, uri, threadReplies);
+            } catch (DBException e) {
+                e.printStackTrace();
+            }
+        }).start();
     }
 
     private void checkAsyncRefresh(String asyncRefreshId, int retry, int checks) {
@@ -520,6 +540,7 @@ public class FragmentMastodonContext extends Fragment {
         if (insertedCount == 0) {
             return;
         }
+        markFollowedThreadAsRead(context.descendants);
         if (highlightNewComments) try {
             BaseAccount currentAccount = Helper.getCurrentAccount(requireActivity());
             if (currentAccount != null) {
@@ -608,6 +629,7 @@ public class FragmentMastodonContext extends Fragment {
             int insertPos = statuses.size();
             statuses.addAll(newDescendants);
             statusAdapter.notifyItemRangeInserted(insertPos, newDescendants.size());
+            markFollowedThreadAsRead(newDescendants);
         }
         if (!newAncestors.isEmpty()) {
             statuses.addAll(0, newAncestors);
