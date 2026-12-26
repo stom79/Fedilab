@@ -1521,5 +1521,19 @@
     <string name="account_in_memoriam">为了纪念</string>
     <string name="invalid_handle">用户名不可用</string>
     <string name="set_new_action_icons">新操作图标</string>
-    <string name="set_new_action_icons_description">点赞操作使用爱心图标，回复、转嘟和加入书签使用新图标</string>
+    <string name="set_new_action_icons_description">回复、转嘟、加入收藏、加入书签使用新图标</string>
+    <string name="set_like_heart">显示点赞和爱心</string>
+    <string name="set_like_heart_description">显示爱心和“点赞”，不显示星星和“收藏”</string>
+    <string name="likes">赞</string>
+    <string name="action_like">赞</string>
+    <string name="like_add">点赞本条嘟文?</string>
+    <string name="like_remove">删除对这条嘟文的赞吗?</string>
+    <string name="toast_like">已添加该嘟文到你的点赞中！</string>
+    <string name="toast_unlike">已从你的点赞中删除该嘟文！</string>
+    <string name="liked_by">点赞者</string>
+    <string name="also_liked_by">"其他点赞者： "</string>
+    <string name="notif_like">赞了你的状态</string>
+    <string name="set_wait_server_actions">等待确认</string>
+    <string name="set_wait_server_actions_description">只在你的实例确认了操作后才给点赞、转嘟、书签按钮添加颜色</string>
+    <string name="toot_error_no_recipient">没人被提及，没人会看到你的回复</string>
 </resources>
