@@ -29,7 +29,6 @@ import android.text.TextWatcher;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -40,6 +39,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceGroup;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -49,6 +49,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.fedilab.android.R;
+import app.fedilab.android.activities.MainActivity;
 import app.fedilab.android.databinding.ActivitySettingsBinding;
 import app.fedilab.android.mastodon.helper.settings.SettingsSearchEntry;
 import app.fedilab.android.mastodon.helper.settings.SettingsSearchIndex;
@@ -108,11 +109,11 @@ public class SettingsActivity extends BaseBarActivity {
 
     private void onSearchResultClick(SettingsSearchEntry entry) {
         binding.searchSettings.setText("");
-        binding.searchSettings.clearFocus();
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-        if (imm != null && getCurrentFocus() != null) {
-            imm.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(binding.searchSettings.getWindowToken(), 0);
         }
+        binding.searchSettings.clearFocus();
         binding.searchResults.setVisibility(View.GONE);
         binding.noResults.setVisibility(View.GONE);
 
@@ -129,8 +130,10 @@ public class SettingsActivity extends BaseBarActivity {
                     Fragment currentFragment = fragments.get(fragments.size() - 1);
                     if (currentFragment instanceof PreferenceFragmentCompat) {
                         PreferenceFragmentCompat prefFragment = (PreferenceFragmentCompat) currentFragment;
-                        prefFragment.scrollToPreference(preferenceKey);
-                        new Handler(Looper.getMainLooper()).postDelayed(() -> highlightPreference(prefFragment, preferenceKey), 200);
+                        //Keys for types of notifications depend on the account
+                        String key = prefFragment.findPreference(preferenceKey) != null ? preferenceKey : preferenceKey + MainActivity.currentUserID + MainActivity.currentInstance;
+                        prefFragment.scrollToPreference(key);
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> highlightPreference(prefFragment, key), 200);
                     }
                 }
             }
@@ -139,30 +142,28 @@ public class SettingsActivity extends BaseBarActivity {
 
     private void highlightPreference(PreferenceFragmentCompat prefFragment, String preferenceKey) {
         Preference pref = prefFragment.findPreference(preferenceKey);
-        if (pref == null || pref.getTitle() == null) return;
-
-        String prefTitle = pref.getTitle().toString();
         RecyclerView listView = prefFragment.getListView();
-
-        for (int i = 0; i < listView.getChildCount(); i++) {
-            View child = listView.getChildAt(i);
-            TextView titleView = child.findViewById(android.R.id.title);
-            if (titleView != null && prefTitle.equals(titleView.getText().toString())) {
-                Drawable originalBackground = child.getBackground();
-                int highlightColor = MaterialColors.getColor(child, com.google.android.material.R.attr.colorPrimaryContainer, Color.YELLOW);
-                ValueAnimator animator = ValueAnimator.ofArgb(highlightColor, Color.TRANSPARENT);
-                animator.setDuration(1500);
-                animator.addUpdateListener(a -> child.setBackgroundColor((int) a.getAnimatedValue()));
-                animator.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        child.setBackground(originalBackground);
-                    }
-                });
-                animator.start();
-                break;
-            }
+        if (pref == null || listView == null || !(listView.getAdapter() instanceof PreferenceGroup.PreferencePositionCallback)) {
+            return;
         }
+        int position = ((PreferenceGroup.PreferencePositionCallback) listView.getAdapter()).getPreferenceAdapterPosition(pref);
+        RecyclerView.ViewHolder viewHolder = listView.findViewHolderForAdapterPosition(position);
+        if (viewHolder == null) {
+            return;
+        }
+        View itemView = viewHolder.itemView;
+        Drawable originalBackground = itemView.getBackground();
+        int highlightColor = MaterialColors.getColor(itemView, com.google.android.material.R.attr.colorPrimaryContainer, Color.YELLOW);
+        ValueAnimator animator = ValueAnimator.ofArgb(highlightColor, Color.TRANSPARENT);
+        animator.setDuration(1500);
+        animator.addUpdateListener(a -> itemView.setBackgroundColor((int) a.getAnimatedValue()));
+        animator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                itemView.setBackground(originalBackground);
+            }
+        });
+        animator.start();
     }
 
     @Override
