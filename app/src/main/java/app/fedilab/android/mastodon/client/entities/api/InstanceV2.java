@@ -66,7 +66,15 @@ public class InstanceV2 implements Serializable {
         public VapId vapId;
         @SerializedName("timelines_access")
         public TimelinesAccess timelinesAccess;
+        @SerializedName("accounts")
+        public AccountsConf accountsConf;
     }
+
+    public static class AccountsConf implements Serializable {
+        @SerializedName("max_profile_fields")
+        public int maxProfileFields;
+    }
+
     public static class VapId implements Serializable {
         @SerializedName("public_key")
         public String publicKey;

@@ -54,6 +54,7 @@ import app.fedilab.android.databinding.ActivityEditProfileBinding;
 import app.fedilab.android.mastodon.client.entities.api.Account;
 import app.fedilab.android.mastodon.client.entities.api.FeaturedTag;
 import app.fedilab.android.mastodon.client.entities.api.Field;
+import app.fedilab.android.mastodon.client.entities.api.InstanceV2;
 import app.fedilab.android.mastodon.client.entities.api.Source;
 import app.fedilab.android.mastodon.client.entities.api.Tag;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
@@ -74,7 +75,8 @@ public class EditProfileActivity extends BaseBarActivity {
     private String originalHeaderDescription;
     private MisskeyAccountsVM misskeyAccountsVM;
     private boolean isMisskey;
-    private static final int MAX_FIELDS = 4;
+    private int maxFields;
+    private static final int DEFAULT_MAX_FIELDS = 4;
     private static final int MAX_FEATURED_HASHTAGS = 10;
 
     @SuppressLint("ClickableViewAccessibility")
@@ -102,6 +104,7 @@ public class EditProfileActivity extends BaseBarActivity {
             return false;
         });
         accountsVM = new ViewModelProvider(EditProfileActivity.this).get(AccountsVM.class);
+        maxFields = getMaxFields();
 
         app.fedilab.android.mastodon.client.entities.app.Account.API currentApi = BaseMainActivity.api;
         if (currentApi == null && Helper.getCurrentAccount(EditProfileActivity.this) != null) {
@@ -298,7 +301,7 @@ public class EditProfileActivity extends BaseBarActivity {
                     deleteConfirm.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
                     deleteConfirm.setPositiveButton(R.string.delete, (dialog, which) -> {
                         ((ViewGroup)fieldItemBinding.getRoot().getParent()).removeView(fieldItemBinding.getRoot());
-                        if (binding.fieldsContainer.getChildCount() >= MAX_FIELDS) {
+                        if (binding.fieldsContainer.getChildCount() >= maxFields) {
                             binding.addField.setVisibility(View.GONE);
                         } else {
                             binding.addField.setVisibility(View.VISIBLE);
@@ -309,7 +312,7 @@ public class EditProfileActivity extends BaseBarActivity {
                 });
                 binding.fieldsContainer.addView(fieldItemBinding.getRoot());
             }
-            if (binding.fieldsContainer.getChildCount() >= MAX_FIELDS) {
+            if (binding.fieldsContainer.getChildCount() >= maxFields) {
                 binding.addField.setVisibility(View.GONE);
             } else {
                 binding.addField.setVisibility(View.VISIBLE);
@@ -324,7 +327,7 @@ public class EditProfileActivity extends BaseBarActivity {
                 deleteConfirm.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
                 deleteConfirm.setPositiveButton(R.string.delete, (dialog, which) -> {
                     ((ViewGroup)fieldItemBinding.getRoot().getParent()).removeView(fieldItemBinding.getRoot());
-                    if (binding.fieldsContainer.getChildCount() >= MAX_FIELDS) {
+                    if (binding.fieldsContainer.getChildCount() >= maxFields) {
                         binding.addField.setVisibility(View.GONE);
                     } else {
                         binding.addField.setVisibility(View.VISIBLE);
@@ -335,7 +338,7 @@ public class EditProfileActivity extends BaseBarActivity {
             });
             binding.fieldsContainer.addView(fieldItemBinding.getRoot());
 
-            if (binding.fieldsContainer.getChildCount() >= MAX_FIELDS) {
+            if (binding.fieldsContainer.getChildCount() >= maxFields) {
                 binding.addField.setVisibility(View.GONE);
             } else {
                 binding.addField.setVisibility(View.VISIBLE);
@@ -574,6 +577,20 @@ public class EditProfileActivity extends BaseBarActivity {
             return "public";
         }
         return null;
+    }
+
+    private int getMaxFields() {
+        if (instanceInfo == null) {
+            return DEFAULT_MAX_FIELDS;
+        }
+        if (instanceInfo.pleroma != null && instanceInfo.pleroma.metadata != null && instanceInfo.pleroma.metadata.fieldsLimits != null && instanceInfo.pleroma.metadata.fieldsLimits.maxFields > 0) {
+            return instanceInfo.pleroma.metadata.fieldsLimits.maxFields;
+        }
+        InstanceV2 instanceV2 = instanceInfo.instanceV2;
+        if (instanceV2 != null && instanceV2.configuration != null && instanceV2.configuration.accountsConf != null && instanceV2.configuration.accountsConf.maxProfileFields > 0) {
+            return instanceV2.configuration.accountsConf.maxProfileFields;
+        }
+        return DEFAULT_MAX_FIELDS;
     }
 
     LinkedHashMap<Integer, Field.FieldParams> getFields() {

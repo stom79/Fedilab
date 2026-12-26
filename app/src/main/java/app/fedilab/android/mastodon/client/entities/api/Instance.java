@@ -137,6 +137,18 @@ public class Instance implements Serializable {
     public static class Pleroma implements Serializable {
         @SerializedName("vapid_public_key")
         public String vapidPublicKey;
+        @SerializedName("metadata")
+        public PleromaMetadata metadata;
+    }
+
+    public static class PleromaMetadata implements Serializable {
+        @SerializedName("fields_limits")
+        public FieldsLimits fieldsLimits;
+    }
+
+    public static class FieldsLimits implements Serializable {
+        @SerializedName("max_fields")
+        public int maxFields;
     }
 
     public static class Configuration implements Serializable {
