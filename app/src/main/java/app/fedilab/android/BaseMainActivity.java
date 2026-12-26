@@ -290,6 +290,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
     };
     private Pinned pinned;
     private BottomMenu bottomMenu;
+    private int unreadAnnouncements;
     private final BroadcastReceiver broadcast_data = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -692,6 +693,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
             navigationView.getMenu().clear();
             if (Helper.getCurrentAccount(activity).mastodon_account != null) {
                 navigationView.inflateMenu(R.menu.activity_main_drawer);
+                displayMenuItems(activity, navigationView);
             } else if (Helper.getCurrentAccount(activity).peertube_account != null) {
                 navigationView.inflateMenu(R.menu.activity_main_drawer_peertube);
             }
@@ -699,6 +701,30 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
             headerMainBinding.ownerAccounts.setIconResource(R.drawable.ic_accounts);
             headerMenuOpen = false;
             navigationView.post(() -> navigationView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO));
+        }
+    }
+
+    private static void displayMenuItems(Activity activity, NavigationView navigationView) {
+        Menu menu = navigationView.getMenu();
+        BaseAccount account = Helper.getCurrentAccount(activity);
+        if (account == null || account.mastodon_account == null || menu.findItem(R.id.nav_follow_requests) == null) {
+            return;
+        }
+        //Public accounts can also have follow requests
+        boolean hasFollowRequests = account.mastodon_account.source != null && account.mastodon_account.source.follow_requests_count > 0;
+        menu.findItem(R.id.nav_follow_requests).setVisible(account.mastodon_account.locked || hasFollowRequests);
+        menu.findItem(R.id.nav_administration).setVisible(account.admin);
+        if (account.api == Account.API.MISSKEY) {
+            menu.findItem(R.id.nav_filter).setVisible(false);
+            menu.findItem(R.id.nav_followed_tags).setVisible(false);
+            menu.findItem(R.id.nav_followed_threads).setVisible(false);
+            menu.findItem(R.id.nav_collections).setVisible(false);
+            menu.findItem(R.id.nav_announcements).setVisible(false);
+            menu.findItem(R.id.nav_trends).setVisible(false);
+            menu.findItem(R.id.nav_suggestions).setVisible(false);
+            menu.findItem(R.id.nav_directory).setVisible(false);
+            menu.findItem(R.id.nav_about_instance).setVisible(false);
+            menu.findItem(R.id.nav_holos_discover).setVisible(false);
         }
     }
 
@@ -1376,24 +1402,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                     return;
                 }
                 bottomMenu = new BottomMenu(BaseMainActivity.this).hydrate(Helper.getCurrentAccount(BaseMainActivity.this), binding.bottomNavView);
-                if (Helper.getCurrentAccount(BaseMainActivity.this).mastodon_account.locked) {
-                    binding.navView.getMenu().findItem(R.id.nav_follow_requests).setVisible(true);
-                }
-                if (Helper.getCurrentAccount(BaseMainActivity.this).admin) {
-                    binding.navView.getMenu().findItem(R.id.nav_administration).setVisible(true);
-                }
-                if (api == Account.API.MISSKEY) {
-                    binding.navView.getMenu().findItem(R.id.nav_filter).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_followed_tags).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_followed_threads).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_collections).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_announcements).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_trends).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_suggestions).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_directory).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_about_instance).setVisible(false);
-                    binding.navView.getMenu().findItem(R.id.nav_holos_discover).setVisible(false);
-                }
+                displayMenuItems(BaseMainActivity.this, binding.navView);
                 if (bottomMenu != null) {
                     //ManageClick on bottom menu items
                     if (binding.bottomNavView.findViewById(R.id.nav_home) != null) {
@@ -1518,6 +1527,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                             //Initialize static var
                             if (mastodonAccount != null && Helper.getCurrentAccount(BaseMainActivity.this) != null) {
                                 Helper.setCurrentAccountMastodonAccount(BaseMainActivity.this, mastodonAccount);
+                                displayMenuItems(BaseMainActivity.this, binding.navView);
                                 boolean releaseNotesShown = displayReleaseNotesIfNeeded(BaseMainActivity.this, false);
                                 if (!releaseNotesShown) {
                                     displayKeepAndroidOpenIfNeeded(BaseMainActivity.this);
@@ -1689,6 +1699,8 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
         headerMainBinding.ownerAccounts.setOnClickListener(v -> {
             headerMenuOpen = !headerMenuOpen;
             manageDrawerMenu(BaseMainActivity.this, binding.navView, headerMainBinding);
+            setMenuCounter(R.id.nav_announcements, unreadAnnouncements);
+            countFollowedThreads();
         });
 
         TooltipCompat.setTooltipText(headerMainBinding.headerLogout,getString(R.string.action_logout));
@@ -2337,7 +2349,8 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                             unreadCount++;
                         }
                     }
-                    setMenuCounter(R.id.nav_announcements, unreadCount);
+                    unreadAnnouncements = unreadCount;
+                    setMenuCounter(R.id.nav_announcements, unreadAnnouncements);
                     boolean popupEnabled = sharedpreferences.getBoolean(getString(R.string.SET_ANNOUNCEMENT_POPUP), false);
                     if (popupEnabled && !announcements.isEmpty()) {
                         Announcement latest = announcements.get(0);
