@@ -1,10 +1,14 @@
 package app.fedilab.android.mastodon.client.entities.api;
 
+import static app.fedilab.android.BaseMainActivity.instanceInfo;
+
 import androidx.annotation.Nullable;
 
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
+
+import app.fedilab.android.mastodon.helper.Helper;
 
 /* Copyright 2021 Thomas Schneider
  *
@@ -43,6 +47,31 @@ public class Conversation {
             same = this.id.equals(((Conversation) obj).id);
         }
         return same;
+    }
+
+    /**
+     * Compare the last messages of two conversations
+     *
+     * @param conversation {@link Conversation} to compare
+     * @return int - positive if the current conversation is more recent
+     */
+    public int compareLastStatus(Conversation conversation) {
+        if (last_status == null || conversation.last_status == null) {
+            return Boolean.compare(last_status == null, conversation.last_status == null);
+        }
+        return Helper.compareTo(last_status.id, conversation.last_status.id);
+    }
+
+    /**
+     * Get the id used for the pagination
+     *
+     * @return String - id of the last message
+     */
+    public String getPaginationId() {
+        if (last_status == null || (instanceInfo != null && instanceInfo.pleroma != null)) {
+            return id;
+        }
+        return last_status.id;
     }
 
     public enum PositionFetchMore {

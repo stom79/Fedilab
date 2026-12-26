@@ -110,7 +110,7 @@ public class TimelinesVM extends AndroidViewModel {
         if(conversationList == null) {
             return;
         }
-        Collections.sort(conversationList, (obj1, obj2) -> obj2.id.compareToIgnoreCase(obj1.id));
+        Collections.sort(conversationList, (obj1, obj2) -> obj2.compareLastStatus(obj1));
     }
 
     private static void addFetchMore(List<Status> statusList, List<Status> timelineStatuses, TimelineParams timelineParams) throws DBException {
@@ -1101,32 +1101,18 @@ public class TimelinesVM extends AndroidViewModel {
     }
 
 
-    public LiveData<Conversations> getConversationsCache(List<Conversation> timelineConversations, TimelineParams timelineParams) {
+    public LiveData<Conversations> getConversationsCache(TimelineParams timelineParams) {
         MutableLiveData<Conversations> conversationListMutableLiveData = new MutableLiveData<>();
         new Thread(() -> {
             StatusCache statusCacheDAO = new StatusCache(getApplication().getApplicationContext());
             Conversations conversations = new Conversations();
             try {
-                List<Conversation> conversationsDb = statusCacheDAO.getConversations(timelineParams.instance, timelineParams.userId, timelineParams.maxId, timelineParams.minId, timelineParams.sinceId);
+                List<Conversation> conversationsDb = statusCacheDAO.getConversations(timelineParams.instance, timelineParams.userId);
                 if (conversationsDb != null && conversationsDb.size() > 0) {
-                    if (timelineConversations != null) {
-                        List<Conversation> notPresentConversations = new ArrayList<>();
-                        for (Conversation conversation : conversationsDb) {
-                            if (!timelineConversations.contains(conversation)) {
-                                conversation.cached = true;
-                                timelineConversations.add(conversation);
-                            }
-                        }
-                        //Only not already present statuses are added
-                        conversationsDb = notPresentConversations;
-                    }
-                    conversations.conversations = conversationsDb;
-                    if (conversations.conversations.size() > 0) {
-                        addFetchMoreConversation(conversations.conversations, timelineConversations, timelineParams);
-                        conversations.pagination = new Pagination();
-                        conversations.pagination.min_id = conversations.conversations.get(0).id;
-                        conversations.pagination.max_id = conversations.conversations.get(conversations.conversations.size() - 1).id;
-                    }
+                    sortDescConv(conversationsDb);
+                    int limit = Math.min(conversationsDb.size(), MastodonHelper.statusesPerCall(getApplication().getApplicationContext()));
+                    conversations.conversations = new ArrayList<>(conversationsDb.subList(0, limit));
+                    conversations.pagination = new Pagination();
                 }
             } catch (DBException e) {
                 e.printStackTrace();

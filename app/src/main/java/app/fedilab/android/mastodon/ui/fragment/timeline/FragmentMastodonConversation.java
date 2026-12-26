@@ -140,13 +140,14 @@ public class FragmentMastodonConversation extends Fragment implements Conversati
             return;
         }
         TimelinesVM.TimelineParams timelineParams = new TimelinesVM.TimelineParams(requireActivity(), Timeline.TimeLineEnum.NOTIFICATION, null, null);
-        timelineParams.maxId = max_id;
-        timelinesVM.getConversationsCache(conversationList, timelineParams)
+        max_id = null;
+        timelinesVM.getConversationsCache(timelineParams)
                 .observe(getViewLifecycleOwner(), conversationsCached -> {
                     if (conversationsCached == null || conversationsCached.conversations == null || conversationsCached.conversations.isEmpty()) {
                         route(null, false);
                     } else {
                         initializeConversationCommonView(conversationsCached);
+                        route(FragmentMastodonTimeline.DIRECTION.FETCH_NEW, true);
                     }
                 });
     }
@@ -169,7 +170,7 @@ public class FragmentMastodonConversation extends Fragment implements Conversati
 
         TimelinesVM.TimelineParams timelineParams = new TimelinesVM.TimelineParams(requireActivity(), Timeline.TimeLineEnum.NOTIFICATION, direction, null);
         timelineParams.limit = MastodonHelper.notificationsPerCall(requireActivity());
-        if (direction == FragmentMastodonTimeline.DIRECTION.REFRESH || direction == FragmentMastodonTimeline.DIRECTION.SCROLL_TOP) {
+        if (direction == FragmentMastodonTimeline.DIRECTION.REFRESH || direction == FragmentMastodonTimeline.DIRECTION.SCROLL_TOP || direction == FragmentMastodonTimeline.DIRECTION.FETCH_NEW) {
             timelineParams.maxId = null;
             timelineParams.minId = null;
         } else if (direction == FragmentMastodonTimeline.DIRECTION.BOTTOM) {
@@ -184,59 +185,24 @@ public class FragmentMastodonConversation extends Fragment implements Conversati
 
         timelineParams.fetchingMissing = fetchingMissing;
 
-        if (useCache && direction != FragmentMastodonTimeline.DIRECTION.SCROLL_TOP && direction != FragmentMastodonTimeline.DIRECTION.FETCH_NEW && direction != FragmentMastodonTimeline.DIRECTION.REFRESH) {
-            getCachedConversations(direction, fetchingMissing, timelineParams);
+        if (useCache && direction == null) {
+            getCachedConversations(fetchingMissing, timelineParams);
         } else {
             getLiveConversations(direction, fetchingMissing, timelineParams, conversationToUpdate);
         }
     }
 
-    private void getCachedConversations(FragmentMastodonTimeline.DIRECTION direction, boolean fetchingMissing, TimelinesVM.TimelineParams timelineParams) {
-
-        if (direction == null) {
-            timelinesVM.getConversationsCache(conversationList, timelineParams)
-                    .observe(getViewLifecycleOwner(), conversationsCached -> {
-                        if (conversationsCached == null || conversationsCached.conversations == null || conversationsCached.conversations.size() == 0) {
-                            getLiveConversations(null, fetchingMissing, timelineParams, null);
-                        } else {
-                            initialConversations = conversationsCached;
-                            initializeConversationCommonView(conversationsCached);
-                        }
-                    });
-        } else if (direction == FragmentMastodonTimeline.DIRECTION.BOTTOM) {
-            timelinesVM.getConversationsCache(conversationList, timelineParams)
-                    .observe(getViewLifecycleOwner(), conversationsBottom -> {
-                        if (conversationsBottom == null || conversationsBottom.conversations == null || conversationsBottom.conversations.size() == 0) {
-                            getLiveConversations(FragmentMastodonTimeline.DIRECTION.BOTTOM, fetchingMissing, timelineParams, null);
-                        } else {
-                            dealWithPagination(conversationsBottom, FragmentMastodonTimeline.DIRECTION.BOTTOM, fetchingMissing, null);
-                        }
-
-                    });
-        } else if (direction == FragmentMastodonTimeline.DIRECTION.TOP) {
-            timelinesVM.getConversationsCache(conversationList, timelineParams)
-                    .observe(getViewLifecycleOwner(), conversationsTop -> {
-                        if (conversationsTop == null || conversationsTop.conversations == null || conversationsTop.conversations.size() == 0) {
-                            getLiveConversations(FragmentMastodonTimeline.DIRECTION.TOP, fetchingMissing, timelineParams, null);
-                        } else {
-                            dealWithPagination(conversationsTop, FragmentMastodonTimeline.DIRECTION.TOP, fetchingMissing, null);
-                        }
-                    });
-        } else if (direction == FragmentMastodonTimeline.DIRECTION.REFRESH) {
-            timelinesVM.getConversationsCache(conversationList, timelineParams)
-                    .observe(getViewLifecycleOwner(), notificationsRefresh -> {
-                        if (notificationsRefresh == null || notificationsRefresh.conversations == null || notificationsRefresh.conversations.size() == 0) {
-                            getLiveConversations(direction, fetchingMissing, timelineParams, null);
-                        } else {
-                            if (conversationAdapter != null) {
-                                dealWithPagination(notificationsRefresh, FragmentMastodonTimeline.DIRECTION.REFRESH, true, null);
-                            } else {
-                                initializeConversationCommonView(notificationsRefresh);
-                            }
-                        }
-
-                    });
-        }
+    private void getCachedConversations(boolean fetchingMissing, TimelinesVM.TimelineParams timelineParams) {
+        timelinesVM.getConversationsCache(timelineParams)
+                .observe(getViewLifecycleOwner(), conversationsCached -> {
+                    if (conversationsCached == null || conversationsCached.conversations == null || conversationsCached.conversations.size() == 0) {
+                        getLiveConversations(null, fetchingMissing, timelineParams, null);
+                    } else {
+                        initialConversations = conversationsCached;
+                        initializeConversationCommonView(conversationsCached);
+                        route(FragmentMastodonTimeline.DIRECTION.FETCH_NEW, true);
+                    }
+                });
     }
 
     private void getLiveConversations(FragmentMastodonTimeline.DIRECTION direction, boolean fetchingMissing, TimelinesVM.TimelineParams timelineParams, Conversation conversationToUpdate) {
@@ -379,11 +345,9 @@ public class FragmentMastodonConversation extends Fragment implements Conversati
             if (requireActivity().getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
                 actionBarHeight = TypedValue.complexToDimensionPixelSize(tv.data, getResources().getDisplayMetrics());
             }
-            boolean singleBar = sharedpref.getBoolean(getString(R.string.SET_USE_SINGLE_TOPBAR), false);
-            int visualBottomPadding = singleBar ? 0 : actionBarHeight;
             binding.recyclerView.setPadding(
                     binding.recyclerView.getPaddingLeft(),
-                    visualBottomPadding,
+                    actionBarHeight,
                     binding.recyclerView.getPaddingRight(),
                     actionBarHeight
             );
@@ -503,7 +467,11 @@ public class FragmentMastodonConversation extends Fragment implements Conversati
             flagLoading = fetched_conversations.pagination.max_id == null;
             binding.noAction.setVisibility(View.GONE);
             //Update the timeline with new statuses
+            boolean isAtTop = mLayoutManager.findFirstVisibleItemPosition() == 0;
             updateConversationListWith(fetched_conversations.conversations);
+            if (direction == FragmentMastodonTimeline.DIRECTION.FETCH_NEW && isAtTop) {
+                binding.recyclerView.scrollToPosition(0);
+            }
             if (markedAllRead) {
                 if (conversationList != null) {
                     for (Conversation conversation : conversationList) {
@@ -524,7 +492,7 @@ public class FragmentMastodonConversation extends Fragment implements Conversati
             if (direction == FragmentMastodonTimeline.DIRECTION.TOP && fetchingMissing) {
                 binding.recyclerView.scrollToPosition(getPosition(fetched_conversations.conversations.get(fetched_conversations.conversations.size() - 1)) + 1);
             }
-            if (!fetchingMissing) {
+            if (!fetchingMissing || max_id == null) {
                 if (fetched_conversations.pagination.max_id == null) {
                     flagLoading = true;
                 } else if (max_id == null || Helper.compareTo(fetched_conversations.pagination.max_id, max_id) < 0) {
@@ -567,44 +535,42 @@ public class FragmentMastodonConversation extends Fragment implements Conversati
      *
      * @param conversationsReceived - List<Conversation> Conversation received
      */
-    private int updateConversationListWith(List<Conversation> conversationsReceived) {
-        int insertedConversations = 0;
-        if (conversationsReceived != null && conversationsReceived.size() > 0) {
-            for (Conversation conversationReceived : conversationsReceived) {
-                int position = 0;
-                //We loop through messages already in the timeline
-                if (conversationList != null) {
-                    conversationAdapter.notifyItemRangeChanged(0, conversationList.size());
-                    for (Conversation conversationsAlreadyPresent : conversationList) {
-                        if (conversationsAlreadyPresent.id.equals(conversationReceived.id)) {
-                            conversationsAlreadyPresent.unread = conversationReceived.unread;
-                            conversationsAlreadyPresent.last_status = conversationReceived.last_status;
-                            conversationAdapter.notifyItemChanged(position);
-                            break;
-                        }
-                        //We compare the date of each status and we only add status having a date greater than the another, it is inserted at this position
-                        //Pinned messages are ignored because their date can be older
-                        if (Helper.compareTo(conversationReceived.id, conversationsAlreadyPresent.id) > 0) {
-                            if (!conversationList.contains(conversationReceived)) {
-                                conversationList.add(position, conversationReceived);
-                                conversationAdapter.notifyItemInserted(position);
-                                if (!conversationReceived.cached) {
-                                    insertedConversations++;
-                                }
-                            }
-                            break;
-                        }
-                        position++;
-                    }
-                    //Statuses added at the bottom, we flag them by position = -2 for not dealing with them and fetch more
-                    if (position == conversationList.size() && !conversationList.contains(conversationReceived)) {
-                        conversationList.add(position, conversationReceived);
-                        conversationAdapter.notifyItemInserted(position);
-                    }
+    private void updateConversationListWith(List<Conversation> conversationsReceived) {
+        if (conversationsReceived == null || conversationList == null) {
+            return;
+        }
+        for (Conversation conversationReceived : conversationsReceived) {
+            int currentPosition = conversationList.indexOf(conversationReceived);
+            if (currentPosition >= 0) {
+                Conversation conversationAlreadyPresent = conversationList.remove(currentPosition);
+                conversationAlreadyPresent.unread = conversationReceived.unread;
+                conversationAlreadyPresent.last_status = conversationReceived.last_status;
+                int position = getSortedPosition(conversationAlreadyPresent);
+                conversationList.add(position, conversationAlreadyPresent);
+                if (position != currentPosition) {
+                    conversationAdapter.notifyItemMoved(currentPosition, position);
                 }
+                conversationAdapter.notifyItemChanged(position);
+            } else {
+                int position = getSortedPosition(conversationReceived);
+                conversationList.add(position, conversationReceived);
+                conversationAdapter.notifyItemInserted(position);
             }
         }
-        return insertedConversations;
+    }
+
+    /**
+     * Return the position where the conversation must be inserted
+     *
+     * @param conversation - Conversation to insert
+     * @return position
+     */
+    private int getSortedPosition(Conversation conversation) {
+        int position = 0;
+        while (position < conversationList.size() && conversationList.get(position).compareLastStatus(conversation) >= 0) {
+            position++;
+        }
+        return position;
     }
 
 

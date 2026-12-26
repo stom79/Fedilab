@@ -915,46 +915,20 @@ public class StatusCache {
     }
 
     /**
-     * Get paginated conversations from db
+     * Get conversations from db
      *
      * @param instance String - instance
      * @param user_id  String - us
-     * @param max_id   String - status having max id
-     * @param min_id   String - status having min id
      * @return List<Conversation>
      * @throws DBException - throws a db exception
      */
-    public List<Conversation> getConversations(String instance, String user_id, String max_id, String min_id, String since_id) throws DBException {
+    public List<Conversation> getConversations(String instance, String user_id) throws DBException {
         if (db == null) {
             throw new DBException("db is null. Wrong initialization.");
         }
-        String order = " DESC";
         String selection = Sqlite.COL_INSTANCE + "='" + instance + "' AND " + Sqlite.COL_USER_ID + "= '" + user_id + "' AND " + Sqlite.COL_TYPE + "= '" + Timeline.TimeLineEnum.CONVERSATION.getValue() + "' ";
-        String limit = String.valueOf(MastodonHelper.statusesPerCall(context));
-        if (min_id != null) {
-            if (Helper.isNumeric(min_id)) {
-                selection += "AND " + Sqlite.COL_STATUS_ID + " > cast(" + min_id + " as int) ";
-            } else {
-                selection += "AND " + Sqlite.COL_STATUS_ID + " > '" + min_id + "' ";
-            }
-            order = " ASC";
-        } else if (max_id != null) {
-
-            if (Helper.isNumeric(max_id)) {
-                selection += "AND " + Sqlite.COL_STATUS_ID + " < cast(" + max_id + " as int) ";
-            } else {
-                selection += "AND " + Sqlite.COL_STATUS_ID + " < '" + max_id + "' ";
-            }
-        } else if (since_id != null) {
-            if (Helper.isNumeric(since_id)) {
-                selection += "AND " + Sqlite.COL_STATUS_ID + " > cast(" + since_id + " as int) ";
-            } else {
-                selection += "AND " + Sqlite.COL_STATUS_ID + " > '" + since_id + "' ";
-            }
-            limit = null;
-        }
         try {
-            Cursor c = db.query(Sqlite.TABLE_STATUS_CACHE, null, selection, null, Sqlite.COL_STATUS_ID, null, orderByExpression(selection, min_id, max_id, since_id) + order, limit);
+            Cursor c = db.query(Sqlite.TABLE_STATUS_CACHE, null, selection, null, Sqlite.COL_STATUS_ID, null, null);
             return cursorToListOfConversations(c);
         } catch (Exception e) {
             e.printStackTrace();

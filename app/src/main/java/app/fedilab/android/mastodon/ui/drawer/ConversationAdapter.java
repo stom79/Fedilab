@@ -50,6 +50,7 @@ import java.util.TimerTask;
 
 import app.fedilab.android.R;
 import app.fedilab.android.databinding.DrawerConversationBinding;
+import app.fedilab.android.databinding.DrawerStatusHiddenBinding;
 import app.fedilab.android.databinding.ThumbnailBinding;
 import app.fedilab.android.mastodon.activities.ContextActivity;
 import app.fedilab.android.mastodon.activities.DirectMessageActivity;
@@ -65,6 +66,8 @@ import app.fedilab.android.mastodon.viewmodel.mastodon.TimelinesVM;
 
 
 public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private static final int CONVERSATION_HIDDEN = 0;
+    private static final int CONVERSATION_VISIBLE = 1;
     private final List<Conversation> conversationList;
     public FetchMoreCallBack fetchMoreCallBack;
     public boolean reverseTimeline;
@@ -124,10 +127,22 @@ public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         return conversationList.get(position);
     }
 
+    @Override
+    public int getItemViewType(int position) {
+        Conversation conversation = conversationList.get(position);
+        if (conversation.last_status == null && !conversation.isFetchMore) {
+            return CONVERSATION_HIDDEN;
+        }
+        return CONVERSATION_VISIBLE;
+    }
+
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         context = parent.getContext();
+        if (viewType == CONVERSATION_HIDDEN) {
+            return new ConversationHolder(DrawerStatusHiddenBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        }
         DrawerConversationBinding itemBinding = DrawerConversationBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         return new ConversationHolder(itemBinding);
     }
@@ -135,6 +150,9 @@ public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int position) {
+        if (viewHolder.getItemViewType() == CONVERSATION_HIDDEN) {
+            return;
+        }
         viewHolder.itemView.setRotation(reverseTimeline ? 180 : 0);
         Conversation conversation = conversationList.get(position);
         ConversationHolder holder = (ConversationHolder) viewHolder;
@@ -158,9 +176,6 @@ public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             MastodonHelper.loadPPMastodon(imageView, account);
             holder.binding.participantsList.addView(imageView);
         }
-        if (conversation.last_status == null) {
-            return;
-        }
         if (conversation.isFetchMore && fetchMoreCallBack != null) {
             holder.binding.layoutFetchMore.getRoot().setVisibility(View.VISIBLE);
             holder.binding.layoutFetchMore.fetchMoreContainer.setVisibility(View.VISIBLE);
@@ -169,9 +184,9 @@ public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 if (holder.getBindingAdapterPosition() < conversationList.size() - 1) {
                     String fromId;
                     if (conversation.positionFetchMore == Conversation.PositionFetchMore.TOP) {
-                        fromId = conversationList.get(holder.getBindingAdapterPosition() + 1).id;
+                        fromId = conversationList.get(holder.getBindingAdapterPosition() + 1).getPaginationId();
                     } else {
-                        fromId = conversation.id;
+                        fromId = conversation.getPaginationId();
                     }
                     fetchMoreCallBack.onClickMinId(fromId, conversation);
                     notifyItemChanged(holder.getBindingAdapterPosition());
@@ -183,9 +198,9 @@ public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 conversation.isFetchMore = false;
                 String fromId;
                 if (conversation.positionFetchMore == Conversation.PositionFetchMore.TOP || holder.getBindingAdapterPosition() == 0) {
-                    fromId = conversationList.get(holder.getBindingAdapterPosition()).id;
+                    fromId = conversationList.get(holder.getBindingAdapterPosition()).getPaginationId();
                 } else {
-                    fromId = conversationList.get(holder.getBindingAdapterPosition() - 1).id;
+                    fromId = conversationList.get(holder.getBindingAdapterPosition() - 1).getPaginationId();
                 }
                 notifyItemChanged(holder.getBindingAdapterPosition());
                 fetchMoreCallBack.onClickMaxId(fromId, conversation);
@@ -193,6 +208,15 @@ public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         } else {
             holder.binding.layoutFetchMore.getRoot().setVisibility(View.GONE);
             holder.binding.layoutFetchMore.fetchMoreContainer.setVisibility(View.GONE);
+        }
+        if (conversation.last_status == null) {
+            holder.binding.spoiler.setVisibility(View.GONE);
+            holder.binding.spoilerExpand.setVisibility(View.GONE);
+            holder.binding.statusContent.setText(null);
+            holder.binding.statusContent.setOnClickListener(null);
+            holder.binding.lastMessageDate.setText(null);
+            displayAttachments(holder, position);
+            return;
         }
         //---- SPOILER TEXT -----
         boolean expand_cw = sharedpreferences.getBoolean(context.getString(R.string.SET_EXPAND_CW), false);
@@ -408,6 +432,10 @@ public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         ConversationHolder(DrawerConversationBinding itemView) {
             super(itemView.getRoot());
             binding = itemView;
+        }
+
+        ConversationHolder(DrawerStatusHiddenBinding itemView) {
+            super(itemView.getRoot());
         }
     }
 }
