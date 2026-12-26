@@ -271,6 +271,19 @@
         <item name="android:padding">4dp</item>
     </style>
 
+    <style name="Fedilab.BottomNavigationView" parent="Widget.Material3.BottomNavigationView">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Fedilab.BottomNavigationView</item>
+    </style>
+
+    <style name="ThemeOverlay.Fedilab.BottomNavigationView" parent="">
+        <item name="badgeStyle">@style/Fedilab.BottomNavigationBadge</item>
+    </style>
+
+    <style name="Fedilab.BottomNavigationBadge" parent="Widget.Material3.BottomNavigation.Badge">
+        <item name="backgroundColor">?colorPrimary</item>
+        <item name="badgeTextColor">?colorOnPrimary</item>
+    </style>
+
     <style name="Fedilab.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>

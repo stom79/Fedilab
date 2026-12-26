@@ -13,7 +13,7 @@
         android:padding="3dp"
         android:paddingStart="5dp"
         android:paddingEnd="5dp"
-        android:textColor="?colorOnErrorContainer"
+        android:textColor="?colorOnPrimary"
         android:textSize="11sp"
         tools:text="9+" />
 </merge>
