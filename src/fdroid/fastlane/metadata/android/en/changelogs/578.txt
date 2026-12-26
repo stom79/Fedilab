@@ -1,0 +1,28 @@
+Added:
+- Follow conversations and get notified of new replies
+- Option to show if you follow the author
+- Suggest accounts in the chat view
+
+Improved:
+- Counters follow the accent color
+- Sort custom emojis by category
+- Show the date of boosts
+- Update the label when a conversation is expanded
+- Read the max number of profile fields from the instance
+
+Fixed:
+- Fix settings search not scrolling to notification types
+- Fix the keyboard staying open after a settings search
+- Fix follow requests hidden for public accounts
+- Fix menu entries lost after opening the account list
+- Fix emoji suggestions stopping after 15 characters
+- Fix autocompletion altering the text
+- Fix content warnings staying open in timelines
+- Fix missing space at the end in reverse order
+- Fix wrong content in private mentions
+- Fix the order of private mentions
+- Fix boosts of muted or blocked accounts still displayed
+- Fix the character count with Pleroma
+- Fix "More from" shown without a Fediverse author
+- Fix empty drafts saved when closing the keyboard
+- Fix account not fully switched when opening a notification
