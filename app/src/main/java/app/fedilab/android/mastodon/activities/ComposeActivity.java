@@ -1108,6 +1108,9 @@ public class ComposeActivity extends BaseActivity implements ComposeAdapter.Mana
             if (statusDraft.user_id == null) {
                 statusDraft.user_id = account.user_id;
             }
+            if (!sendMessage && statusDraft.id <= 0 && statusDrafts.size() == 1 && canBeSent(statusDraft) == 0) {
+                return;
+            }
 
             if (canBeSent(statusDraft) != 1 && sendMessage) {
                 Handler mainHandler = new Handler(Looper.getMainLooper());

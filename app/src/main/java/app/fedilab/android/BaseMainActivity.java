@@ -894,11 +894,14 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                         Toasty.info(activity, activity.getString(R.string.toast_account_changed, acct), Toasty.LENGTH_LONG).show();
                         BaseMainActivity.currentToken = account.token;
                         BaseMainActivity.currentUserID = account.user_id;
+                        BaseMainActivity.currentInstance = account.instance;
                         ThemeHelper.applyThemeColor(activity);
                         api = account.api;
                         SharedPreferences.Editor editor = sharedpreferences.edit();
                         editor.putString(PREF_USER_TOKEN, account.token);
                         editor.putString(PREF_USER_SOFTWARE, account.software);
+                        editor.putString(PREF_USER_INSTANCE, account.instance);
+                        editor.putString(PREF_USER_ID, account.user_id);
                         editor.commit();
                         Intent mainActivity = new Intent(activity, MainActivity.class);
                         mainActivity.putExtra(Helper.INTENT_ACTION, Helper.OPEN_NOTIFICATION);

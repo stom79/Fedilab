@@ -179,6 +179,10 @@ public class FollowedThreadsWorker extends Worker {
     private boolean checkThread(BaseAccount account, FollowedThread followedThread, FollowedThread followedThreadDAO) throws IOException, DBException {
         MastodonStatusesService mastodonStatusesService = initRetrofit(account.instance, "v1").create(MastodonStatusesService.class);
         Response<app.fedilab.android.mastodon.client.entities.api.Context> contextResponse = mastodonStatusesService.getContext(account.token, followedThread.status.id).execute();
+        if (contextResponse.code() == 404) {
+            followedThreadDAO.unfollow(account, followedThread.uri);
+            return true;
+        }
         if (!contextResponse.isSuccessful() || contextResponse.body() == null || contextResponse.body().descendants == null) {
             return contextResponse.code() < 500;
         }
