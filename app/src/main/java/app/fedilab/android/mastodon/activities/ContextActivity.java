@@ -140,6 +140,7 @@ public class ContextActivity extends BaseActivity implements FragmentMastodonCon
         manageTopBarScrolling(binding.toolbar, sharedpreferences);
         ContextCompat.registerReceiver(ContextActivity.this, broadcast_error_message, new IntentFilter(Helper.INTENT_COMPOSE_ERROR_MESSAGE), ContextCompat.RECEIVER_NOT_EXPORTED);
         displayCW = sharedpreferences.getBoolean(getString(R.string.SET_EXPAND_CW), false);
+        expand = false;
         focusedStatus = null; // or other values
 
 
@@ -249,8 +250,10 @@ public class ContextActivity extends BaseActivity implements FragmentMastodonCon
         MenuItem itemExpand = menu.findItem(R.id.action_expand);
         if (expand) {
             itemExpand.setIcon(R.drawable.ic_baseline_expand_less_24);
+            itemExpand.setTitle(R.string.collapse_conversation);
         } else {
             itemExpand.setIcon(R.drawable.ic_baseline_expand_more_24);
+            itemExpand.setTitle(R.string.expand_conversation);
         }
         MenuItem itemDisplayCW = menu.findItem(R.id.action_show_cw);
         if (displayCW) {
@@ -551,6 +554,7 @@ public class ContextActivity extends BaseActivity implements FragmentMastodonCon
 
     @Override
     protected void onDestroy() {
+        expand = false;
         super.onDestroy();
         unregisterReceiver(broadcast_error_message);
     }
