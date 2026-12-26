@@ -187,6 +187,7 @@ import app.fedilab.android.mastodon.helper.LongClickLinkMovementMethod;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
 import app.fedilab.android.mastodon.helper.MediaHelper;
 import app.fedilab.android.mastodon.helper.PronounsHelper;
+import app.fedilab.android.mastodon.helper.RelationshipHelper;
 import app.fedilab.android.mastodon.helper.SpannableHelper;
 import app.fedilab.android.mastodon.helper.ThemeHelper;
 import app.fedilab.android.mastodon.helper.TimelineHelper;
@@ -256,6 +257,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     private static boolean waitServerActions;
     private static boolean showPollResultsButton;
     private static boolean originalDateForBoost;
+    private static boolean displayRelationship;
     private static boolean relativeDate;
     private static boolean hideSingleMediaWithCard;
     private static boolean autofetch;
@@ -740,6 +742,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             newActionIcons = sharedpreferences.getBoolean(context.getString(R.string.SET_NEW_ACTION_ICONS), true);
             likeHeart = sharedpreferences.getBoolean(context.getString(R.string.SET_LIKE_HEART), false);
             waitServerActions = sharedpreferences.getBoolean(context.getString(R.string.SET_WAIT_SERVER_ACTIONS), false);
+            displayRelationship = sharedpreferences.getBoolean(context.getString(R.string.SET_DISPLAY_RELATIONSHIP), false);
         }
 
         boolean remote = timelineType == Timeline.TimeLineEnum.REMOTE || checkRemotely || status.isRemote;
@@ -1280,33 +1283,26 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             if (statusToDeal.card.authors != null && !statusToDeal.card.authors.isEmpty()) {
                 author = statusToDeal.card.authors.get(0);
             }
-            if (author != null && (author.account != null || author.name != null)) {
+            if (author != null && author.account != null) {
                 holder.binding.cardAuthorSeparator.setVisibility(View.VISIBLE);
                 holder.binding.cardAuthorContainer.setVisibility(View.VISIBLE);
-                if (author.account != null) {
-                    String displayName = author.account.display_name != null && !author.account.display_name.isEmpty()
-                            ? author.account.display_name : author.name;
-                    holder.binding.cardAuthorName.setText(context.getString(R.string.more_from, displayName));
-                    holder.binding.cardAuthorAvatar.setVisibility(View.VISIBLE);
-                    MastodonHelper.loadPPMastodon(holder.binding.cardAuthorAvatar, author.account);
-                    app.fedilab.android.mastodon.client.entities.api.Account finalAccount = author.account;
-                    holder.binding.cardAuthorContainer.setOnClickListener(v -> {
-                        Intent intent = new Intent(context, ProfileActivity.class);
-                        Bundle args = new Bundle();
-                        args.putSerializable(Helper.ARG_ACCOUNT, finalAccount);
-                        new CachedBundle(context).insertBundle(args, Helper.getCurrentAccount(context), bundleId -> {
-                            Bundle bundle = new Bundle();
-                            bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
-                            intent.putExtras(bundle);
-                            context.startActivity(intent);
-                        });
+                String displayName = author.account.display_name != null && !author.account.display_name.isEmpty()
+                        ? author.account.display_name : author.name;
+                holder.binding.cardAuthorName.setText(context.getString(R.string.more_from, displayName));
+                holder.binding.cardAuthorAvatar.setVisibility(View.VISIBLE);
+                MastodonHelper.loadPPMastodon(holder.binding.cardAuthorAvatar, author.account);
+                app.fedilab.android.mastodon.client.entities.api.Account finalAccount = author.account;
+                holder.binding.cardAuthorContainer.setOnClickListener(v -> {
+                    Intent intent = new Intent(context, ProfileActivity.class);
+                    Bundle args = new Bundle();
+                    args.putSerializable(Helper.ARG_ACCOUNT, finalAccount);
+                    new CachedBundle(context).insertBundle(args, Helper.getCurrentAccount(context), bundleId -> {
+                        Bundle bundle = new Bundle();
+                        bundle.putLong(Helper.ARG_INTENT_ID, bundleId);
+                        intent.putExtras(bundle);
+                        context.startActivity(intent);
                     });
-                } else {
-                    holder.binding.cardAuthorName.setText(context.getString(R.string.more_from, author.name));
-                    holder.binding.cardAuthorAvatar.setVisibility(View.GONE);
-                    holder.binding.cardAuthorContainer.setOnClickListener(null);
-                    holder.binding.cardAuthorContainer.setClickable(false);
-                }
+                });
             } else {
                 holder.binding.cardAuthorSeparator.setVisibility(View.GONE);
                 holder.binding.cardAuthorContainer.setVisibility(View.GONE);
@@ -1732,6 +1728,11 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         } else {
             holder.binding.username.setCompoundDrawables(null, null, null, null);
         }
+        if (displayRelationship && !remote && BaseMainActivity.api != Account.API.MISSKEY && statusToDeal.account.id != null && !statusToDeal.account.id.equals(BaseMainActivity.currentUserID)) {
+            RelationshipHelper.display(holder.binding.relationship, statusToDeal.account.id, statusList);
+        } else {
+            RelationshipHelper.hide(holder.binding.relationship);
+        }
         //Button sizes depending of the defined scale
         holder.binding.actionButtonReply.getLayoutParams().width = iconSize;
         holder.binding.actionButtonReply.getLayoutParams().height = iconSize;
@@ -1951,6 +1952,12 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 holder.binding.statusBoosterUsername.setVisibility(View.VISIBLE);
             } else {
                 holder.binding.statusBoosterUsername.setVisibility(View.GONE);
+            }
+            if (originalDateForBoost) {
+                holder.binding.statusBoosterDate.setText(relativeDate ? Helper.dateDiff(context, status.created_at) : Helper.mediumDateToString(status.created_at));
+                holder.binding.statusBoosterDate.setVisibility(View.VISIBLE);
+            } else {
+                holder.binding.statusBoosterDate.setVisibility(View.GONE);
             }
         } else {
             holder.binding.statusBoosterInfo.setVisibility(View.GONE);
@@ -4412,6 +4419,7 @@ public class StatusAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         waitServerActions = sharedpreferences.getBoolean(context.getString(R.string.SET_WAIT_SERVER_ACTIONS), false);
         showPollResultsButton = sharedpreferences.getBoolean(context.getString(R.string.SET_SHOW_POLL_RESULTS_BUTTON), true);
         originalDateForBoost = sharedpreferences.getBoolean(context.getString(R.string.SET_BOOST_ORIGINAL_DATE), true);
+        displayRelationship = sharedpreferences.getBoolean(context.getString(R.string.SET_DISPLAY_RELATIONSHIP), false);
         relativeDate = sharedpreferences.getBoolean(context.getString(R.string.SET_DISPLAY_RELATIVE_DATE), true);
         hideSingleMediaWithCard = sharedpreferences.getBoolean(context.getString(R.string.SET_HIDE_SINGLE_MEDIA_WITH_CARD), false);
         autofetch = sharedpreferences.getBoolean(context.getString(R.string.SET_AUTO_FETCH_MISSING_MESSAGES), false);

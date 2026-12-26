@@ -72,24 +72,38 @@
                 android:src="@drawable/ic_person"
                 tools:src="@tools:sample/avatars" />
 
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/status_booster_display_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    tools:text="@tools:sample/full_names" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/status_booster_username"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    tools:text="@tools:sample/full_names" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
             <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/status_booster_display_name"
+                android:id="@+id/status_booster_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:ellipsize="end"
                 android:maxLines="1"
-                tools:text="@tools:sample/full_names" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/status_booster_username"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                tools:text="@tools:sample/full_names" />
+                tools:text="2m" />
         </androidx.appcompat.widget.LinearLayoutCompat>
 
 
@@ -225,6 +239,10 @@
                         android:id="@+id/username"
                         app:layout_constraintTop_toBottomOf="@+id/display_name"
                         app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/relationship"
+                        app:layout_constraintHorizontal_bias="0"
+                        app:layout_constraintHorizontal_chainStyle="packed"
+                        app:layout_constrainedWidth="true"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
@@ -232,10 +250,25 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         tools:text="\@username\@instance.test" />
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/relationship"
+                        app:layout_constraintBaseline_toBaselineOf="@+id/username"
+                        app:layout_constraintStart_toEndOf="@+id/username"
+                        app:layout_constraintEnd_toStartOf="@+id/remote_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:maxLines="1"
+                        android:textColor="?colorPrimary"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        tools:text="@string/following"
+                        tools:visibility="visible" />
                     <TextView
                         android:id="@+id/remote_label"
                         app:layout_constraintTop_toBottomOf="@+id/display_name"
-                        app:layout_constraintStart_toEndOf="@+id/username"
+                        app:layout_constraintStart_toEndOf="@+id/relationship"
+                        app:layout_constraintEnd_toEndOf="parent"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"

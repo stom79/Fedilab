@@ -438,6 +438,7 @@
     <string name="mastohost_logo">MastoHost logo</string>
     <string name="emoji_picker">Emoji picker</string>
     <string name="expand_conversation">Expand the conversation</string>
+    <string name="collapse_conversation">Collapse the conversation</string>
     <string name="custom_emoji_picker">Custom emoji picker</string>
     <string name="favicon">Favicon</string>
     <string name="media_description">Add description for media (for the visually impaired)</string>
@@ -1491,6 +1492,7 @@
 
     <string name="SET_GROUP_REBLOGS" translatable="false">SET_GROUP_REBLOGS</string>
     <string name="SET_BOOST_ORIGINAL_DATE" translatable="false">SET_BOOST_ORIGINAL_DATE</string>
+    <string name="SET_DISPLAY_RELATIONSHIP" translatable="false">SET_DISPLAY_RELATIONSHIP</string>
     <string name="SET_TIMELINE_SCROLLBAR" translatable="false">SET_TIMELINE_SCROLLBAR</string>
     <string name="SET_REVERSE_TIMELINE" translatable="false">SET_REVERSE_TIMELINE</string>
     <string name="SET_COMPOSE_TOP_REVERSE" translatable="false">SET_COMPOSE_TOP_REVERSE</string>
@@ -2355,6 +2357,9 @@
     <string name="also_followed_by">Followed by:</string>
     <string name="Directory">Directory</string>
     <string name="boost_original_date">Display original date for boosts</string>
+    <string name="display_relationship">Display if you follow the author</string>
+    <string name="display_relationship_summary">Also displays if the author follows you</string>
+    <string name="mutual">Mutual</string>
     <string name="timeline_scrollbar">Display a scroll bar for timelines</string>
     <string name="reverse_timeline">Reverse timeline reading order</string>
     <string name="compose_top_reverse">Place compose button at the top</string>
@@ -2517,6 +2522,7 @@
     <string name="kw_group_reblogs">group, reblogs, boosts, combine, merge</string>
     <string name="kw_chat_direct">chat, direct message, dm, conversation</string>
     <string name="kw_boost_date">boost, date, original, reblog</string>
+    <string name="kw_display_relationship">follow, following, follower, mutual, relationship, author</string>
     <string name="kw_scrollbar">scrollbar, scroll</string>
     <string name="kw_reverse_timeline">reverse, order, reading, bottom</string>
     <string name="kw_compose_top_reverse">compose, button, top, reverse</string>

@@ -62,6 +62,7 @@ import app.fedilab.android.mastodon.client.entities.app.StatusCache;
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.MastodonHelper;
+import app.fedilab.android.mastodon.helper.RelationshipHelper;
 import app.fedilab.android.mastodon.ui.drawer.StatusAdapter;
 import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
@@ -747,7 +748,10 @@ public class AccountsVM extends AndroidViewModel {
             }
             Handler mainHandler = new Handler(Looper.getMainLooper());
             RelationShip finalRelationShip = relationShip;
-            Runnable myRunnable = () -> relationShipMutableLiveData.setValue(finalRelationShip);
+            Runnable myRunnable = () -> {
+                RelationshipHelper.update(token, finalRelationShip);
+                relationShipMutableLiveData.setValue(finalRelationShip);
+            };
             mainHandler.post(myRunnable);
         }).start();
         return relationShipMutableLiveData;
@@ -777,7 +781,10 @@ public class AccountsVM extends AndroidViewModel {
             }
             Handler mainHandler = new Handler(Looper.getMainLooper());
             RelationShip finalRelationShip = relationShip;
-            Runnable myRunnable = () -> relationShipMutableLiveData.setValue(finalRelationShip);
+            Runnable myRunnable = () -> {
+                RelationshipHelper.update(token, finalRelationShip);
+                relationShipMutableLiveData.setValue(finalRelationShip);
+            };
             mainHandler.post(myRunnable);
         }).start();
         return relationShipMutableLiveData;
@@ -868,7 +875,10 @@ public class AccountsVM extends AndroidViewModel {
                 }
                 Handler mainHandler = new Handler(Looper.getMainLooper());
                 RelationShip finalRelationShip = relationShip;
-                Runnable myRunnable = () -> relationShipMutableLiveData.setValue(finalRelationShip);
+                Runnable myRunnable = () -> {
+                    RelationshipHelper.update(token, finalRelationShip);
+                    relationShipMutableLiveData.setValue(finalRelationShip);
+                };
                 mainHandler.post(myRunnable);
             }
         }).start();

@@ -62,6 +62,7 @@ public class SettingsSearchIndex {
         list.add(new SettingsSearchEntry(R.string.group_reblogs, R.string.kw_group_reblogs, catTimelines, navTimelines, "SET_GROUP_REBLOGS"));
         list.add(new SettingsSearchEntry(R.string.chat_timeline_for_direct, R.string.kw_chat_direct, catTimelines, navTimelines, "SET_CHAT_FOR_CONVERSATION"));
         list.add(new SettingsSearchEntry(R.string.boost_original_date, R.string.kw_boost_date, catTimelines, navTimelines, "SET_BOOST_ORIGINAL_DATE"));
+        list.add(new SettingsSearchEntry(R.string.display_relationship, R.string.kw_display_relationship, catTimelines, navTimelines, "SET_DISPLAY_RELATIONSHIP"));
         list.add(new SettingsSearchEntry(R.string.timeline_scrollbar, R.string.kw_scrollbar, catTimelines, navTimelines, "SET_TIMELINE_SCROLLBAR"));
         list.add(new SettingsSearchEntry(R.string.reverse_timeline, R.string.kw_reverse_timeline, catTimelines, navTimelines, "SET_REVERSE_TIMELINE"));
         list.add(new SettingsSearchEntry(R.string.compose_top_reverse, R.string.kw_compose_top_reverse, catTimelines, navTimelines, "SET_COMPOSE_TOP_REVERSE"));

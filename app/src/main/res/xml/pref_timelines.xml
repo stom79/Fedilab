@@ -34,6 +34,13 @@
     <SwitchPreferenceCompat
         android:defaultValue="false"
         app:iconSpaceReserved="false"
+        app:key="@string/SET_DISPLAY_RELATIONSHIP"
+        app:singleLineTitle="false"
+        app:summary="@string/display_relationship_summary"
+        app:title="@string/display_relationship" />
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        app:iconSpaceReserved="false"
         app:key="@string/SET_TIMELINE_SCROLLBAR"
         app:singleLineTitle="false"
         app:title="@string/timeline_scrollbar" />
