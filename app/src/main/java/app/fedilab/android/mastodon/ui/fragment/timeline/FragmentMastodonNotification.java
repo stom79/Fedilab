@@ -412,11 +412,9 @@ public class FragmentMastodonNotification extends Fragment implements Notificati
             if (requireActivity().getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
                 actionBarHeight = TypedValue.complexToDimensionPixelSize(tv.data, getResources().getDisplayMetrics());
             }
-            boolean singleBar = sharedpref.getBoolean(getString(R.string.SET_USE_SINGLE_TOPBAR), false);
-            int visualBottomPadding = singleBar ? 0 : actionBarHeight;
             binding.recyclerView.setPadding(
                     binding.recyclerView.getPaddingLeft(),
-                    visualBottomPadding,
+                    actionBarHeight,
                     binding.recyclerView.getPaddingRight(),
                     actionBarHeight
             );

@@ -196,18 +196,10 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
                         timelineStatuses.add(0, statusPosted);
                         statusAdapter.notifyItemInserted(0);
                     } else if (delete_all_for_account_id != null) {
-                        List<Status> toRemove = new ArrayList<>();
                         if (timelineStatuses != null) {
-                            for (int position = 0; position < timelineStatuses.size(); position++) {
-                                if (timelineStatuses.get(position).account.id.equals(delete_all_for_account_id)) {
-                                    toRemove.add(timelineStatuses.get(position));
-                                }
-                            }
-                        }
-                        if (!toRemove.isEmpty()) {
-                            for (int i = 0; i < toRemove.size(); i++) {
-                                int position = getPosition(toRemove.get(i));
-                                if (position >= 0) {
+                            for (int position = timelineStatuses.size() - 1; position >= 0; position--) {
+                                Status status = timelineStatuses.get(position);
+                                if (status.account.id.equals(delete_all_for_account_id) || (status.reblog != null && status.reblog.account.id.equals(delete_all_for_account_id))) {
                                     timelineStatuses.remove(position);
                                     statusAdapter.notifyItemRemoved(position);
                                 }
@@ -1134,11 +1126,9 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
             if (requireActivity().getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
                 actionBarHeight = TypedValue.complexToDimensionPixelSize(tv.data, getResources().getDisplayMetrics());
             }
-            boolean singleBar = sharedpref.getBoolean(getString(R.string.SET_USE_SINGLE_TOPBAR), false);
-            int visualBottomPadding = singleBar ? 0 : actionBarHeight;
             binding.recyclerView.setPadding(
                     binding.recyclerView.getPaddingLeft(),
-                    visualBottomPadding,
+                    actionBarHeight,
                     binding.recyclerView.getPaddingRight(),
                     actionBarHeight
             );
