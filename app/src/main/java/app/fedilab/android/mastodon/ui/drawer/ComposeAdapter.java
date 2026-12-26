@@ -145,7 +145,10 @@ import es.dmoral.toasty.Toasty;
 
 public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     public static final int TYPE_COMPOSE = 1;
-    private static final int searchDeep = 15;
+    private static final int searchDeep = 50;
+    private static final String FEDILAB_HUGS_TRIGGER = ":fedilab_hugs:";
+    private static final String FEDILAB_MORSE_TRIGGER = ":fedilab_morse:";
+    private static final String FEDILAB_QUOTE_TRIGGER = ":fedilab_quote:";
     public static boolean autocomplete = false;
     public static String[] ALPHA = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r",
             "s", "t", "u", "v", "w", "x", "y", "z", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "!", ",", "?",
@@ -258,8 +261,8 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         return morseContent;
     }
 
-    private static void updateCharacterCount(ComposeViewHolder composeViewHolder) {
-        int charCount = MastodonHelper.countLength(composeViewHolder);
+    private void updateCharacterCount(ComposeViewHolder composeViewHolder) {
+        int charCount = MastodonHelper.countLength(composeViewHolder, MastodonHelper.useFullLength(context, account.instance));
         composeViewHolder.binding.characterCount.setText(String.valueOf(charCount));
         composeViewHolder.binding.characterProgress.setProgress(charCount);
 
@@ -597,6 +600,14 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 && (draft.spoiler_text == null || draft.spoiler_text.trim().isEmpty());
     }
 
+    private String removeSearch(String content, int cursorPosition, String search) {
+        String newContent = content.substring(0, cursorPosition);
+        if (newContent.endsWith(search)) {
+            newContent = newContent.substring(0, newContent.length() - search.length());
+        }
+        return newContent;
+    }
+
     /**
      * Initialize text watcher for content writing
      * It will allow to complete autocomplete edit text while starting words with @, #, : etc.
@@ -629,7 +640,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 buttonVisibility(holder);
                 //Text is copied pasted and the content is greater than the max of the instance
                 int max_car = MastodonHelper.getInstanceMaxChars(context, account.instance);
-                if (ComposeHelper.countLength(s.toString()) > max_car) {
+                if (ComposeHelper.countLength(s.toString(), MastodonHelper.useFullLength(context, account.instance)) > max_car) {
                     SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
                     String defaultFormat = sharedpreferences.getString(context.getString(R.string.SET_THREAD_MESSAGE), context.getString(R.string.DEFAULT_THREAD_VALUE));
                     //User asked to be prompted for threading long messages
@@ -641,7 +652,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         threadConfirm.setNegativeButton(R.string.thread_long_message_no, (dialog, which) -> dialog.dismiss());
                         threadConfirm.setPositiveButton(R.string.thread_long_message_yes, (dialog, which) -> {
                             String currentContent = holder.binding.content.getText().toString();
-                            ArrayList<String> splitText = ComposeHelper.splitToots(currentContent, max_car);
+                            ArrayList<String> splitText = ComposeHelper.splitToots(currentContent, max_car, MastodonHelper.useFullLength(context, account.instance));
                             if (splitText == null || splitText.isEmpty()) {
                                 dialog.dismiss();
                                 return;
@@ -663,7 +674,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         threadConfirm.show();
                     } else if (defaultFormat.compareToIgnoreCase("ENABLE") == 0 && !proceedToSplit) { //User wants to automatically thread long messages
                         proceedToSplit = true;
-                        ArrayList<String> splitText = ComposeHelper.splitToots(s.toString(), max_car);
+                        ArrayList<String> splitText = ComposeHelper.splitToots(s.toString(), max_car, MastodonHelper.useFullLength(context, account.instance));
                         int statusListSize = statusList.size();
                         int i = 0;
                         for (String message : splitText) {
@@ -685,7 +696,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if (proceedToSplit) {
                     proceedToSplit = false;
                     int max_car = MastodonHelper.getInstanceMaxChars(context, account.instance);
-                    ArrayList<String> splitText = ComposeHelper.splitToots(contentString, max_car);
+                    ArrayList<String> splitText = ComposeHelper.splitToots(contentString, max_car, MastodonHelper.useFullLength(context, account.instance));
                     if(!splitText.isEmpty()) {
                         contentString = splitText.get(0);
                         holder.binding.content.removeTextChangedListener(this);
@@ -694,7 +705,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         holder.binding.content.addTextChangedListener(this);
                     }
                 }
-                int currentLength = MastodonHelper.countLength(holder);
+                int currentLength = MastodonHelper.countLength(holder, MastodonHelper.useFullLength(context, account.instance));
                 if (promptDraftListener != null) {
                     promptDraftListener.promptDraft();
                 }
@@ -727,11 +738,8 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     Thread thread = new Thread() {
                         @Override
                         public void run() {
-                            String fedilabHugsTrigger = ":fedilab_hugs:";
-                            String fedilabMorseTrigger = ":fedilab_morse:";
-                            String fedilabQuoteTrigger = ":fedilab_quote:";
-                            if (finalContentString.contains(fedilabHugsTrigger)) {
-                                newContent[0] = finalContentString.replaceAll(Pattern.quote(fedilabHugsTrigger), "").trim();
+                            if (finalContentString.contains(FEDILAB_HUGS_TRIGGER)) {
+                                newContent[0] = finalContentString.replaceAll(Pattern.quote(FEDILAB_HUGS_TRIGGER), "").trim();
                                 int toFill = 500 - newContent[0].length();
                                 if (toFill <= 0) {
                                     return;
@@ -752,8 +760,8 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                     updateCharacterCount(holder);
                                 };
                                 mainHandler.post(myRunnable);
-                            } else if (finalContentString.contains(fedilabMorseTrigger)) {
-                                newContent[0] = finalContentString.replaceAll(fedilabMorseTrigger, "").trim();
+                            } else if (finalContentString.contains(FEDILAB_MORSE_TRIGGER)) {
+                                newContent[0] = finalContentString.replaceAll(FEDILAB_MORSE_TRIGGER, "").trim();
                                 List<String> mentions = new ArrayList<>();
                                 String mentionPattern = "@[a-z0-9_]+(@[a-z0-9.\\-]+[a-z0-9]+)?";
                                 final Pattern mPattern = Pattern.compile(mentionPattern, Pattern.CASE_INSENSITIVE);
@@ -797,8 +805,8 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                     updateCharacterCount(holder);
                                 };
                                 mainHandler.post(myRunnable);
-                            } else if (finalContentString.contains(fedilabQuoteTrigger)) {
-                                newContent[0] = finalContentString.replaceAll(fedilabQuoteTrigger, "").trim();
+                            } else if (finalContentString.contains(FEDILAB_QUOTE_TRIGGER)) {
+                                newContent[0] = finalContentString.replaceAll(FEDILAB_QUOTE_TRIGGER, "").trim();
                                 List<String> mentions = new ArrayList<>();
                                 String mentionPattern = "@[a-z0-9_]+(@[a-z0-9.\\-]+[a-z0-9]+)?";
                                 final Pattern mPattern = Pattern.compile(mentionPattern, Pattern.CASE_INSENSITIVE);
@@ -859,8 +867,6 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     currentCursorPosition[0] = holder.binding.content.getSelectionStart();
                 if (contentString.isEmpty())
                     currentCursorPosition[0] = 0;
-                //Only check last 15 characters before cursor position to avoid lags
-                //Less than 15 characters are written before the cursor position
                 searchLength[0] = Math.min(currentCursorPosition[0], searchDeep);
 
 
@@ -892,32 +898,13 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     holder.binding.laTexViewContainer.setVisibility(View.GONE);
                 }
 
-                String patternh = "^(.|\\s)*(:fedilab_hugs:)";
-                final Pattern hPattern = Pattern.compile(patternh);
-                Matcher mh = hPattern.matcher((contentString.substring(currentCursorPosition[0] - searchLength[0], currentCursorPosition[0])));
-
-                if (mh.matches()) {
+                String textBeforeCursor = contentString.substring(currentCursorPosition[0] - searchLength[0], currentCursorPosition[0]);
+                if (textBeforeCursor.endsWith(FEDILAB_HUGS_TRIGGER) || textBeforeCursor.endsWith(FEDILAB_MORSE_TRIGGER) || textBeforeCursor.endsWith(FEDILAB_QUOTE_TRIGGER)) {
                     autocomplete = true;
                     return;
                 }
 
-                String patternM = "^(.|\\s)*(:fedilab_morse:)";
-                final Pattern mPattern = Pattern.compile(patternM);
-                Matcher mm = mPattern.matcher((contentString.substring(currentCursorPosition[0] - searchLength[0], currentCursorPosition[0])));
-                if (mm.matches()) {
-                    autocomplete = true;
-                    return;
-                }
-
-                String patternQ = "^(.|\\s)*(:fedilab_quote:)";
-                final Pattern qPattern = Pattern.compile(patternQ);
-                Matcher mq = qPattern.matcher((contentString.substring(currentCursorPosition[0] - searchLength[0], currentCursorPosition[0])));
-                if (mq.matches()) {
-                    autocomplete = true;
-                    return;
-                }
-
-                String[] searchInArray = (contentString.substring(currentCursorPosition[0] - searchLength[0], currentCursorPosition[0])).split("\\s");
+                String[] searchInArray = textBeforeCursor.split("\\s");
                 if (searchInArray.length < 1) {
                     updateCharacterCount(holder);
                     return;
@@ -944,19 +931,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                 final String search = searchA[searchA.length - 1];
                                 holder.binding.content.setOnItemClickListener((parent, view, position, id) -> {
                                     Account account = accounts.get(position);
-                                    String deltaSearch = "";
-                                    //Less than 15 characters are written before the cursor position
-                                    int searchLength = Math.min(currentCursorPosition, searchDeep);
-                                    if (currentCursorPosition - searchLength > 0 && currentCursorPosition < oldContent.length())
-                                        deltaSearch = oldContent.substring(currentCursorPosition - searchLength, currentCursorPosition);
-                                    else {
-                                        if (currentCursorPosition >= oldContent.length())
-                                            deltaSearch = oldContent.substring(currentCursorPosition - searchLength);
-                                    }
-                                    if (!search.isEmpty())
-                                        deltaSearch = deltaSearch.replace("@" + search, "");
-                                    String newContent = oldContent.substring(0, currentCursorPosition - searchLength);
-                                    newContent += deltaSearch;
+                                    String newContent = removeSearch(oldContent, currentCursorPosition, "@" + search);
                                     newContent += "@" + account.acct + " ";
                                     int newPosition = newContent.length();
                                     if (currentCursorPosition < oldContent.length())
@@ -1017,20 +992,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                         if (position >= results.hashtags.size())
                                             return;
                                         Tag tag = results.hashtags.get(position);
-                                        String deltaSearch = "";
-                                        //Less than 15 characters are written before the cursor position
-                                        int searchLength = Math.min(currentCursorPosition, searchDeep);
-                                        if (currentCursorPosition - searchLength > 0 && currentCursorPosition < oldContent.length())
-                                            deltaSearch = oldContent.substring(currentCursorPosition - searchLength, currentCursorPosition);
-                                        else {
-                                            if (currentCursorPosition >= oldContent.length())
-                                                deltaSearch = oldContent.substring(currentCursorPosition - searchLength);
-                                        }
-
-                                        if (!search.isEmpty())
-                                            deltaSearch = deltaSearch.replace("#" + search, "");
-                                        String newContent = oldContent.substring(0, currentCursorPosition - searchLength);
-                                        newContent += deltaSearch;
+                                        String newContent = removeSearch(oldContent, currentCursorPosition, "#" + search);
                                         newContent += "#" + tag.name + " ";
                                         int newPosition = newContent.length();
                                         if (currentCursorPosition < oldContent.length())
@@ -1084,20 +1046,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                     final String search = searchA[searchA.length - 1];
                                     holder.binding.content.setOnItemClickListener((parent, view, position, id) -> {
                                         String shortcodeSelected = emojisToDisplay.get(position).shortcode;
-                                        String deltaSearch = "";
-                                        //Less than 15 characters are written before the cursor position
-                                        int searchLength = Math.min(currentCursorPosition, searchDeep);
-                                        if (currentCursorPosition - searchLength > 0 && currentCursorPosition < oldContent.length())
-                                            deltaSearch = oldContent.substring(currentCursorPosition - searchLength, currentCursorPosition);
-                                        else {
-                                            if (currentCursorPosition >= oldContent.length())
-                                                deltaSearch = oldContent.substring(currentCursorPosition - searchLength);
-                                        }
-
-                                        if (!search.isEmpty())
-                                            deltaSearch = deltaSearch.replace(":" + search, "");
-                                        String newContent = oldContent.substring(0, currentCursorPosition - searchLength);
-                                        newContent += deltaSearch;
+                                        String newContent = removeSearch(oldContent, currentCursorPosition, ":" + search);
                                         newContent += ":" + shortcodeSelected + ": ";
                                         int newPosition = newContent.length();
                                         if (currentCursorPosition < oldContent.length())
@@ -2043,7 +1992,7 @@ public class ComposeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     if (s.toString().trim().length() < 2) {
                         buttonVisibility(holder);
                     }
-                    int currentLength = MastodonHelper.countLength(holder);
+                    int currentLength = MastodonHelper.countLength(holder, MastodonHelper.useFullLength(context, account.instance));
                     holder.binding.characterCount.setText(String.valueOf(currentLength));
                     holder.binding.characterProgress.setProgress(currentLength);
                     int max_car = MastodonHelper.getInstanceMaxChars(context, account.instance);

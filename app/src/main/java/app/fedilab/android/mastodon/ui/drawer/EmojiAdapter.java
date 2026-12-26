@@ -15,77 +15,110 @@ package app.fedilab.android.mastodon.ui.drawer;
  * see <http://www.gnu.org/licenses>. */
 
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 
+import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import app.fedilab.android.R;
+import app.fedilab.android.databinding.DrawerEmojiCategoryBinding;
 import app.fedilab.android.databinding.DrawerEmojiPickerBinding;
 import app.fedilab.android.mastodon.client.entities.api.Emoji;
 import app.fedilab.android.mastodon.helper.EmojiLoader;
 
 
-public class EmojiAdapter extends BaseAdapter {
-    private final List<Emoji> emojiList;
+public class EmojiAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private static final int TYPE_CATEGORY = 0;
+    private static final int TYPE_EMOJI = 1;
+    private final List<Object> items = new ArrayList<>();
+    private final OnEmojiClick onEmojiClick;
 
-
-    public EmojiAdapter(List<Emoji> emojiList) {
-        this.emojiList = emojiList;
+    public EmojiAdapter(List<Emoji> emojiList, OnEmojiClick onEmojiClick) {
+        this.onEmojiClick = onEmojiClick;
+        Map<String, List<Emoji>> categories = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (Emoji emoji : emojiList) {
+            String category = emoji.category != null ? emoji.category : "";
+            List<Emoji> categoryEmojis = categories.get(category);
+            if (categoryEmojis == null) {
+                categoryEmojis = new ArrayList<>();
+                categories.put(category, categoryEmojis);
+            }
+            categoryEmojis.add(emoji);
+        }
+        for (Map.Entry<String, List<Emoji>> entry : categories.entrySet()) {
+            if (!entry.getKey().isEmpty()) {
+                items.add(entry.getKey());
+            }
+            items.addAll(entry.getValue());
+        }
     }
 
-    public int getCount() {
-        return emojiList == null ? 0 : emojiList.size();
+    public boolean isCategory(int position) {
+        return getItemViewType(position) == TYPE_CATEGORY;
     }
-
-    public Emoji getItem(int position) {
-        return emojiList.get(position);
-    }
-
 
     @Override
-    public View getView(int position, View convertView, ViewGroup parent) {
-        final Emoji emoji = emojiList.get(position);
-        EmojiViewHolder holder;
-        if (convertView == null) {
-            DrawerEmojiPickerBinding drawerEmojiPickerBinding = DrawerEmojiPickerBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
-            holder = new EmojiViewHolder(drawerEmojiPickerBinding);
-            holder.view = drawerEmojiPickerBinding.getRoot();
-            holder.view.setTag(holder);
-        } else {
-            holder = (EmojiViewHolder) convertView.getTag();
-        }
-
-        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(holder.view.getContext());
-        boolean disableAnimatedEmoji = sharedpreferences.getBoolean(parent.getContext().getString(R.string.SET_DISABLE_ANIMATED_EMOJI), false);
-        EmojiLoader.loadEmoji(holder.binding.imgCustomEmoji, !disableAnimatedEmoji ? emoji.url : emoji.static_url);
-
-        return holder.view;
+    public int getItemViewType(int position) {
+        return items.get(position) instanceof Emoji ? TYPE_EMOJI : TYPE_CATEGORY;
     }
 
-
-    public long getItemId(int position) {
-        return position;
-    }
-
-
+    @Override
     public int getItemCount() {
-        return emojiList.size();
+        return items.size();
     }
 
-    public static class EmojiViewHolder extends RecyclerView.ViewHolder {
+    @NonNull
+    @Override
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
+        if (viewType == TYPE_CATEGORY) {
+            return new CategoryViewHolder(DrawerEmojiCategoryBinding.inflate(layoutInflater, parent, false));
+        }
+        return new EmojiViewHolder(DrawerEmojiPickerBinding.inflate(layoutInflater, parent, false));
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int position) {
+        if (viewHolder instanceof CategoryViewHolder categoryViewHolder) {
+            categoryViewHolder.binding.category.setText((String) items.get(position));
+            return;
+        }
+        Emoji emoji = (Emoji) items.get(position);
+        EmojiViewHolder holder = (EmojiViewHolder) viewHolder;
+        Context context = holder.itemView.getContext();
+        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        boolean disableAnimatedEmoji = sharedpreferences.getBoolean(context.getString(R.string.SET_DISABLE_ANIMATED_EMOJI), false);
+        EmojiLoader.loadEmoji(holder.binding.imgCustomEmoji, !disableAnimatedEmoji ? emoji.url : emoji.static_url);
+        holder.itemView.setOnClickListener(v -> onEmojiClick.onClick(emoji));
+    }
+
+    public interface OnEmojiClick {
+        void onClick(Emoji emoji);
+    }
+
+    static class EmojiViewHolder extends RecyclerView.ViewHolder {
         DrawerEmojiPickerBinding binding;
-        private View view;
 
         EmojiViewHolder(DrawerEmojiPickerBinding itemView) {
             super(itemView.getRoot());
-            this.view = itemView.getRoot();
+            binding = itemView;
+        }
+    }
+
+    static class CategoryViewHolder extends RecyclerView.ViewHolder {
+        DrawerEmojiCategoryBinding binding;
+
+        CategoryViewHolder(DrawerEmojiCategoryBinding itemView) {
+            super(itemView.getRoot());
             binding = itemView;
         }
     }

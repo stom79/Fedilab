@@ -22,7 +22,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
-import android.util.Patterns;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.Toast;
@@ -379,21 +378,13 @@ public class MastodonHelper {
     /***
      * Returns the length used when composing a toot
      * @param composeViewHolder ComposeAdapter.ComposeViewHolder itemHolder for compose elements
+     * @param fullLength        boolean - true to count full links and mentions
      * @return int - characters used
      */
-    public static int countLength(ComposeAdapter.ComposeViewHolder composeViewHolder) {
+    public static int countLength(ComposeAdapter.ComposeViewHolder composeViewHolder, boolean fullLength) {
         String content = composeViewHolder.binding.content.getText().toString();
         String cwContent = composeViewHolder.binding.contentSpoiler.getText().toString();
-        String contentCount = content;
-        contentCount = contentCount.replaceAll("(?i)(^|[^/\\w])@(([a-z0-9_]+)@[a-z0-9.-]+[a-z0-9]+)", "$1@$3");
-        Matcher matcherALink = Patterns.WEB_URL.matcher(contentCount);
-        while (matcherALink.find()) {
-            final String url = matcherALink.group(1);
-            if (url != null) {
-                contentCount = contentCount.replace(url, "abcdefghijklmnopkrstuvw");
-            }
-        }
-        int contentLength = contentCount.length() - countWithEmoji(content);
+        int contentLength = ComposeHelper.countLength(content, fullLength) - countWithEmoji(content);
         int cwLength = cwContent.length() - countWithEmoji(cwContent);
         return cwLength + contentLength;
     }
@@ -602,6 +593,25 @@ public class MastodonHelper {
             }
         }
         return max_car;
+    }
+
+    /**
+     * Pleroma counts links and mentions with their full length
+     *
+     * @param context  Context
+     * @param instance String - instance of the account
+     * @return boolean
+     */
+    public static boolean useFullLength(Context context, String instance) {
+        if (instance == null) {
+            return false;
+        }
+        Instance info = instanceInfo;
+        if (!instance.equals(MainActivity.currentInstance) || info == null) {
+            SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
+            info = Instance.restore(sharedpreferences.getString(context.getString(R.string.INSTANCE_INFO) + instance, null));
+        }
+        return info != null && info.pleroma != null;
     }
 
     public enum MediaAccountType {

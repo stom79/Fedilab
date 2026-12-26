@@ -26,6 +26,7 @@ import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -40,6 +41,8 @@ import app.fedilab.android.mastodon.client.entities.api.Emoji;
 import app.fedilab.android.mastodon.ui.drawer.EmojiAdapter;
 
 public class UnifiedEmojiPicker {
+
+    private static final int EMOJIS_PER_ROW = 5;
 
     public interface OnUnicodeEmojiSelected {
         void onEmojiSelected(String unicode);
@@ -134,11 +137,11 @@ public class UnifiedEmojiPicker {
                 @Override
                 public void onTabSelected(TabLayout.Tab tab) {
                     if (tab.getPosition() == 0) {
-                        binding.gridview.setVisibility(View.VISIBLE);
+                        binding.customEmojis.setVisibility(View.VISIBLE);
                         binding.emojiPickerView.setVisibility(View.GONE);
                         binding.buttonSearch.setVisibility(View.VISIBLE);
                     } else {
-                        binding.gridview.setVisibility(View.GONE);
+                        binding.customEmojis.setVisibility(View.GONE);
                         binding.emojiPickerView.setVisibility(View.VISIBLE);
                         binding.buttonSearch.setVisibility(View.GONE);
                         binding.searchLayout.setVisibility(View.GONE);
@@ -157,7 +160,7 @@ public class UnifiedEmojiPicker {
         } else {
             binding.tabLayout.setVisibility(View.GONE);
             binding.buttonSearch.setVisibility(View.GONE);
-            binding.gridview.setVisibility(View.GONE);
+            binding.customEmojis.setVisibility(View.GONE);
             binding.emojiPickerView.setVisibility(View.VISIBLE);
         }
 
@@ -172,15 +175,20 @@ public class UnifiedEmojiPicker {
                                               List<Emoji> emojis,
                                               OnCustomEmojiSelected customCallback,
                                               BottomSheetDialog bottomSheet) {
-        binding.gridview.setAdapter(new EmojiAdapter(emojis));
-        binding.gridview.setOnItemClickListener((parent, view, position, id) -> {
-            if (position < emojis.size()) {
-                Emoji emoji = emojis.get(position);
-                if (customCallback != null) {
-                    customCallback.onEmojiSelected(emoji.shortcode, emoji.url, emoji.static_url);
-                }
-                bottomSheet.dismiss();
+        EmojiAdapter emojiAdapter = new EmojiAdapter(emojis, emoji -> {
+            if (customCallback != null) {
+                customCallback.onEmojiSelected(emoji.shortcode, emoji.url, emoji.static_url);
+            }
+            bottomSheet.dismiss();
+        });
+        GridLayoutManager gridLayoutManager = new GridLayoutManager(binding.getRoot().getContext(), EMOJIS_PER_ROW);
+        gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                return emojiAdapter.isCategory(position) ? EMOJIS_PER_ROW : 1;
             }
         });
+        binding.customEmojis.setLayoutManager(gridLayoutManager);
+        binding.customEmojis.setAdapter(emojiAdapter);
     }
 }

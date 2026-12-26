@@ -25,19 +25,26 @@ import android.text.TextWatcher;
 import android.util.Patterns;
 import android.widget.AutoCompleteTextView;
 
+import androidx.lifecycle.LifecycleOwner;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import app.fedilab.android.BaseMainActivity;
+import app.fedilab.android.mastodon.client.entities.api.Account;
 import app.fedilab.android.mastodon.client.entities.api.Emoji;
+import app.fedilab.android.mastodon.ui.drawer.AccountsSearchAdapter;
 import app.fedilab.android.mastodon.ui.drawer.EmojiSearchAdapter;
+import app.fedilab.android.mastodon.viewmodel.mastodon.AccountsVM;
 
 
 public class ComposeHelper {
 
     private static final int SEARCH_DEEP = 15;
     private static final Pattern EMOJI_PATTERN = Pattern.compile(":([\\w_]+)$");
+    private static final Pattern MENTION_PATTERN = Pattern.compile("(?:^|[\\s(])(@[\\w-]+(?:@[\\w.-]+)?)$");
 
     public static void setupEmojiAutocomplete(AutoCompleteTextView field, List<Emoji> emojisList, Context context) {
         field.addTextChangedListener(new TextWatcher() {
@@ -118,15 +125,65 @@ public class ComposeHelper {
         });
     }
 
+    public static void setupMentionAutocomplete(AutoCompleteTextView field, AccountsVM accountsVM, LifecycleOwner lifecycleOwner, Context context) {
+        field.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                int cursor = field.getSelectionStart();
+                if (cursor <= 0) {
+                    return;
+                }
+                Matcher matcherMention = MENTION_PATTERN.matcher(s.toString().substring(0, cursor));
+                if (!matcherMention.find()) {
+                    field.dismissDropDown();
+                    return;
+                }
+                accountsVM.searchAccounts(BaseMainActivity.currentInstance, BaseMainActivity.currentToken, matcherMention.group(1), 5, false, false)
+                        .observe(lifecycleOwner, accounts -> displayAccounts(field, accounts, context));
+            }
+        });
+    }
+
+    private static void displayAccounts(AutoCompleteTextView field, List<Account> accounts, Context context) {
+        int currentCursorPosition = field.getSelectionStart();
+        if (accounts == null || currentCursorPosition <= 0) {
+            return;
+        }
+        String oldContent = field.getText().toString();
+        Matcher matcherMention = MENTION_PATTERN.matcher(oldContent.substring(0, currentCursorPosition));
+        if (!matcherMention.find()) {
+            return;
+        }
+        int mentionPosition = matcherMention.start(1);
+        field.setThreshold(1);
+        field.setAdapter(new AccountsSearchAdapter(context, accounts));
+        field.setOnItemClickListener((parent, view, position, id) -> {
+            String newContent = oldContent.substring(0, mentionPosition) + "@" + accounts.get(position).acct + " ";
+            int newPosition = newContent.length();
+            newContent += oldContent.substring(currentCursorPosition);
+            field.setText(newContent);
+            field.setSelection(newPosition);
+            field.setAdapter(new AccountsSearchAdapter(context, new ArrayList<>()));
+        });
+    }
 
     /**
      * Allows to split the toot by dot "." for sentences - adds number at the end automatically
      *
-     * @param content  String initial content
-     * @param maxChars int the max chars per toot
+     * @param content    String initial content
+     * @param maxChars   int the max chars per toot
+     * @param fullLength boolean true if links and mentions count in full on the instance (ie: Pleroma)
      * @return ArrayList<String> split toot
      */
-    public static ArrayList<String> splitToots(String content, int maxChars) {
+    public static ArrayList<String> splitToots(String content, int maxChars, boolean fullLength) {
         String[] splitContent = content.split("\\s");
 
 
@@ -151,7 +208,7 @@ public class ComposeHelper {
         for (String mention : mentions) {
             mentionString.append(mention).append(" ");
         }
-        mentionLength = countLength(mentionString.toString()) + 1;
+        mentionLength = countLength(mentionString.toString(), fullLength) + 1;
         int maxCharsPerMessage = maxChars - mentionLength;
         int totalCurrent = 0;
         ArrayList<String> reply = new ArrayList<>();
@@ -196,10 +253,14 @@ public class ComposeHelper {
 
     /***
      * Returns the length used when composing a toot
-     * @param mentions String containing mentions
+     * @param mentions   String containing mentions
+     * @param fullLength boolean true if links and mentions count in full on the instance
      * @return int - characters used
      */
-    public static int countLength(String mentions) {
+    public static int countLength(String mentions, boolean fullLength) {
+        if (fullLength) {
+            return mentions.length();
+        }
         String contentCount = mentions;
         contentCount = contentCount.replaceAll("(?i)(^|[^/\\w])@(([a-z0-9_]+)@[a-z0-9.-]+[a-z0-9]+)", "$1@$3");
         Matcher matcherALink = Patterns.WEB_URL.matcher(contentCount);

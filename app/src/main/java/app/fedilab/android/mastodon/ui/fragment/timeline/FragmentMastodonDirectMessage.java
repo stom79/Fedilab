@@ -86,12 +86,14 @@ import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
 import app.fedilab.android.mastodon.client.entities.app.StatusDraft;
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.CommentDecorationHelper;
+import app.fedilab.android.mastodon.helper.ComposeHelper;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.ThemeHelper;
 import app.fedilab.android.mastodon.imageeditor.EditImageActivity;
 import app.fedilab.android.mastodon.jobs.ComposeWorker;
 import app.fedilab.android.mastodon.services.ThreadMessageService;
 import app.fedilab.android.mastodon.ui.drawer.StatusDirectMessageAdapter;
+import app.fedilab.android.mastodon.viewmodel.mastodon.AccountsVM;
 import app.fedilab.android.mastodon.viewmodel.mastodon.StatusesVM;
 import es.dmoral.toasty.Toasty;
 
@@ -250,6 +252,8 @@ public class FragmentMastodonDirectMessage extends Fragment {
             onSubmit(prepareDraft(statusCompose, MainActivity.currentInstance, MainActivity.currentUserID));
         });
         registerReceivers();
+        AccountsVM accountsVM = new ViewModelProvider(FragmentMastodonDirectMessage.this).get(AccountsVM.class);
+        ComposeHelper.setupMentionAutocomplete(binding.text, accountsVM, getViewLifecycleOwner(), requireActivity());
         binding.text.setKeyBoardInputCallbackListener((inputContentInfo, flags, opts) -> {
             if (inputContentInfo != null) {
                 Uri uri = inputContentInfo.getContentUri();
