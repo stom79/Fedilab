@@ -1536,4 +1536,27 @@
     <string name="set_wait_server_actions">等待确认</string>
     <string name="set_wait_server_actions_description">只在你的实例确认了操作后才给点赞、转嘟、书签按钮添加颜色</string>
     <string name="toot_error_no_recipient">没人被提及，没人会看到你的回复</string>
+    <string name="collapse_conversation">折叠此对话</string>
+    <string name="display_relationship">你关注该作者时显示</string>
+    <string name="display_relationship_summary">该作者关注你时也会显示</string>
+    <string name="mutual">互相</string>
+    <string name="followed_threads">已关注的对话</string>
+    <string name="followed_threads_empty">没有关注任何对话！</string>
+    <string name="follow_thread">关注对话</string>
+    <string name="followed_thread">关注了对话</string>
+    <string name="followed_thread_until">关注到 %1$s 为止</string>
+    <string name="follow_thread_12_hours">12 小时</string>
+    <string name="follow_thread_no_limit">无时间限制</string>
+    <string name="follow_thread_renew">有新回复时延长关注时间</string>
+    <string name="followed_thread_renew">自动延长</string>
+    <string name="followed_thread_disable_renew">禁用自动延长</string>
+    <string name="followed_thread_time_left">剩余 %1$s</string>
+    <string name="notif_thread_reply">在你关注的对话中进行了回复</string>
+    <plurals name="notif_thread_replies">
+        <item quantity="one">%d new reply in a conversation you follow</item>
+        <item quantity="other">你关注的对话中的 %d 条新回复</item>
+    </plurals>
+    <string name="set_notif_thread">通知关注的对话中的新回复</string>
+    <string name="set_followed_threads_delay">隔多久检查关注的对话</string>
+    <string name="set_followed_threads_delay_summary">%1$s, 更常用于短关注时长</string>
 </resources>
