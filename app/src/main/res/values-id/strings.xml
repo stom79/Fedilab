@@ -1456,4 +1456,15 @@
     <string name="cache_diff_constraint_app_mute">Akun dibisukan: %1$d</string>
     <string name="cache_diff_constraint_app_reblog_group">Boost yang dikelompokkan: %1$d</string>
     <string name="kw_emoji_font">emoji, font, unicode, unduh, glyph</string>
+    <string name="label_color">Warna label</string>
+    <string name="remove_label_color">Hapus warna</string>
+    <string name="collapse_conversation">Singkirkan percakapan</string>
+    <string name="hide_media_with_warning">Sembunyikan media dengan peringatan</string>
+    <string name="hide_media_with_warning_description">Sembunyikan media di balik peringatan, tanpa menyembunyikan teks itu sendiri</string>
+    <string name="theme_shortcut">Pintasan tema</string>
+    <string name="switch_theme">Ganti tema</string>
+    <string name="set_media_description_hidden">Deskripsi pada media tersembunyi</string>
+    <string name="set_media_description_hidden_summary">Tampilkan deskripsi di atas media yang tersembunyi</string>
+    <string name="no_media_description">Tidak ada deskripsi</string>
+    <string name="set_media_no_description_indicator_summary">Indikator deskripsi yang hilang</string>
 </resources>
