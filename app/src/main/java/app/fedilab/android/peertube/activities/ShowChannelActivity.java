@@ -316,6 +316,7 @@ public class ShowChannelActivity extends BaseBarActivity {
             doAction = action.UNFOLLOW;
         } else {
             binding.accountFollow.setText(R.string.action_follow);
+            binding.accountFollow.setBackgroundTintList(ColorStateList.valueOf(Helper.getAttColor(ShowChannelActivity.this, R.attr.colorPrimary)));
             doAction = action.FOLLOW;
         }
         binding.accountFollow.setVisibility(View.VISIBLE);
@@ -337,6 +338,7 @@ public class ShowChannelActivity extends BaseBarActivity {
 
         if (apiResponse.getError() != null) {
             Toasty.error(ShowChannelActivity.this, apiResponse.getError().getError(), Toast.LENGTH_LONG).show();
+            manageButtonVisibility();
             return;
         }
         String target = channel.getAcct();
@@ -348,10 +350,8 @@ public class ShowChannelActivity extends BaseBarActivity {
             intentBC.putExtras(b);
         }
         if (statusAction == RetrofitPeertubeAPI.ActionType.UNFOLLOW || statusAction == RetrofitPeertubeAPI.ActionType.FOLLOW) {
-            RelationshipVM viewModel = new ViewModelProvider(ShowChannelActivity.this).get(RelationshipVM.class);
-            List<String> uris = new ArrayList<>();
-            uris.add(target);
-            viewModel.get(uris).observe(ShowChannelActivity.this, this::manageVIewRelationship);
+            relationship.put(target, statusAction == RetrofitPeertubeAPI.ActionType.FOLLOW);
+            manageButtonVisibility();
         } else if (statusAction == RetrofitPeertubeAPI.ActionType.MUTE) {
             Toasty.info(ShowChannelActivity.this, getString(R.string.muted_done), Toast.LENGTH_LONG).show();
         }

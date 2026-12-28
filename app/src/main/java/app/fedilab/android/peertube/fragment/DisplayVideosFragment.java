@@ -453,8 +453,13 @@ public class DisplayVideosFragment extends Fragment implements AccountsHorizonta
         if (type == TimelineVM.TimelineType.SUBSCRIBTIONS && reload) {
             DisplayVideosFragment subscriptionFragment = ((PeertubeMainActivity) context).getSubscriptionFragment();
             if (subscriptionFragment != null) {
-                FragmentTransaction ft = ((PeertubeMainActivity) context).getSupportFragmentManager().beginTransaction();
-                ft.detach(subscriptionFragment).attach(subscriptionFragment).commit();
+                forChannel = null;
+                final FragmentTransaction ft1 = ((PeertubeMainActivity) context).getSupportFragmentManager().beginTransaction();
+                ft1.detach(subscriptionFragment);
+                ft1.commit();
+                final FragmentTransaction ft2 = ((PeertubeMainActivity) context).getSupportFragmentManager().beginTransaction();
+                ft2.attach(subscriptionFragment);
+                ft2.commit();
             }
         } else {
             int size = peertubes.size();
