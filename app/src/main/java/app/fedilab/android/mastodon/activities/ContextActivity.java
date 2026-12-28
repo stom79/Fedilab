@@ -209,6 +209,9 @@ public class ContextActivity extends BaseActivity implements FragmentMastodonCon
         Bundle args = new Bundle();
         args.putSerializable(Helper.ARG_STATUS, focusedStatus);
         args.putString(Helper.ARG_REMOTE_INSTANCE, remote_instance);
+        if (focusedStatusURI != null && !focusedStatusURI.equalsIgnoreCase(focusedStatus.uri)) {
+            args.putString(Helper.ARG_FOCUSED_STATUS_URI, focusedStatusURI);
+        }
         new CachedBundle(ContextActivity.this).insertBundle(args, Helper.getCurrentAccount(ContextActivity.this), bundleId -> {
             Bundle bundle = new Bundle();
             bundle.putLong(Helper.ARG_INTENT_ID, bundleId);

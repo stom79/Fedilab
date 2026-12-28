@@ -783,6 +783,7 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                     Intent intentContext = new Intent(activity, ContextActivity.class);
                     Bundle args2 = new Bundle();
                     args2.putSerializable(Helper.ARG_STATUS, status);
+                    args2.putString(Helper.ARG_FOCUSED_STATUS_URI, bundle.getString(Helper.ARG_FOCUSED_STATUS_URI));
                     new CachedBundle(activity).insertBundle(args2, Helper.getCurrentAccount(activity), bundleId2 -> {
                         Bundle bundleCached = new Bundle();
                         bundleCached.putLong(Helper.ARG_INTENT_ID, bundleId2);

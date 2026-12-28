@@ -486,6 +486,9 @@ public class NotificationsHelper {
                 intent.putExtra(Helper.PREF_USER_ID, account.user_id);
                 if (notifType == Helper.NotifType.THREAD) {
                     intent.putExtra(Helper.ARG_FOLLOWED_THREAD_ID, targeted_status.id);
+                    if (notification.threadReplies == 1) {
+                        args.putString(Helper.ARG_FOCUSED_STATUS_URI, notification.status.uri);
+                    }
                 }
                 if (targeted_account != null) {
                     args.putSerializable(Helper.INTENT_TARGETED_ACCOUNT, targeted_account);
