@@ -1153,4 +1153,5 @@
     <string name="revoke_quote_title">Post entfernen?</string>
     <string name="notif_moderation_warning_suspend">Dein Konto wurde gesperrt.</string>
     <string name="notif_moderation_warning_silence">Dein Konto wurde eingeschränkt.</string>
+    <string name="emoji_size">Benutzerdefinierte Emoji-Größen</string>
 </resources>
