@@ -24,7 +24,9 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
 import java.io.Serializable;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.sqlite.Sqlite;
@@ -84,6 +86,28 @@ public class SeenComments implements Serializable {
             e.printStackTrace();
             return null;
         }
+    }
+
+    public Set<String> getSeenIds(BaseAccount account, String contextStatusId, String firstStatusId) throws DBException {
+        if (db == null) {
+            throw new DBException("db is null. Wrong initialization.");
+        }
+        Set<String> seenIds = new LinkedHashSet<>();
+        try {
+            Cursor c = db.query(Sqlite.TABLE_SEEN_COMMENTS, new String[]{Sqlite.COL_DESCENDANT_IDS}, Sqlite.COL_INSTANCE + " = ? AND " + Sqlite.COL_USER_ID + " = ? AND ("
+                            + Sqlite.COL_CONTEXT_STATUS_ID + " IN (?, ?) OR " + Sqlite.COL_DESCENDANT_IDS + " LIKE ?)",
+                    new String[]{account.instance, account.user_id, contextStatusId, firstStatusId, "%\"" + firstStatusId + "\"%"}, null, null, null);
+            while (c.moveToNext()) {
+                List<String> ids = restoreIdListFromString(c.getString(c.getColumnIndexOrThrow(Sqlite.COL_DESCENDANT_IDS)));
+                if (ids != null) {
+                    seenIds.addAll(ids);
+                }
+            }
+            c.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return seenIds;
     }
 
     public long insertOrUpdate(BaseAccount account, String contextStatusId, List<String> descendantIds) throws DBException {

@@ -369,20 +369,20 @@ public class FragmentMastodonContext extends Fragment {
             SeenComments seenCommentsDAO = new SeenComments(requireActivity());
             BaseAccount currentAccount = Helper.getCurrentAccount(requireActivity());
             if (currentAccount != null) {
-                List<String> currentDescendantIds = new ArrayList<>();
-                for (Status descendant : sortedDescendants) {
-                    currentDescendantIds.add(descendant.id);
-                }
+                Set<String> seenIds = seenCommentsDAO.getSeenIds(currentAccount, focusedStatus.id, firstStatus.id);
                 SeenComments previouslySeen = seenCommentsDAO.getSeenComments(currentAccount, focusedStatus.id);
                 if (previouslySeen != null && previouslySeen.descendant_ids != null) {
-                    Set<String> seenSet = new HashSet<>(previouslySeen.descendant_ids);
                     for (Status descendant : sortedDescendants) {
-                        if (!seenSet.contains(descendant.id)) {
+                        if (!seenIds.contains(descendant.id)) {
                             descendant.isNewComment = true;
                         }
                     }
                 }
-                seenCommentsDAO.insertOrUpdate(currentAccount, focusedStatus.id, currentDescendantIds);
+                seenIds.addAll(allParentIds);
+                for (Status descendant : sortedDescendants) {
+                    seenIds.add(descendant.id);
+                }
+                seenCommentsDAO.insertOrUpdate(currentAccount, focusedStatus.id, new ArrayList<>(seenIds));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -544,11 +544,12 @@ public class FragmentMastodonContext extends Fragment {
         if (highlightNewComments) try {
             BaseAccount currentAccount = Helper.getCurrentAccount(requireActivity());
             if (currentAccount != null) {
-                List<String> currentDescendantIds = new ArrayList<>();
+                SeenComments seenCommentsDAO = new SeenComments(requireActivity());
+                Set<String> seenIds = seenCommentsDAO.getSeenIds(currentAccount, focusedStatus.id, firstStatus.id);
                 for (Status descendant : sortedDescendants) {
-                    currentDescendantIds.add(descendant.id);
+                    seenIds.add(descendant.id);
                 }
-                new SeenComments(requireActivity()).insertOrUpdate(currentAccount, focusedStatus.id, currentDescendantIds);
+                seenCommentsDAO.insertOrUpdate(currentAccount, focusedStatus.id, new ArrayList<>(seenIds));
             }
         } catch (Exception e) {
             e.printStackTrace();
