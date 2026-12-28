@@ -15,6 +15,10 @@ package app.fedilab.android.mastodon.activities;
  * see <http://www.gnu.org/licenses>. */
 
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
@@ -28,6 +32,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -56,6 +61,12 @@ public class DraftActivity extends BaseActivity implements StatusDraftAdapter.Dr
     private StatusDraftAdapter statusDraftAdapter;
     private TimelinesVM timelinesVM;
     private LinearLayoutManager mLayoutManager;
+    private final BroadcastReceiver draftRemovedReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            refreshDrafts();
+        }
+    };
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -84,6 +95,7 @@ public class DraftActivity extends BaseActivity implements StatusDraftAdapter.Dr
         timelinesVM = new ViewModelProvider(DraftActivity.this).get(TimelinesVM.class);
         timelinesVM.getDrafts(Helper.getCurrentAccount(DraftActivity.this))
                 .observe(DraftActivity.this, this::initializeDraftView);
+        ContextCompat.registerReceiver(DraftActivity.this, draftRemovedReceiver, new IntentFilter(Helper.INTENT_DRAFT_REMOVED), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override
@@ -177,6 +189,16 @@ public class DraftActivity extends BaseActivity implements StatusDraftAdapter.Dr
     protected void onResume() {
         super.onResume();
         //We need to check if drafts changed (ie when coming back from the compose activity)
+        refreshDrafts();
+    }
+
+    @Override
+    protected void onDestroy() {
+        unregisterReceiver(draftRemovedReceiver);
+        super.onDestroy();
+    }
+
+    private void refreshDrafts() {
         if (statusDrafts != null && timelinesVM != null) {
             timelinesVM.getDrafts(Helper.getCurrentAccount(DraftActivity.this))
                     .observe(DraftActivity.this, this::updateDrafts);
@@ -202,6 +224,8 @@ public class DraftActivity extends BaseActivity implements StatusDraftAdapter.Dr
             if (currentPosition < this.statusDrafts.size()) {
                 binding.lvStatus.scrollToPosition(currentPosition);
             }
+        } else {
+            onAllDeleted();
         }
     }
 

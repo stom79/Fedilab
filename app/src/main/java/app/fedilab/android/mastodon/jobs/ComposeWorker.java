@@ -350,11 +350,7 @@ public class ComposeWorker extends Worker {
                                     e.printStackTrace();
                                 }
                                 if (i >= dataPost.statusDraft.statusDraftList.size() - 1) {
-                                    try {
-                                        new StatusDraft(context).removeDraft(dataPost.statusDraft);
-                                    } catch (DBException e) {
-                                        e.printStackTrace();
-                                    }
+                                    removeDraft(context, dataPost.statusDraft);
                                     if (dataPost.redraftStatusId != null) {
                                         try {
                                             mastodonStatusesService.deleteStatus(dataPost.token, dataPost.redraftStatusId, null).execute();
@@ -459,11 +455,7 @@ public class ComposeWorker extends Worker {
                     dataPost.messageSent = dataPost.messageToSend;
                 }
                 if (i >= (statuses.size() - 1)) {
-                    try {
-                        new StatusDraft(context).removeDraft(dataPost.statusDraft);
-                    } catch (DBException e) {
-                        e.printStackTrace();
-                    }
+                    removeDraft(context, dataPost.statusDraft);
                     if (dataPost.service != null) {
                         dataPost.service.stopSelf();
                     }
@@ -488,6 +480,17 @@ public class ComposeWorker extends Worker {
                 context.sendBroadcast(intentBD);
             });
         }
+    }
+
+    private static void removeDraft(Context context, StatusDraft statusDraft) {
+        try {
+            new StatusDraft(context).removeDraft(statusDraft);
+        } catch (DBException e) {
+            e.printStackTrace();
+        }
+        Intent intentBD = new Intent(Helper.INTENT_DRAFT_REMOVED);
+        intentBD.setPackage(BuildConfig.APPLICATION_ID);
+        context.sendBroadcast(intentBD);
     }
 
     private static String[] postAttachment(Context context, MastodonStatusesService mastodonStatusesService, DataPost dataPost, MultipartBody.Part fileMultipartBody, Attachment attachment) {
@@ -654,11 +657,7 @@ public class ComposeWorker extends Worker {
                             e.printStackTrace();
                         }
                         if (i >= dataPost.statusDraft.statusDraftList.size() - 1) {
-                            try {
-                                new StatusDraft(context).removeDraft(dataPost.statusDraft);
-                            } catch (DBException e) {
-                                e.printStackTrace();
-                            }
+                            removeDraft(context, dataPost.statusDraft);
                             if (dataPost.service != null) {
                                 dataPost.service.stopSelf();
                             }
@@ -680,11 +679,7 @@ public class ComposeWorker extends Worker {
                             e.printStackTrace();
                         }
                         if (i >= dataPost.statusDraft.statusDraftList.size() - 1) {
-                            try {
-                                new StatusDraft(context).removeDraft(dataPost.statusDraft);
-                            } catch (DBException e) {
-                                e.printStackTrace();
-                            }
+                            removeDraft(context, dataPost.statusDraft);
                             if (dataPost.redraftStatusId != null) {
                                 try {
                                     misskeyService.deleteNote(new MisskeyRequest.NoteIdRequest(dataPost.token, dataPost.redraftStatusId)).execute();
@@ -732,11 +727,7 @@ public class ComposeWorker extends Worker {
         }
 
         if (firstSendMessage != null) {
-            try {
-                new StatusDraft(context).removeDraft(dataPost.statusDraft);
-            } catch (DBException e) {
-                e.printStackTrace();
-            }
+            removeDraft(context, dataPost.statusDraft);
         }
     }
 
