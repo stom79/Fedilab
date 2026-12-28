@@ -417,6 +417,7 @@ public class Helper {
     public static final Pattern nitterIDPattern = Pattern.compile("/status/(\\d+)");
     public static final Pattern emailPattern = Pattern.compile("(\\s+[\\w_.-]+@[a-zA-Z0-9][a-zA-Z0-9.-]{1,61}[a-zA-Z0-9](?:\\.[a-zA-Z]{2,})+)");
     public static final Pattern statusIdInUrl = Pattern.compile("statuses/(\\w+)");
+    public static final Pattern plainUrlPattern = Pattern.compile("https?://([^\\s<>\"()]|\\([^\\s<>\"()]*\\))+(?<![.,;:!?\\]])", Pattern.CASE_INSENSITIVE);
     public static final Pattern asyncRefreshIdPattern = Pattern.compile("id=\"([^\"]+)\"");
     public static final Pattern asyncRefreshRetryPattern = Pattern.compile("retry=(\\d+)");
 

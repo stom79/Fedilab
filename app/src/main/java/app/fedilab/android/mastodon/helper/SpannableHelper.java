@@ -458,6 +458,9 @@ public class SpannableHelper {
             content = new SpannableStringBuilder(initialContent);
         }
 
+        if (status != null && convertMarkdown) {
+            addPlainUrls(content);
+        }
         URLSpan[] urls = content.getSpans(0, (content.length() - 1), URLSpan.class);
         //Loop through links
         for (URLSpan span : urls) {
@@ -667,6 +670,15 @@ public class SpannableHelper {
         return trimSpannable(new SpannableStringBuilder(content));
     }
 
+
+    private static void addPlainUrls(SpannableStringBuilder content) {
+        Matcher matcher = Helper.plainUrlPattern.matcher(content);
+        while (matcher.find()) {
+            if (content.getSpans(matcher.start(), matcher.end(), URLSpan.class).length == 0) {
+                content.setSpan(new URLSpan(matcher.group()), matcher.start(), matcher.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+    }
 
     private static void makeLinks(Context context, Status status, SpannableStringBuilder content, String url, int start, int end, boolean sameContent) {
         String newUrl = url;
