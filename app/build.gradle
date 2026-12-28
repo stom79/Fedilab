@@ -13,8 +13,8 @@ android {
     defaultConfig {
         minSdk 21
         targetSdk 36
-        versionCode 578
-        versionName "3.50.0"
+        versionCode 579
+        versionName "3.51.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     flavorDimensions "default"

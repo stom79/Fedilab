@@ -1,0 +1,24 @@
+Added:
+- Option to move the single action bar to the bottom
+- Option to change the text font or import one
+- Search bar to pick a PeerTube instance
+
+Improved:
+- Scroll to the new reply in followed conversations
+- Use the Android text size on first start
+- Use Material dialogs in settings
+- Show Offline Translator results below messages
+
+Fixed:
+- Fix menu counters staying displayed once read
+- Fix sensitive media not blurred in profiles
+- Fix sharing and downloading PeerTube videos
+- Fix links not clickable in PeerTube comments
+- Fix a crash after changing PeerTube settings
+- Fix following PeerTube channels and refreshing subscriptions
+- Fix PeerTube videos playing only the sound
+- Fix pictures lost in drafts
+- Fix the emoji font removed when clearing the cache
+- Fix sent drafts still displayed
+- Fix replies already read still highlighted as new
+- Fix "Expand the conversation" not showing all replies
