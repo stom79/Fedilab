@@ -248,6 +248,17 @@
             app:singleLineTitle="false"
             app:title="@string/emoji_size" />
 
+        <ListPreference
+            app:defaultValue=""
+            app:dialogTitle="@string/set_custom_font"
+            app:entries="@array/set_custom_font_entries"
+            app:entryValues="@array/SET_CUSTOM_FONT_VALUES"
+            app:iconSpaceReserved="false"
+            app:key="@string/SET_CUSTOM_FONT"
+            app:singleLineTitle="false"
+            app:title="@string/set_custom_font"
+            app:useSimpleSummaryProvider="true" />
+
         <Preference
             app:iconSpaceReserved="false"
             app:key="@string/SET_EMOJI_FONT"

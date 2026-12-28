@@ -256,8 +256,8 @@ public class ConversationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             holder.binding.statusContent.setTypeface(holder.binding.statusContent.getTypeface(), android.graphics.Typeface.BOLD);
             holder.binding.lastMessageDate.setTypeface(holder.binding.lastMessageDate.getTypeface(), android.graphics.Typeface.BOLD);
         } else {
-            holder.binding.statusContent.setTypeface(null, android.graphics.Typeface.NORMAL);
-            holder.binding.lastMessageDate.setTypeface(null, android.graphics.Typeface.NORMAL);
+            holder.binding.statusContent.setTypeface(android.graphics.Typeface.defaultFromStyle(android.graphics.Typeface.NORMAL));
+            holder.binding.lastMessageDate.setTypeface(android.graphics.Typeface.defaultFromStyle(android.graphics.Typeface.NORMAL));
         }
 
         boolean chatMode = sharedpreferences.getBoolean(context.getString(R.string.SET_CHAT_FOR_CONVERSATION), true);

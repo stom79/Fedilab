@@ -20,8 +20,11 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -35,6 +38,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import app.fedilab.android.BuildConfig;
 import app.fedilab.android.R;
 import app.fedilab.android.mastodon.helper.EmojiFontHelper;
+import app.fedilab.android.mastodon.helper.FontHelper;
 import app.fedilab.android.activities.MainActivity;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.helper.ImageListPreference;
@@ -43,6 +47,7 @@ import es.dmoral.toasty.Toasty;
 
 public class FragmentInterfaceSettings extends PreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
 
+    private final ActivityResultLauncher<String[]> fontPicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::importFont);
     boolean recreate;
 
     @Override
@@ -72,6 +77,33 @@ public class FragmentInterfaceSettings extends PreferenceFragmentCompat implemen
             preference.setSummary(getString(R.string.set_emoji_font_download,
                     android.text.format.Formatter.formatShortFileSize(requireActivity(), EmojiFontHelper.FONT_SIZE)));
         }
+    }
+
+    private void importFont(Uri uri) {
+        recreate = true;
+        if (uri == null) {
+            return;
+        }
+        FontHelper.importFont(requireActivity().getApplicationContext(), uri, success -> {
+            if (!isAdded()) {
+                return;
+            }
+            if (success) {
+                applyFont(FontHelper.IMPORTED_FONT);
+            } else {
+                Toasty.error(requireActivity(), getString(R.string.set_custom_font_failure), Toasty.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void applyFont(String font) {
+        ListPreference SET_CUSTOM_FONT = findPreference(getString(R.string.SET_CUSTOM_FONT));
+        if (SET_CUSTOM_FONT != null) {
+            SET_CUSTOM_FONT.setValue(font);
+            SET_CUSTOM_FONT.setEntries(FontHelper.getPreviews(requireActivity(), SET_CUSTOM_FONT.getEntries(), SET_CUSTOM_FONT.getEntryValues()));
+        }
+        FontHelper.init(requireActivity());
+        recreate = true;
     }
 
     private void createPref() {
@@ -131,6 +163,19 @@ public class FragmentInterfaceSettings extends PreferenceFragmentCompat implemen
                     });
                 }
                 return true;
+            });
+        }
+        ListPreference SET_CUSTOM_FONT = findPreference(getString(R.string.SET_CUSTOM_FONT));
+        if (SET_CUSTOM_FONT != null) {
+            SET_CUSTOM_FONT.setEntries(FontHelper.getPreviews(requireActivity(), SET_CUSTOM_FONT.getEntries(), SET_CUSTOM_FONT.getEntryValues()));
+            SET_CUSTOM_FONT.setOnPreferenceChangeListener((preference, newValue) -> {
+                if (FontHelper.IMPORTED_FONT.equals(newValue)) {
+                    recreate = false;
+                    fontPicker.launch(new String[]{"*/*"});
+                } else {
+                    applyFont((String) newValue);
+                }
+                return false;
             });
         }
         if (SET_LOGO_LAUNCHER != null) {

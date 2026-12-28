@@ -40,6 +40,7 @@ import org.acra.data.StringFormat;
 import java.util.Objects;
 
 import app.fedilab.android.mastodon.helper.EmojiFontHelper;
+import app.fedilab.android.mastodon.helper.FontHelper;
 import app.fedilab.android.mastodon.helper.ThemeHelper;
 import app.fedilab.android.peertube.services.GlobalUploadObserver;
 import es.dmoral.toasty.Toasty;
@@ -56,6 +57,7 @@ public class MainApplication extends MultiDexApplication {
     public void onCreate() {
         super.onCreate();
         EmojiFontHelper.init(this);
+        FontHelper.init(this);
         try {
             webView = new WebView(this);
         } catch (Exception ignored) {

@@ -820,6 +820,7 @@
     <string name="set_discoverable_content">Account discoverable</string>
     <string name="set_indexable_content">Include public posts in search results</string>
     <string name="SET_EMOJI_FONT" translatable="false">SET_EMOJI_FONT</string>
+    <string name="SET_CUSTOM_FONT" translatable="false">SET_CUSTOM_FONT</string>
     <string name="set_emoji_font">Emoji font</string>
     <string name="set_emoji_font_download">Download a recent emoji font (%1$s) so that new emoji are displayed correctly</string>
     <string name="set_emoji_font_installed">Emoji font installed. Tap to remove it.</string>
@@ -2803,4 +2804,25 @@
     <string name="kw_followed_threads">conversation, thread, follow, replies, frequency</string>
     <string name="set_single_bar_bottom">Single action bar at the bottom</string>
     <string name="kw_single_bar_bottom">single, bar, bottom, tabs, position</string>
+    <string name="set_custom_font">Text font</string>
+    <string name="set_custom_font_system">System font</string>
+    <string name="set_custom_font_file">Font file (ttf or otf)</string>
+    <string name="set_custom_font_failure">This file is not a valid font</string>
+    <string name="kw_custom_font">font, typeface, custom, import, dyslexia, ttf, otf</string>
+    <string-array name="set_custom_font_entries" translatable="false">
+        <item>@string/set_custom_font_system</item>
+        <item>Atkinson Hyperlegible</item>
+        <item>Comic Neue</item>
+        <item>Lexend</item>
+        <item>OpenDyslexic</item>
+        <item>@string/set_custom_font_file</item>
+    </string-array>
+    <string-array name="SET_CUSTOM_FONT_VALUES" translatable="false">
+        <item />
+        <item>AtkinsonHyperlegible-Regular.ttf</item>
+        <item>ComicNeue-Regular.ttf</item>
+        <item>Lexend-Regular.ttf</item>
+        <item>OpenDyslexic-Regular.otf</item>
+        <item>imported_font</item>
+    </string-array>
 </resources>
