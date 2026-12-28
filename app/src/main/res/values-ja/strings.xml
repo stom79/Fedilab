@@ -1535,4 +1535,15 @@
     <string name="set_new_action_icons_description">新しい返信、ブースト、お気に入りとブックマークのアイコンを使う</string>
     <string name="kw_new_action_icons">アイコン、ハート、スター、いいね、お気に入り、リプライ、ブースト、ブックマーク</string>
     <string name="set_like_heart">ハートの「いいね」</string>
+    <string name="collapse_conversation">会話の破綻</string>
+    <string name="likes">いいね</string>
+    <string name="action_like">いいね</string>
+    <string name="like_add">このメッセージにいいねをつけますか？</string>
+    <string name="like_remove">このメッセージからいいねを外しますか？</string>
+    <string name="toast_like">このメッセージがいいねに追加されました！</string>
+    <string name="toast_unlike">このメッセージがいいねから削除されました！</string>
+    <string name="liked_by">次の人からのいいね</string>
+    <string name="also_liked_by">"次の人からもいいね: "</string>
+    <string name="notif_like">あなたのいいねの状態</string>
+    <string name="set_wait_server_actions">確認待ち</string>
 </resources>
