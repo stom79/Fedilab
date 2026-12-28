@@ -196,6 +196,7 @@ import app.fedilab.android.mastodon.client.entities.app.StatusDraft;
 import app.fedilab.android.mastodon.client.entities.app.Timeline;
 import app.fedilab.android.mastodon.client.entities.app.TimelineCacheLogs;
 import app.fedilab.android.mastodon.exception.DBException;
+import app.fedilab.android.mastodon.helper.BottomBarBehavior;
 import app.fedilab.android.mastodon.helper.CrossActionHelper;
 import app.fedilab.android.mastodon.helper.AlternativeHostsHelper;
 import app.fedilab.android.mastodon.helper.Helper;
@@ -1567,6 +1568,10 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
             actionBar.setDisplayShowTitleEnabled(false);
         }
         manageTopBarScrolling(binding.toolbar);
+        boolean singleBarBottom = Helper.isSingleBarBottom(this);
+        if (singleBarBottom) {
+            moveBarToBottom();
+        }
 
         if (sharedpreferences.getBoolean(getString(R.string.SET_COMPOSE_TOP_REVERSE), false)
                 && sharedpreferences.getBoolean(getString(R.string.SET_REVERSE_TIMELINE), false)) {
@@ -1579,8 +1584,10 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
             );
             params.gravity = Gravity.TOP | Gravity.END;
             int margin = (int) getResources().getDimension(R.dimen.fab_margin);
-            params.setMargins(0, 0, margin, 0);
-            params.setBehavior(new AppBarLayout.ScrollingViewBehavior());
+            params.setMargins(0, singleBarBottom ? margin : 0, margin, 0);
+            if (!singleBarBottom) {
+                params.setBehavior(new AppBarLayout.ScrollingViewBehavior());
+            }
             coordinatorLayout.addView(binding.compose, params);
             binding.appBar.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
                 binding.compose.setTranslationY(verticalOffset);
@@ -1980,6 +1987,20 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
             scrollFlags &= ~AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL;
         }
         toolbarLayoutParams.setScrollFlags(scrollFlags);
+    }
+
+    private void moveBarToBottom() {
+        CoordinatorLayout.LayoutParams appBarParams = (CoordinatorLayout.LayoutParams) binding.appBar.getLayoutParams();
+        appBarParams.gravity = Gravity.BOTTOM;
+        appBarParams.setBehavior(Helper.isBottomBarScrolling(this) ? new BottomBarBehavior() : null);
+        CoordinatorLayout.LayoutParams viewPagerParams = (CoordinatorLayout.LayoutParams) binding.viewPager.getLayoutParams();
+        viewPagerParams.setBehavior(null);
+        CoordinatorLayout.LayoutParams composeParams = (CoordinatorLayout.LayoutParams) ((View) binding.compose.getParent()).getLayoutParams();
+        composeParams.setAnchorId(R.id.appBar);
+        composeParams.anchorGravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        composeParams.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        binding.appBar.setBackgroundColor(ThemeHelper.getAttColor(this, R.attr.colorSurfaceContainer));
+        binding.tabLayout.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_TOP);
     }
 
     public static String filterGroup(Timeline.TimeLineEnum timelineType) {

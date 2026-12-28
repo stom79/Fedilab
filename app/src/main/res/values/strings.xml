@@ -1323,6 +1323,7 @@
     <string name="SET_LONG_PRESS_STORE_MEDIA" translatable="false">SET_LONG_PRESS_STORE_MEDIA</string>
     <string name="SET_UNFOLLOW_VALIDATION" translatable="false">SET_UNFOLLOW_VALIDATION</string>
     <string name="SET_USE_SINGLE_TOPBAR" translatable="false">SET_USE_SINGLE_TOPBAR</string>
+    <string name="SET_SINGLE_BAR_BOTTOM" translatable="false">SET_SINGLE_BAR_BOTTOM</string>
     <string name="SET_DISABLE_TOPBAR_SCROLLING" translatable="false">SET_DISABLE_TOPBAR_SCROLLING</string>
     <string name="SET_AUTO_HIDE_COMPOSE" translatable="false">SET_AUTO_HIDE_COMPOSE</string>
     <string name="SET_DISPLAY_COUNTERS" translatable="false">SET_DISPLAY_COUNTERS</string>
@@ -2800,4 +2801,6 @@
         <item>24 hours</item>
     </string-array>
     <string name="kw_followed_threads">conversation, thread, follow, replies, frequency</string>
+    <string name="set_single_bar_bottom">Single action bar at the bottom</string>
+    <string name="kw_single_bar_bottom">single, bar, bottom, tabs, position</string>
 </resources>

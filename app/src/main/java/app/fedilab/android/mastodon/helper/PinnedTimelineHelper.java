@@ -127,12 +127,11 @@ public class PinnedTimelineHelper {
 
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) activityMainBinding.viewPager.getLayoutParams();
         //Hiding/Showing bottom menu depending of settings
-        if (singleBar) {
-            activityMainBinding.bottomNavView.setVisibility(View.GONE);
+        activityMainBinding.bottomNavView.setVisibility(singleBar ? View.GONE : View.VISIBLE);
+        if (singleBar && (!Helper.isSingleBarBottom(activity) || Helper.isBottomBarScrolling(activity))) {
             params.setMargins(0, 0, 0, 0);
         } else {
             TypedValue tv = new TypedValue();
-            activityMainBinding.bottomNavView.setVisibility(View.VISIBLE);
             if (activity.getTheme().resolveAttribute(R.attr.actionBarSize, tv, true)) {
                 int actionBarHeight = TypedValue.complexToDimensionPixelSize(tv.data, activity.getResources().getDisplayMetrics());
                 params.setMargins(0, 0, 0, actionBarHeight);
@@ -715,6 +714,7 @@ public class PinnedTimelineHelper {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 activityMainBinding.viewPager.setCurrentItem(tab.getPosition());
+                BottomBarBehavior.show(activityMainBinding.appBar);
                 if (tab.getTag() != null) {
                     String tag = tab.getTag().toString();
                     if (tag.startsWith(Timeline.TimeLineEnum.BOOKMARK_TIMELINE.getValue())

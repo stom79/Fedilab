@@ -134,6 +134,7 @@ public class SettingsSearchIndex {
         int navInterface = R.id.categories_to_interface;
 
         list.add(new SettingsSearchEntry(R.string.set_single_topbar_title, R.string.kw_single_topbar, catInterface, navInterface, "SET_USE_SINGLE_TOPBAR"));
+        list.add(new SettingsSearchEntry(R.string.set_single_bar_bottom, R.string.kw_single_bar_bottom, catInterface, navInterface, "SET_SINGLE_BAR_BOTTOM"));
         list.add(new SettingsSearchEntry(R.string.set_disable_topbar_scrolling_title, R.string.kw_topbar_scrolling, catInterface, navInterface, "SET_DISABLE_TOPBAR_SCROLLING"));
         list.add(new SettingsSearchEntry(R.string.set_audo_hide_compose_title, R.string.kw_auto_hide_compose, catInterface, navInterface, "SET_AUTO_HIDE_COMPOSE"));
         list.add(new SettingsSearchEntry(R.string.set_timelines_in_a_list_title, R.string.kw_timelines_list, catInterface, navInterface, "SET_TIMELINES_IN_A_LIST"));

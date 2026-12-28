@@ -63,6 +63,7 @@ import android.provider.OpenableColumns;
 import android.text.Html;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.TypedValue;
 
 import android.text.method.LinkMovementMethod;
 import android.view.Gravity;
@@ -99,6 +100,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.ViewModelStoreOwner;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.avatarfirst.avatargenlib.AvatarGenerator;
 import com.bumptech.glide.Glide;
@@ -786,6 +788,26 @@ public class Helper {
             ignored.printStackTrace();
         }
         return date;
+    }
+
+    public static boolean isSingleBarBottom(Context context) {
+        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        return sharedpreferences.getBoolean(context.getString(R.string.SET_USE_SINGLE_TOPBAR), false)
+                && sharedpreferences.getBoolean(context.getString(R.string.SET_SINGLE_BAR_BOTTOM), false);
+    }
+
+    public static boolean isBottomBarScrolling(Context context) {
+        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        return isSingleBarBottom(context) && !sharedpreferences.getBoolean(context.getString(R.string.SET_DISABLE_TOPBAR_SCROLLING), false);
+    }
+
+    public static void addBottomBarPadding(Activity activity, RecyclerView recyclerView) {
+        TypedValue tv = new TypedValue();
+        if (activity instanceof BaseMainActivity && isBottomBarScrolling(activity)
+                && activity.getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
+            int actionBarHeight = TypedValue.complexToDimensionPixelSize(tv.data, activity.getResources().getDisplayMetrics());
+            recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(), recyclerView.getPaddingRight(), actionBarHeight);
+        }
     }
 
     /**

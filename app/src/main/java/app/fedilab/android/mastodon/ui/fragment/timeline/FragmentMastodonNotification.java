@@ -422,6 +422,8 @@ public class FragmentMastodonNotification extends Fragment implements Notificati
             lp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
             lp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
             binding.loadingNextElements.setLayoutParams(lp);
+        } else {
+            Helper.addBottomBarPadding(requireActivity(), binding.recyclerView);
         }
         binding.recyclerView.setLayoutManager(mLayoutManager);
         binding.recyclerView.setAdapter(notificationAdapter);

@@ -51,7 +51,7 @@ public class ReverseAppBarLayoutBehavior extends AppBarLayout.Behavior {
         }
     }
 
-    private boolean isReversed(CoordinatorLayout coordinatorLayout, View target) {
+    static boolean isReversed(CoordinatorLayout coordinatorLayout, View target) {
         View view = target;
         while (view != null && view != coordinatorLayout) {
             if (view.getRotation() == 180) {

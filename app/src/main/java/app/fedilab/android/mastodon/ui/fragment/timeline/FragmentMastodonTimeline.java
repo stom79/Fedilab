@@ -1136,6 +1136,8 @@ public class FragmentMastodonTimeline extends Fragment implements StatusAdapter.
             lp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
             lp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
             binding.loadingNextElements.setLayoutParams(lp);
+        } else {
+            Helper.addBottomBarPadding(requireActivity(), binding.recyclerView);
         }
         binding.recyclerView.setLayoutManager(mLayoutManager);
         binding.recyclerView.setAdapter(statusAdapter);

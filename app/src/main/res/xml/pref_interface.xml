@@ -18,6 +18,14 @@
 
         <SwitchPreferenceCompat
             app:defaultValue="false"
+            app:dependency="@string/SET_USE_SINGLE_TOPBAR"
+            app:iconSpaceReserved="false"
+            app:key="@string/SET_SINGLE_BAR_BOTTOM"
+            app:singleLineTitle="false"
+            app:title="@string/set_single_bar_bottom" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
             app:iconSpaceReserved="false"
             app:key="@string/SET_DISABLE_TOPBAR_SCROLLING"
             app:singleLineTitle="false"

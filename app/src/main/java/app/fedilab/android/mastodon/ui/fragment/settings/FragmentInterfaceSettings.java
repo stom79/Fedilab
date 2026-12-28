@@ -221,6 +221,9 @@ public class FragmentInterfaceSettings extends PreferenceFragmentCompat implemen
             if (key.compareToIgnoreCase(getString(R.string.SET_USE_SINGLE_TOPBAR)) == 0) {
                 recreate = true;
             }
+            if (key.compareToIgnoreCase(getString(R.string.SET_SINGLE_BAR_BOTTOM)) == 0) {
+                recreate = true;
+            }
             if (key.compareToIgnoreCase(getString(R.string.SET_TIMELINES_IN_A_LIST)) == 0) {
                 recreate = true;
             }

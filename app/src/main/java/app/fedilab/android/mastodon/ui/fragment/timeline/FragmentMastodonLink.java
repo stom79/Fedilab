@@ -65,6 +65,7 @@ public class FragmentMastodonLink extends Fragment {
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity());
         boolean displayScrollBar = sharedpreferences.getBoolean(getString(R.string.SET_TIMELINE_SCROLLBAR), false);
         binding.recyclerView.setVerticalScrollBarEnabled(displayScrollBar);
+        Helper.addBottomBarPadding(requireActivity(), binding.recyclerView);
         return binding.getRoot();
     }
 
