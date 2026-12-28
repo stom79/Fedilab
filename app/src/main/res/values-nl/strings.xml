@@ -336,7 +336,7 @@
     <string name="expand_conversation">Gesprek uitbreiden</string>
     <string name="custom_emoji_picker">Lokale emojikiezer</string>
     <string name="favicon">Favicon</string>
-    <string name="media_description">Media voor het toevoegen van een beschrijving</string>
+    <string name="media_description">Beschrijving toevoegen aan media (voor slechtzienden)</string>
     <string-array name="filter_expire">
         <item>Nooit</item>
         <item>30 minuten</item>
