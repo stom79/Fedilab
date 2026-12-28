@@ -253,7 +253,7 @@ public class FragmentMastodonContext extends Fragment {
             if (!this.statuses.isEmpty() && !refresh) {
                 binding.swipeContainer.setRefreshing(true);
                 pullToRefresh = true;
-                getContextLiveData(focusedStatus.id)
+                getContextLiveData(getMainStatus().id)
                         .observe(getViewLifecycleOwner(), this::initializeContextView);
             }
         });
@@ -302,15 +302,13 @@ public class FragmentMastodonContext extends Fragment {
     public void redraw() {
         if (statusAdapter != null && firstStatus != null) {
             pullToRefresh = true;
-            String id;
-            if (expand) {
-                id = firstStatus.id;
-            } else {
-                id = focusedStatus.id;
-            }
-            getContextLiveData(id)
+            getContextLiveData(getMainStatus().id)
                     .observe(FragmentMastodonContext.this, this::initializeContextView);
         }
+    }
+
+    private Status getMainStatus() {
+        return expand && firstStatus != null ? firstStatus : focusedStatus;
     }
 
     private androidx.lifecycle.LiveData<Context> getContextLiveData(String statusId) {
@@ -336,12 +334,13 @@ public class FragmentMastodonContext extends Fragment {
             return;
         }
         boolean firstLoad = !pullToRefresh;
+        Status mainStatus = getMainStatus();
         if (pullToRefresh) {
             pullToRefresh = false;
             int size = this.statuses.size();
             statuses.clear();
             statusAdapter.notifyItemRangeRemoved(0, size);
-            statuses.add(focusedStatus);
+            statuses.add(mainStatus);
         }
         if (!context.ancestors.isEmpty()) {
             firstStatus = context.ancestors.get(0);
@@ -358,7 +357,7 @@ public class FragmentMastodonContext extends Fragment {
         statuses.addAll(0, context.ancestors);
         statusAdapter.notifyItemRangeInserted(0, statusPosition);
         List<String> allParentIds = new ArrayList<>();
-        allParentIds.add(focusedStatus.id);
+        allParentIds.add(mainStatus.id);
         for (int i = context.ancestors.size() - 1; i >= 0; i--) {
             allParentIds.add(context.ancestors.get(i).id);
         }
@@ -369,8 +368,8 @@ public class FragmentMastodonContext extends Fragment {
             SeenComments seenCommentsDAO = new SeenComments(requireActivity());
             BaseAccount currentAccount = Helper.getCurrentAccount(requireActivity());
             if (currentAccount != null) {
-                Set<String> seenIds = seenCommentsDAO.getSeenIds(currentAccount, focusedStatus.id, firstStatus.id);
-                SeenComments previouslySeen = seenCommentsDAO.getSeenComments(currentAccount, focusedStatus.id);
+                Set<String> seenIds = seenCommentsDAO.getSeenIds(currentAccount, mainStatus.id, firstStatus.id);
+                SeenComments previouslySeen = seenCommentsDAO.getSeenComments(currentAccount, mainStatus.id);
                 if (previouslySeen != null && previouslySeen.descendant_ids != null) {
                     for (Status descendant : sortedDescendants) {
                         if (!seenIds.contains(descendant.id)) {
@@ -382,7 +381,7 @@ public class FragmentMastodonContext extends Fragment {
                 for (Status descendant : sortedDescendants) {
                     seenIds.add(descendant.id);
                 }
-                seenCommentsDAO.insertOrUpdate(currentAccount, focusedStatus.id, new ArrayList<>(seenIds));
+                seenCommentsDAO.insertOrUpdate(currentAccount, mainStatus.id, new ArrayList<>(seenIds));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -397,7 +396,11 @@ public class FragmentMastodonContext extends Fragment {
         binding.recyclerView.addItemDecoration(new DividerDecoration(requireActivity(), statuses));
         binding.swipeContainer.setRefreshing(false);
         if (focusedStatusURI == null) {
-            binding.recyclerView.scrollToPosition(statusPosition);
+            int position = findStatusPosition(focusedStatus);
+            if (position != -1) {
+                statuses.get(position).isFocused = true;
+                binding.recyclerView.scrollToPosition(position);
+            }
         } else {
             int position = 0;
             boolean found = false;
@@ -435,7 +438,7 @@ public class FragmentMastodonContext extends Fragment {
 
     private void markFollowedThreadAsRead(List<Status> replies) {
         BaseAccount currentAccount = Helper.getCurrentAccount(requireActivity());
-        if (currentAccount == null || firstStatus == null || firstStatus.uri == null || !firstStatus.uri.equals(focusedStatus.uri)) {
+        if (currentAccount == null || firstStatus == null || firstStatus.uri == null || !firstStatus.uri.equals(getMainStatus().uri)) {
             return;
         }
         String uri = firstStatus.uri;
