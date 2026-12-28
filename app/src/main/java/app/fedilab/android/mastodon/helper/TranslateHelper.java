@@ -14,11 +14,17 @@ package app.fedilab.android.mastodon.helper;
  * You should have received a copy of the GNU General Public License along with Fedilab; if not,
  * see <http://www.gnu.org/licenses>. */
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.RemoteException;
 import android.text.Html;
 import android.widget.Toast;
 
@@ -36,11 +42,16 @@ import java.util.Set;
 
 import app.fedilab.android.R;
 import app.fedilab.android.mastodon.client.entities.app.Languages;
+import dev.davidv.translator.ITranslationCallback;
+import dev.davidv.translator.ITranslationService;
+import dev.davidv.translator.TranslationError;
 import es.dmoral.toasty.Toasty;
 
 public class TranslateHelper {
 
     private static final String OFFLINE_TRANSLATOR_PACKAGE = "dev.davidv.translator";
+    private static final String OFFLINE_TRANSLATOR_SERVICE = "dev.davidv.translator.ITranslationService";
+    private static final int OFFLINE_TRANSLATOR_TIMEOUT = 30000;
 
     public static void translate(Context context, String toTranslate, String languageSource, Translate callback) {
         translate(context, toTranslate, null, languageSource, callback);
@@ -60,16 +71,8 @@ public class TranslateHelper {
             if (spoilerText != null && !spoilerText.trim().isEmpty()) {
                 textToSend = spoilerText + "\n\n" + statusToTranslate;
             }
-            Intent intent = new Intent(Intent.ACTION_SEND);
-            intent.setType("text/plain");
-            intent.putExtra(Intent.EXTRA_TEXT, textToSend);
-            intent.setPackage(OFFLINE_TRANSLATOR_PACKAGE);
-            try {
-                context.getPackageManager().getPackageInfo(OFFLINE_TRANSLATOR_PACKAGE, 0);
-                context.startActivity(intent);
-            } catch (PackageManager.NameNotFoundException e) {
-                Toasty.error(context, context.getString(R.string.toast_error_translate), Toast.LENGTH_LONG).show();
-            }
+            String popupText = textToSend;
+            selectLanguage(context, sharedpreferences, language -> translateOffline(context, statusToTranslate, popupText, language, callback));
             return;
         }
 
@@ -141,81 +144,142 @@ public class TranslateHelper {
             }
         }
 
-        Set<String> translates = sharedpreferences.getStringSet(context.getString(R.string.SET_LIVE_TRANSLATE_MULTIPLE), null);
-        String translate;
-        if (translates == null || translates.size() <= 1) {
-            translate = MyTransL.getLocale();
-            if (translates != null && translates.size() == 1) {
-                for (String val : translates) {
-                    translate = val;
-                }
-            }
-            myTransL.translate(statusToTranslate, translate, params, new Results() {
-                @Override
-                public void onSuccess(com.github.stom79.mytransl.translate.Translate translate) {
-                    if (translate.getTranslatedContent() != null) {
-                        callback.onTranslate(translate.getTranslatedContent());
-                    } else {
-                        callback.onTranslate("");
-                        Toasty.error(context, context.getString(R.string.toast_error_translate), Toast.LENGTH_LONG).show();
-                    }
-                }
-
-                @Override
-                public void onFail(HttpsConnectionException httpsConnectionException) {
+        selectLanguage(context, sharedpreferences, language -> myTransL.translate(statusToTranslate, language, params, new Results() {
+            @Override
+            public void onSuccess(com.github.stom79.mytransl.translate.Translate translate) {
+                if (translate.getTranslatedContent() != null) {
+                    callback.onTranslate(translate.getTranslatedContent());
+                } else {
                     callback.onTranslate("");
                     Toasty.error(context, context.getString(R.string.toast_error_translate), Toast.LENGTH_LONG).show();
                 }
-            });
-        } else {
-            String[] codesArr = new String[translates.size()];
-            String[] languagesArr = new String[translates.size()];
-            int j = 0;
-            List<Languages.Language> languages = Languages.get(context);
-            if (languages == null) {
-                return;
             }
-            for (String val : translates) {
-                codesArr[j] = val;
-                languagesArr[j] = val;
-                for (Languages.Language language : languages) {
-                    if (language.code.trim().equalsIgnoreCase(val.trim())) {
-                        languagesArr[j] = language.language;
-                        break;
-                    }
-                }
-                j++;
-            }
-            AlertDialog.Builder builder = new MaterialAlertDialogBuilder(context);
-            builder.setTitle(context.getString(R.string.translate_in));
-            builder.setItems(languagesArr, (dialogInterface, i) -> {
-                myTransL.translate(statusToTranslate, codesArr[i], params, new Results() {
-                    @Override
-                    public void onSuccess(com.github.stom79.mytransl.translate.Translate translate) {
-                        if (translate.getTranslatedContent() != null) {
-                            callback.onTranslate(translate.getTranslatedContent());
-                        } else {
-                            callback.onTranslate("");
-                            Toasty.error(context, context.getString(R.string.toast_error_translate), Toast.LENGTH_LONG).show();
-                        }
-                    }
 
-                    @Override
-                    public void onFail(HttpsConnectionException httpsConnectionException) {
-                        callback.onTranslate("");
-                        Toasty.error(context, context.getString(R.string.toast_error_translate), Toast.LENGTH_LONG).show();
-                    }
-                });
-                dialogInterface.dismiss();
-            });
-            builder.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
-            builder.create().show();
+            @Override
+            public void onFail(HttpsConnectionException httpsConnectionException) {
+                callback.onTranslate("");
+                Toasty.error(context, context.getString(R.string.toast_error_translate), Toast.LENGTH_LONG).show();
+            }
+        }));
+    }
+
+    private static void selectLanguage(Context context, SharedPreferences sharedpreferences, LanguageSelected languageSelected) {
+        Set<String> translates = sharedpreferences.getStringSet(context.getString(R.string.SET_LIVE_TRANSLATE_MULTIPLE), null);
+        if (translates == null || translates.isEmpty()) {
+            languageSelected.onSelected(MyTransL.getLocale());
+            return;
         }
+        if (translates.size() == 1) {
+            languageSelected.onSelected(translates.iterator().next());
+            return;
+        }
+        String[] codesArr = new String[translates.size()];
+        String[] languagesArr = new String[translates.size()];
+        int j = 0;
+        List<Languages.Language> languages = Languages.get(context);
+        if (languages == null) {
+            return;
+        }
+        for (String val : translates) {
+            codesArr[j] = val;
+            languagesArr[j] = val;
+            for (Languages.Language language : languages) {
+                if (language.code.trim().equalsIgnoreCase(val.trim())) {
+                    languagesArr[j] = language.language;
+                    break;
+                }
+            }
+            j++;
+        }
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(context);
+        builder.setTitle(context.getString(R.string.translate_in));
+        builder.setItems(languagesArr, (dialogInterface, i) -> {
+            languageSelected.onSelected(codesArr[i]);
+            dialogInterface.dismiss();
+        });
+        builder.setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
+        builder.create().show();
+    }
 
+    //Popup is used as a fallback
+    private static void translateOffline(Context context, String toTranslate, String popupText, String language, Translate callback) {
+        Context applicationContext = context.getApplicationContext();
+        com.github.stom79.mytransl.translate.Translate translate = new com.github.stom79.mytransl.translate.Translate();
+        translate.setInitialContent(toTranslate);
+        translate.obfuscate();
+        Handler mainHandler = new Handler(Looper.getMainLooper());
+        class OfflineConnection implements ServiceConnection {
+            private boolean finished = false;
 
+            @Override
+            public void onServiceConnected(ComponentName name, IBinder service) {
+                try {
+                    ITranslationService.Stub.asInterface(service).translate(translate.getObfuscateContent(), null, language, new ITranslationCallback.Stub() {
+                        @Override
+                        public void onTranslationResult(String translatedText) {
+                            finish(() -> {
+                                translate.setTranslatedContent(translatedText);
+                                translate.deobfuscate();
+                                callback.onTranslate(translate.getTranslatedContent());
+                            });
+                        }
+
+                        @Override
+                        public void onTranslationError(TranslationError error) {
+                            finish(() -> openOfflineTranslator(context, popupText));
+                        }
+                    });
+                } catch (RemoteException e) {
+                    finish(() -> openOfflineTranslator(context, popupText));
+                }
+            }
+
+            @Override
+            public void onServiceDisconnected(ComponentName name) {
+                finish(() -> openOfflineTranslator(context, popupText));
+            }
+
+            private void finish(Runnable action) {
+                mainHandler.post(() -> {
+                    if (finished) {
+                        return;
+                    }
+                    finished = true;
+                    mainHandler.removeCallbacksAndMessages(null);
+                    applicationContext.unbindService(this);
+                    action.run();
+                });
+            }
+        }
+        OfflineConnection serviceConnection = new OfflineConnection();
+        Intent intent = new Intent(OFFLINE_TRANSLATOR_SERVICE);
+        intent.setPackage(OFFLINE_TRANSLATOR_PACKAGE);
+        if (!applicationContext.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)) {
+            applicationContext.unbindService(serviceConnection);
+            openOfflineTranslator(context, popupText);
+            return;
+        }
+        mainHandler.postDelayed(() -> serviceConnection.finish(() -> Toasty.error(context, context.getString(R.string.toast_error_translate), Toast.LENGTH_LONG).show()), OFFLINE_TRANSLATOR_TIMEOUT);
+    }
+
+    private static void openOfflineTranslator(Context context, String textToSend) {
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TEXT, textToSend);
+        intent.setPackage(OFFLINE_TRANSLATOR_PACKAGE);
+        try {
+            context.getPackageManager().getPackageInfo(OFFLINE_TRANSLATOR_PACKAGE, 0);
+            context.startActivity(intent);
+        } catch (PackageManager.NameNotFoundException e) {
+            Toasty.error(context, context.getString(R.string.toast_error_translate), Toast.LENGTH_LONG).show();
+        }
     }
 
     public interface Translate {
         void onTranslate(String translated);
+    }
+
+    private interface LanguageSelected {
+        void onSelected(String language);
     }
 }

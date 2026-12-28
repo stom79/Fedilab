@@ -110,7 +110,7 @@ public class Translate {
         return translatedContent;
     }
 
-    private void setTranslatedContent(String translatedContent) {
+    public void setTranslatedContent(String translatedContent) {
         this.translatedContent = translatedContent;
     }
 
