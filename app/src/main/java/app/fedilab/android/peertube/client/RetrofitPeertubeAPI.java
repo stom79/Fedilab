@@ -1061,9 +1061,16 @@ public class RetrofitPeertubeAPI {
         params.put("start", "0");
         params.put("count", "250");
         params.put("healthy", "true");
-        params.put("signup", "true");
+        if (instanceParams.isSignup()) {
+            params.put("signup", "true");
+        }
         params.put("sort", "-totalUsers");
-        Call<InstanceData> instancesCall = peertubeService.getInstances(params, instanceParams.getNsfwPolicy(), instanceParams.getCategoriesOr(), instanceParams.getLanguagesOr());
+        String nsfwPolicy = instanceParams.getNsfwPolicy();
+        if (instanceParams.getSearch() != null) {
+            params.put("search", instanceParams.getSearch());
+            nsfwPolicy = null;
+        }
+        Call<InstanceData> instancesCall = peertubeService.getInstances(params, nsfwPolicy, instanceParams.getCategoriesOr(), instanceParams.getLanguagesOr());
         APIResponse apiResponse = new APIResponse();
         try {
             Response<InstanceData> response = instancesCall.execute();

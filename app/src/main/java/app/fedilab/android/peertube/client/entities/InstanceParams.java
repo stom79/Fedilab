@@ -25,6 +25,7 @@ public class InstanceParams {
     private String nsfwPolicy = "do_not_list";
     private List<String> languagesOr;
     private String minUserQuota = "5000000000";
+    private String search;
 
 
     public boolean isHealthy() {
@@ -74,5 +75,13 @@ public class InstanceParams {
 
     public void setLanguagesOr(List<String> languagesOr) {
         this.languagesOr = languagesOr;
+    }
+
+    public String getSearch() {
+        return search;
+    }
+
+    public void setSearch(String search) {
+        this.search = search;
     }
 }

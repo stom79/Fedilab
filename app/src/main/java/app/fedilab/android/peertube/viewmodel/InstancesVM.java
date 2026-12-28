@@ -44,11 +44,16 @@ public class InstancesVM extends AndroidViewModel {
 
     private void get(InstanceParams instanceParams) {
         Context _mContext = getApplication().getApplicationContext();
+        MutableLiveData<APIResponse> currentLiveData = apiResponseMutableLiveData;
         new Thread(() -> {
             try {
                 APIResponse apiResponse = new RetrofitPeertubeAPI(_mContext, "instances.joinpeertube.org", null).getInstances(instanceParams);
                 Handler mainHandler = new Handler(Looper.getMainLooper());
-                Runnable myRunnable = () -> apiResponseMutableLiveData.setValue(apiResponse);
+                Runnable myRunnable = () -> {
+                    if (currentLiveData == apiResponseMutableLiveData) {
+                        currentLiveData.setValue(apiResponse);
+                    }
+                };
                 mainHandler.post(myRunnable);
             } catch (Exception e) {
                 e.printStackTrace();

@@ -22,6 +22,7 @@ import static app.fedilab.android.peertube.helper.Helper.peertubeInformation;
 import static app.fedilab.android.peertube.helper.Helper.recreatePeertubeActivity;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
@@ -32,6 +33,8 @@ import android.text.Spanned;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
@@ -120,7 +123,7 @@ public class FragmentLoginPickInstancePeertube extends Fragment implements Insta
         binding.loader.setVisibility(View.VISIBLE);
 
 
-        String[] channelSensitive = new String[]{"do_not_list", "blur", "display", "no_opinion"};
+        String[] channelSensitive = new String[]{"do_not_list", "blur", "display", null};
         String[] channelSensitivesLabel = new String[]{getString(R.string.do_not_list), getString(R.string.blur), getString(R.string.display), getString(R.string.no_opinion)};
         ArrayAdapter<String> adapterChannel = new ArrayAdapter<>(requireActivity(),
                 android.R.layout.simple_spinner_dropdown_item, channelSensitivesLabel);
@@ -279,6 +282,30 @@ public class FragmentLoginPickInstancePeertube extends Fragment implements Insta
 
         instanceParams = new InstanceParams();
         instanceParams.setNsfwPolicy(channelSensitive[1]);
+        instanceParams.setSignup(typeOfConnection != PeertubeMainActivity.TypeOfConnection.REMOTE_ACCOUNT);
+        viewModel.getInstances(instanceParams).observe(getViewLifecycleOwner(), this::manageVIewInstance);
+
+        binding.searchInstance.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                searchInstances();
+                return true;
+            }
+            return false;
+        });
+        binding.searchInstanceLayout.setEndIconOnClickListener(v -> {
+            binding.searchInstance.setText("");
+            searchInstances();
+        });
+    }
+
+    private void searchInstances() {
+        String search = binding.searchInstance.getText() != null ? binding.searchInstance.getText().toString().trim() : "";
+        instanceParams.setSearch(search.isEmpty() ? null : search);
+        InputMethodManager imm = (InputMethodManager) requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
+        imm.hideSoftInputFromWindow(binding.searchInstance.getWindowToken(), 0);
+        binding.lvInstances.setVisibility(View.GONE);
+        binding.noAction.setVisibility(View.GONE);
+        binding.loader.setVisibility(View.VISIBLE);
         viewModel.getInstances(instanceParams).observe(getViewLifecycleOwner(), this::manageVIewInstance);
     }
 
