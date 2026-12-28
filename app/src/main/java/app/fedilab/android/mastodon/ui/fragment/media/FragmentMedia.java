@@ -54,6 +54,7 @@ import androidx.preference.PreferenceManager;
 import com.google.android.material.slider.Slider;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.r0adkll.slidr.Slidr;
@@ -72,6 +73,7 @@ import app.fedilab.android.mastodon.helper.MediaHelper;
 import app.fedilab.android.mastodon.helper.TranslateHelper;
 import app.fedilab.android.mastodon.viewmodel.mastodon.TimelinesVM;
 import es.dmoral.toasty.Toasty;
+import jp.wasabeef.glide.transformations.BlurTransformation;
 
 
 public class FragmentMedia extends Fragment {
@@ -138,11 +140,6 @@ public class FragmentMedia extends Fragment {
                 enableSliding(true);
             }
         });
-        binding.mediaPicture.setOnClickListener(v -> {
-            if (isAdded()) {
-                ((MediaActivity) requireActivity()).toogleFullScreen();
-            }
-        });
 
         binding.mediaVideo.setOnClickListener(v -> {
             if (isAdded()) {
@@ -196,7 +193,42 @@ public class FragmentMedia extends Fragment {
         binding.mediaPicture.setZoomable(false);
         binding.mediaPicture.setTransitionName(attachment.url);
         binding.mediaPicture.setVisibility(View.VISIBLE);
+        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity());
+        boolean expand_media = sharedpreferences.getBoolean(getString(R.string.SET_EXPAND_MEDIA), false);
+        if (attachment.status != null && attachment.status.sensitive && !expand_media) {
+            loadBlurredMedia(preview_url, type);
+        } else {
+            loadMedia(preview_url, type);
+        }
+    }
 
+    /**
+     * Display a blurred preview
+     */
+    private void loadBlurredMedia(String preview_url, String type) {
+        binding.loader.setVisibility(View.GONE);
+        scheduleStartPostponedTransition(binding.mediaPicture);
+        binding.mediaPicture.setZoomable(true);
+        binding.mediaPicture.setOnClickListener(v -> {
+            if (isAdded()) {
+                Glide.with(requireActivity()).clear(binding.mediaPicture);
+                loadMedia(preview_url, type);
+            }
+        });
+        if (Helper.isValidContextForGlide(requireActivity())) {
+            Glide.with(requireActivity())
+                    .load(preview_url)
+                    .apply(new RequestOptions().transform(new BlurTransformation(50, 8)))
+                    .into(binding.mediaPicture);
+        }
+    }
+
+    private void loadMedia(String preview_url, String type) {
+        binding.mediaPicture.setOnClickListener(v -> {
+            if (isAdded()) {
+                ((MediaActivity) requireActivity()).toogleFullScreen();
+            }
+        });
         binding.pbarInf.setScaleY(1f);
         binding.pbarInf.setIndeterminate(true);
         binding.loader.setVisibility(View.VISIBLE);

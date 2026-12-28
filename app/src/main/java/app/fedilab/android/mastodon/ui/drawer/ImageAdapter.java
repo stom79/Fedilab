@@ -18,18 +18,25 @@ package app.fedilab.android.mastodon.ui.drawer;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityOptionsCompat;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestBuilder;
+import com.bumptech.glide.request.RequestOptions;
 
 import java.util.List;
 
+import app.fedilab.android.R;
 import app.fedilab.android.databinding.DrawerMediaBinding;
 import app.fedilab.android.mastodon.activities.ContextActivity;
 import app.fedilab.android.mastodon.activities.MediaActivity;
@@ -37,6 +44,7 @@ import app.fedilab.android.mastodon.client.entities.api.Attachment;
 import app.fedilab.android.mastodon.client.entities.app.CachedBundle;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.ui.fragment.media.FragmentMediaProfile;
+import jp.wasabeef.glide.transformations.BlurTransformation;
 
 
 public class ImageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -69,14 +77,33 @@ public class ImageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
         Attachment attachment = attachments.get(position);
         final ViewHolder holder = (ViewHolder) viewHolder;
+        SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        final int timeout = sharedpreferences.getInt(context.getString(R.string.SET_NSFW_TIMEOUT), 5);
+        boolean expand_media = sharedpreferences.getBoolean(context.getString(R.string.SET_EXPAND_MEDIA), false);
         if (Helper.isValidContextForGlide(context) && attachment != null) {
-            if (attachment.preview_url != null) {
-                Glide.with(context).load(attachment.preview_url).into(holder.binding.media);
-            } else if (attachment.url != null) {
-                Glide.with(context).load(attachment.url).into(holder.binding.media);
+            RequestBuilder<Drawable> mediaRequest = Glide.with(context).load(attachment.preview_url != null ? attachment.preview_url : attachment.url);
+            if (attachment.status.sensitive && !expand_media) {
+                mediaRequest = mediaRequest.apply(new RequestOptions().transform(new BlurTransformation(50, 3)));
             }
+            mediaRequest.into(holder.binding.media);
         }
         holder.binding.media.setOnClickListener(v -> {
+            if (attachment != null && attachment.status.sensitive && !expand_media) {
+                attachment.status.sensitive = false;
+                notifyDataSetChanged();
+                if (timeout > 0) {
+                    new CountDownTimer((timeout * 1000L), 1000) {
+                        public void onTick(long millisUntilFinished) {
+                        }
+
+                        public void onFinish() {
+                            attachment.status.sensitive = true;
+                            notifyDataSetChanged();
+                        }
+                    }.start();
+                }
+                return;
+            }
             Intent mediaIntent = new Intent(context, MediaActivity.class);
             Bundle args = new Bundle();
             args.putInt(Helper.ARG_MEDIA_POSITION, position + 1);
