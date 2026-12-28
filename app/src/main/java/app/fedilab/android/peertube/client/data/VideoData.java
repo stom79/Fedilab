@@ -146,9 +146,17 @@ public class VideoData implements Serializable {
         }
 
         public List<File> getAllFile(Context context) {
-            if (files != null && files.size() > 0) { //Old support
-                return files;
-            } else if (streamingPlaylists != null) {
+            List<File> videoFiles = new ArrayList<>();
+            if (files != null) {
+                for (File file : files) {
+                    if (file.getResolutions() != null && file.getResolutions().getId() > 0) {
+                        videoFiles.add(file);
+                    }
+                }
+            }
+            if (videoFiles.size() > 0) { //Old support
+                return videoFiles;
+            } else if (streamingPlaylists != null && streamingPlaylists.size() > 0) {
                 List<File> files = new ArrayList<>();
                 for (StreamingPlaylists streamingPlaylists : streamingPlaylists) {
                     File file = new File();

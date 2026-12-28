@@ -149,6 +149,7 @@ import app.fedilab.android.peertube.client.data.PlaylistData;
 import app.fedilab.android.peertube.client.data.PluginData;
 import app.fedilab.android.peertube.client.data.VideoData;
 import app.fedilab.android.peertube.client.entities.Error;
+import app.fedilab.android.peertube.client.entities.File;
 import app.fedilab.android.peertube.client.entities.MenuItemView;
 import app.fedilab.android.peertube.client.entities.PlaylistExist;
 import app.fedilab.android.peertube.client.entities.Report;
@@ -2261,13 +2262,10 @@ public class PeertubeActivity extends BasePeertubeActivity implements CommentLis
     private void initResolution() {
         PlayerControlView controlView = binding.doubleTapPlayerView.findViewById(R.id.exo_controller);
         TextView resolution = controlView.findViewById(R.id.resolution);
-        if (Helper.defaultFile(PeertubeActivity.this, peertube.getFiles()) != null) {
-            currentResolution = Helper.defaultFile(PeertubeActivity.this, peertube.getFiles()).getResolutions().getLabel();
-            if (peertube.getFiles() != null && peertube.getFiles().size() > 0) {
-                resolution.setText(String.format("%s", currentResolution));
-            } else {
-                resolution.setVisibility(View.GONE);
-            }
+        File defaultFile = Helper.defaultFile(PeertubeActivity.this, peertube.getAllFile(PeertubeActivity.this));
+        if (defaultFile != null) {
+            currentResolution = defaultFile.getResolutions().getLabel();
+            resolution.setText(String.format("%s", currentResolution));
         } else {
             resolution.setVisibility(View.GONE);
         }
