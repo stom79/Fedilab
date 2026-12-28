@@ -199,6 +199,7 @@ import app.fedilab.android.mastodon.exception.DBException;
 import app.fedilab.android.mastodon.helper.BottomBarBehavior;
 import app.fedilab.android.mastodon.helper.CrossActionHelper;
 import app.fedilab.android.mastodon.helper.AlternativeHostsHelper;
+import app.fedilab.android.mastodon.helper.CacheHelper;
 import app.fedilab.android.mastodon.helper.Helper;
 import app.fedilab.android.mastodon.jobs.FetchHomeWorker;
 import app.fedilab.android.mastodon.jobs.FollowedThreadsWorker;
@@ -431,6 +432,8 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
                 new StatusCache(activity).deleteForAllAccountAfter(retentionDays);
                 new TimelineCacheLogs(activity).deleteForAllAccountAfter(retentionDays);
                 new CachedBundle(activity).deleteOldIntent();
+                CacheHelper.moveDraftMedia(activity);
+                CacheHelper.cleanTempMediaDirectory(activity, TimeUnit.DAYS.toMillis(1));
             } catch (DBException e) {
                 e.printStackTrace();
             }

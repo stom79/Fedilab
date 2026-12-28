@@ -32,7 +32,6 @@ import java.util.Set;
 import app.fedilab.android.R;
 import app.fedilab.android.mastodon.client.entities.api.Attachment;
 import app.fedilab.android.mastodon.client.entities.api.Status;
-import app.fedilab.android.mastodon.client.entities.app.Account;
 import app.fedilab.android.mastodon.client.entities.app.BaseAccount;
 import app.fedilab.android.mastodon.client.entities.app.CacheAccount;
 import app.fedilab.android.mastodon.client.entities.app.StatusCache;
@@ -88,7 +87,7 @@ public class CacheHelper {
                     return -1;
                 }
             } else {
-                if (!file.getName().equals("databases") && !file.getName().equals("shared_prefs")) {
+                if (!file.getName().equals("databases") && !file.getName().equals("shared_prefs") && !file.getName().equals("files")) {
                     length += cacheSize(file);
                 }
             }
@@ -101,7 +100,7 @@ public class CacheHelper {
             String[] children = dir.list();
             assert children != null;
             for (String aChildren : children) {
-                if (!aChildren.equals("databases") && !aChildren.equals("shared_prefs") && !aChildren.equals(Helper.TEMP_MEDIA_DIRECTORY)) {
+                if (!aChildren.equals("databases") && !aChildren.equals("shared_prefs") && !aChildren.equals("files") && !aChildren.equals(Helper.TEMP_MEDIA_DIRECTORY)) {
                     boolean success = deleteDir(new File(dir, aChildren));
                     if (!success) {
                         return false;
@@ -114,18 +113,9 @@ public class CacheHelper {
         }
     }
 
-    private static Set<String> getReferencedMediaPaths(Context context) {
+    private static Set<String> getReferencedMediaPaths(Context context) throws DBException {
         Set<String> referencedPaths = new HashSet<>();
-        try {
-            List<BaseAccount> accounts = new Account(context).getAll();
-            if (accounts != null) {
-                for (BaseAccount account : accounts) {
-                    collectMediaPaths(new StatusDraft(context).geStatusDraftList(account), referencedPaths);
-                    collectMediaPaths(new StatusDraft(context).geStatusDraftScheduledList(account), referencedPaths);
-                }
-            }
-        } catch (DBException ignored) {
-        }
+        collectMediaPaths(new StatusDraft(context).getAllDrafts(), referencedPaths);
         return referencedPaths;
     }
 
@@ -150,17 +140,34 @@ public class CacheHelper {
         }
     }
 
-    private static void cleanTempMediaDirectory(Context context) {
-        File tempDir = new File(context.getCacheDir(), Helper.TEMP_MEDIA_DIRECTORY);
-        if (!tempDir.exists() || !tempDir.isDirectory()) return;
-        Set<String> referencedPaths = getReferencedMediaPaths(context);
-        File[] files = tempDir.listFiles();
+    public static void cleanTempMediaDirectory(Context context, long minAge) {
+        File[] files = Helper.getMediaDirectory(context).listFiles();
         if (files == null) return;
+        Set<String> referencedPaths;
+        try {
+            referencedPaths = getReferencedMediaPaths(context);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+        long limit = System.currentTimeMillis() - minAge;
         for (File file : files) {
-            if (file.isFile() && !referencedPaths.contains(file.getAbsolutePath())) {
+            if (file.isFile() && file.lastModified() <= limit && !referencedPaths.contains(file.getAbsolutePath())) {
                 file.delete();
             }
         }
+    }
+
+    public static void moveDraftMedia(Context context) throws DBException {
+        File cacheDirectory = new File(context.getCacheDir(), Helper.TEMP_MEDIA_DIRECTORY);
+        File[] files = cacheDirectory.listFiles();
+        if (files == null) return;
+        File mediaDirectory = Helper.getMediaDirectory(context);
+        for (File file : files) {
+            file.renameTo(new File(mediaDirectory, file.getName()));
+        }
+        new StatusDraft(context).updateMediaDirectory(cacheDirectory.getAbsolutePath(), mediaDirectory.getAbsolutePath());
+        cacheDirectory.delete();
     }
 
     public static void clearCache(Context context, boolean clearFiles, List<CacheAccount> cacheAccounts, CallbackClear callbackClear) {
@@ -171,7 +178,7 @@ public class CacheHelper {
                 if (dir.isDirectory()) {
                     deleteDir(dir);
                 }
-                cleanTempMediaDirectory(context);
+                cleanTempMediaDirectory(context, 0);
             }
             SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
             SharedPreferences.Editor editor = sharedpreferences.edit();

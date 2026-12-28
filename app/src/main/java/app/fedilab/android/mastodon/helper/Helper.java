@@ -374,6 +374,7 @@ public class Helper {
     public static final String INTENT_TARGETED_STATUS = "INTENT_TARGETED_STATUS";
     public static final String INTENT_SEND_MODIFIED_IMAGE = "INTENT_SEND_MODIFIED_IMAGE";
     public static final String INTENT_COMPOSE_ERROR_MESSAGE = "INTENT_COMPOSE_ERROR_MESSAGE";
+    public static final String INTENT_DRAFT_REMOVED = "INTENT_DRAFT_REMOVED";
     public static final String TEMP_MEDIA_DIRECTORY = "TEMP_MEDIA_DIRECTORY";
     public static final String TEMP_EXPORT_DATA = "TEMP_EXPORT_DATA";
     public static final String CONVERSATION_MODE_LOCAL = "local";
@@ -1489,6 +1490,15 @@ public class Helper {
         return MultipartBody.Part.createFormData(paramName, Helper.getFileName(context, uri), requestFile);
     }
 
+    public static File getMediaDirectory(Context context) {
+        File mediaDirectory = new File(context.getFilesDir(), TEMP_MEDIA_DIRECTORY);
+        if (!mediaDirectory.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            mediaDirectory.mkdirs();
+        }
+        return mediaDirectory;
+    }
+
     public static void createAttachmentFromUri(Context context, List<Uri> uris, OnAttachmentCopied callBack) {
         new Thread(() -> {
             List<Attachment> attachments = new ArrayList<>();
@@ -1513,12 +1523,7 @@ public class Helper {
                 SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(context);
                 boolean compressImages = sharedpreferences.getBoolean(context.getString(R.string.SET_PICTURE_COMPRESSED), false);
                 if (compressImages && imageType.contains(attachment.mimeType)) {
-                    final File certCacheDir = new File(context.getCacheDir(), TEMP_MEDIA_DIRECTORY);
-                    boolean isCertCacheDirExists = certCacheDir.exists();
-                    if (!isCertCacheDirExists) {
-                        certCacheDir.mkdirs();
-                    }
-                    String filePath = certCacheDir.getAbsolutePath() + "/" + attachment.filename;
+                    String filePath = getMediaDirectory(context).getAbsolutePath() + "/" + attachment.filename;
                     MediaHelper.ResizedImageRequestBody(context, uri, new File(filePath));
                     attachment.local_path = filePath;
                 } else {
@@ -1526,13 +1531,9 @@ public class Helper {
                     try {
                         selectedFileInputStream = context.getContentResolver().openInputStream(uri);
                         if (selectedFileInputStream != null) {
-                            final File certCacheDir = new File(context.getCacheDir(), TEMP_MEDIA_DIRECTORY);
-                            boolean isCertCacheDirExists = certCacheDir.exists();
-                            if (!isCertCacheDirExists) {
-                                isCertCacheDirExists = certCacheDir.mkdirs();
-                            }
-                            if (isCertCacheDirExists) {
-                                String filePath = certCacheDir.getAbsolutePath() + "/" + attachment.filename;
+                            final File mediaDirectory = getMediaDirectory(context);
+                            if (mediaDirectory.exists()) {
+                                String filePath = mediaDirectory.getAbsolutePath() + "/" + attachment.filename;
                                 attachment.local_path = filePath;
                                 if (imageType.contains(attachment.mimeType)) {
                                     MediaHelper.resizeImageIfNeeded(context, uri, new File(filePath));
@@ -2101,12 +2102,7 @@ public class Helper {
                     fileName = FileNameCleaner.cleanFileName(fileName);
                     // opens input stream from the HTTP connection
                     InputStream inputStream = httpURLConnection.getInputStream();
-                    final File saveDir = new File(context.getCacheDir(), TEMP_MEDIA_DIRECTORY);
-                    boolean isCertCacheDirExists = saveDir.exists();
-                    if (!isCertCacheDirExists) {
-                        saveDir.mkdirs();
-                    }
-                    final String saveFilePath = saveDir + File.separator + fileName;
+                    final String saveFilePath = getMediaDirectory(context) + File.separator + fileName;
                     // opens an output stream to save into file
                     FileOutputStream outputStream = new FileOutputStream(saveFilePath);
 

@@ -317,6 +317,32 @@ public class StatusDraft implements Serializable {
 
 
     /**
+     * Returns the StatusDraft of all accounts
+     *
+     * @return List<StatusDraft> - List of {@link StatusDraft}
+     */
+    public List<StatusDraft> getAllDrafts() throws DBException {
+        if (db == null) {
+            throw new DBException("db is null. Wrong initialization.");
+        }
+        Cursor c = db.query(Sqlite.TABLE_STATUS_DRAFT, null, null, null, null, null, null, null);
+        return cursorToStatusDraftList(c);
+    }
+
+    /**
+     * Change the directory of the media in all drafts
+     *
+     * @param oldPath String
+     * @param newPath String
+     */
+    public void updateMediaDirectory(String oldPath, String newPath) throws DBException {
+        if (db == null) {
+            throw new DBException("db is null. Wrong initialization.");
+        }
+        db.execSQL("UPDATE " + Sqlite.TABLE_STATUS_DRAFT + " SET " + Sqlite.COL_DRAFTS + " = REPLACE(" + Sqlite.COL_DRAFTS + ", ?, ?)", new String[]{oldPath, newPath});
+    }
+
+    /**
      * Returns the StatusDraft for an account that has been scheduled by the client
      *
      * @param account Account
