@@ -2309,13 +2309,10 @@ public abstract class BaseMainActivity extends BaseActivity implements NetworkSt
         if (menuItem == null) {
             return;
         }
-        if (count > 0) {
-            MenuCounterBinding menuCounterBinding = MenuCounterBinding.inflate(getLayoutInflater());
-            menuCounterBinding.counter.setText(String.valueOf(count));
-            menuItem.setActionView(menuCounterBinding.getRoot());
-        } else {
-            menuItem.setActionView(null);
-        }
+        MenuCounterBinding menuCounterBinding = MenuCounterBinding.inflate(getLayoutInflater());
+        menuCounterBinding.counter.setText(String.valueOf(count));
+        menuCounterBinding.getRoot().setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        menuItem.setActionView(menuCounterBinding.getRoot());
     }
 
     private void countFollowedThreads() {
