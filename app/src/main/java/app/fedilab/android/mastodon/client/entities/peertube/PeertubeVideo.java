@@ -29,6 +29,8 @@ import app.fedilab.android.mastodon.client.entities.api.Status;
 @SuppressWarnings("ALL")
 public class PeertubeVideo implements Serializable {
 
+    private static final int AUDIO_PRIORITY = 10000;
+
     @SerializedName("total")
     public int total;
     @SerializedName("data")
@@ -119,6 +121,32 @@ public class PeertubeVideo implements Serializable {
         public int views;
         @SerializedName("streamingPlaylists")
         public List<StreamingPlaylist> streamingPlaylists;
+        @SerializedName("downloadEnabled")
+        public boolean downloadEnabled = true;
+
+        public String getFileDownloadUrl() {
+            if (!downloadEnabled) {
+                return null;
+            }
+            List<File> allFiles = new ArrayList<>();
+            if (files != null) {
+                allFiles.addAll(files);
+            }
+            if (streamingPlaylists != null) {
+                for (StreamingPlaylist streamingPlaylist : streamingPlaylists) {
+                    if (streamingPlaylist.files != null) {
+                        allFiles.addAll(streamingPlaylist.files);
+                    }
+                }
+            }
+            File bestFile = null;
+            for (File file : allFiles) {
+                if (bestFile == null || file.getQuality() > bestFile.getQuality()) {
+                    bestFile = file;
+                }
+            }
+            return bestFile != null ? bestFile.fileDownloadUrl : null;
+        }
     }
 
     public static class PeertubeAccount implements Serializable {
@@ -222,5 +250,12 @@ public class PeertubeVideo implements Serializable {
         public String torrentDownloadUrl;
         @SerializedName("torrentUrl")
         public String torrentUrl;
+        @SerializedName("hasAudio")
+        public boolean hasAudio;
+
+        public int getQuality() {
+            int quality = resolutions != null ? resolutions.id : 0;
+            return quality > 0 && hasAudio ? quality + AUDIO_PRIORITY : quality;
+        }
     }
 }

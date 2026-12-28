@@ -200,15 +200,25 @@ public class VideoData implements Serializable {
 
         }
 
-        public String getFileDownloadUrl(String resolution) {
-            if (resolution != null) {
-                for (File file : files) {
-                    if (file.getResolutions().getLabel().compareTo(resolution) == 0) {
-                        return file.getFileDownloadUrl();
+        public String getFileDownloadUrl() {
+            List<File> allFiles = new ArrayList<>();
+            if (files != null) {
+                allFiles.addAll(files);
+            }
+            if (streamingPlaylists != null) {
+                for (StreamingPlaylists streamingPlaylist : streamingPlaylists) {
+                    if (streamingPlaylist.getFiles() != null) {
+                        allFiles.addAll(streamingPlaylist.getFiles());
                     }
                 }
             }
-            return files != null && files.size() > 0 ? files.get(0).getFileDownloadUrl() : null;
+            File bestFile = null;
+            for (File file : allFiles) {
+                if (bestFile == null || file.getQuality() > bestFile.getQuality()) {
+                    bestFile = file;
+                }
+            }
+            return bestFile != null ? bestFile.getFileDownloadUrl() : null;
         }
 
         public AccountData.PeertubeAccount getAccount() {

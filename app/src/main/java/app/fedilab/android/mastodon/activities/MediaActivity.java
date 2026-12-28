@@ -51,6 +51,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentStatePagerAdapter;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.viewpager.widget.ViewPager;
 
@@ -70,6 +71,7 @@ import app.fedilab.android.mastodon.helper.TranslateHelper;
 import app.fedilab.android.mastodon.interfaces.OnDownloadInterface;
 import app.fedilab.android.mastodon.ui.fragment.media.FragmentMedia;
 import app.fedilab.android.mastodon.ui.fragment.media.FragmentMediaProfile;
+import app.fedilab.android.mastodon.viewmodel.mastodon.TimelinesVM;
 import es.dmoral.toasty.Toasty;
 
 
@@ -394,31 +396,52 @@ public class MediaActivity extends BaseBarActivity implements OnDownloadInterfac
                     if (attachment.type.compareTo("image") == 0) {
                         MediaHelper.manageMove(MediaActivity.this, attachment.url, false);
                     } else {
-                        MediaHelper.manageDownloadsNoPopup(MediaActivity.this, attachment.url);
-                        downloadID = -1;
+                        downloadMedia(attachment);
                     }
                 }
             } else {
                 if (attachment.type.compareTo("image") == 0) {
                     MediaHelper.manageMove(MediaActivity.this, attachment.url, false);
                 } else {
-                    MediaHelper.manageDownloadsNoPopup(MediaActivity.this, attachment.url);
-                    downloadID = -1;
+                    downloadMedia(attachment);
                 }
             }
         } else {
             if (attachment.type.compareToIgnoreCase("image") == 0) {
                 MediaHelper.manageMove(MediaActivity.this, attachment.url, false);
             } else {
-                MediaHelper.manageDownloadsNoPopup(MediaActivity.this, attachment.url);
-                downloadID = -1;
+                downloadMedia(attachment);
             }
         }
+    }
+
+    private void downloadMedia(Attachment attachment) {
+        downloadID = -1;
+        if (attachment.peertubeId == null) {
+            MediaHelper.manageDownloadsNoPopup(MediaActivity.this, attachment.url);
+            return;
+        }
+        TimelinesVM timelinesVM = new ViewModelProvider(MediaActivity.this).get(TimelinesVM.class);
+        timelinesVM.getPeertubeVideo(attachment.peertubeHost, attachment.peertubeId).observe(MediaActivity.this, video -> {
+            String downloadUrl = video != null ? video.getFileDownloadUrl() : null;
+            if (downloadUrl != null) {
+                MediaHelper.manageDownloadsNoPopup(MediaActivity.this, downloadUrl);
+            } else {
+                Toasty.error(MediaActivity.this, getString(R.string.toast_error), Toasty.LENGTH_LONG).show();
+            }
+        });
     }
 
     public void shareMedia() {
         int position = binding.mediaViewpager.getCurrentItem();
         Attachment attachment = attachments.get(position);
+        if (attachment.peertubeId != null) {
+            Intent sendIntent = new Intent(Intent.ACTION_SEND);
+            sendIntent.putExtra(Intent.EXTRA_TEXT, "https://" + attachment.peertubeHost + "/videos/watch/" + attachment.peertubeId);
+            sendIntent.setType("text/plain");
+            startActivity(Intent.createChooser(sendIntent, getString(R.string.share_with)));
+            return;
+        }
         shareUrl = attachment.url;
         if (attachment.type.compareTo("image") == 0) {
             MediaHelper.manageMove(MediaActivity.this, attachment.url, true);
@@ -447,8 +470,7 @@ public class MediaActivity extends BaseBarActivity implements OnDownloadInterfac
                 if (attachment.type.compareToIgnoreCase("image") == 0) {
                     MediaHelper.manageMove(MediaActivity.this, attachment.url, false);
                 } else {
-                    MediaHelper.manageDownloadsNoPopup(MediaActivity.this, attachment.url);
-                    downloadID = -1;
+                    downloadMedia(attachment);
                 }
             } else { /*Todo: Toast "Storage Permission Required" */ }
         } else if (requestCode == Helper.EXTERNAL_STORAGE_REQUEST_CODE_MEDIA_SHARE) {

@@ -1260,14 +1260,14 @@ public class PeertubeActivity extends BasePeertubeActivity implements CommentLis
             popup.setOnMenuItemClickListener(item -> {
                 int itemId = item.getItemId();
                 if (itemId == R.id.action_download) {
-                    if (Build.VERSION.SDK_INT >= 23) {
+                    if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
                         if (ContextCompat.checkSelfPermission(PeertubeActivity.this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(PeertubeActivity.this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                             ActivityCompat.requestPermissions(PeertubeActivity.this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, Helper.EXTERNAL_STORAGE_REQUEST_CODE);
                         } else {
-                            Helper.manageDownloads(PeertubeActivity.this, peertube.getFileDownloadUrl(null));
+                            Helper.manageDownloads(PeertubeActivity.this, peertube.getFileDownloadUrl());
                         }
                     } else {
-                        Helper.manageDownloads(PeertubeActivity.this, peertube.getFileDownloadUrl(null));
+                        Helper.manageDownloads(PeertubeActivity.this, peertube.getFileDownloadUrl());
                     }
                 } else if (itemId == R.id.action_share) {
                     Intent sendIntent = new Intent(Intent.ACTION_SEND);

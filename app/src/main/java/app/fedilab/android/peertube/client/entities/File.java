@@ -9,6 +9,8 @@ import java.io.Serializable;
 @SuppressWarnings({"unused", "RedundantSuppression"})
 public class File implements Serializable {
 
+    private static final int AUDIO_PRIORITY = 10000;
+
     @SerializedName("fileDownloadUrl")
     private String fileDownloadUrl;
     @SerializedName("fileUrl")
@@ -27,8 +29,15 @@ public class File implements Serializable {
     private String torrentDownloadUrl;
     @SerializedName("torrentUrl")
     private String torrentUrl;
+    @SerializedName("hasAudio")
+    private boolean hasAudio;
 
     public File() {
+    }
+
+    public int getQuality() {
+        int quality = resolutions != null ? resolutions.getId() : 0;
+        return quality > 0 && hasAudio ? quality + AUDIO_PRIORITY : quality;
     }
 
     public String getFileDownloadUrl() {
