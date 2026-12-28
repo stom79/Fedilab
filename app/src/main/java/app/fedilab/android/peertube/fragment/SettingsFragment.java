@@ -236,8 +236,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
             SwitchPreference set_video_in_list_choice = findPreference(getString(R.string.set_video_in_list_choice));
             assert set_video_in_list_choice != null;
             editor.putBoolean(getString(R.string.set_video_in_list_choice), set_video_in_list_choice.isChecked());
-            Intent intent = new Intent(requireActivity(), PeertubeMainActivity.class);
-            startActivity(intent);
+            Helper.recreatePeertubeActivity(requireActivity());
         }
         if (key.compareTo(getString(R.string.set_cast_choice)) == 0) {
             SwitchPreference set_cast_choice = findPreference(getString(R.string.set_cast_choice));

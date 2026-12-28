@@ -121,15 +121,12 @@ public class PeertubeMainActivity extends PeertubeBaseMainActivity {
     private DisplayOverviewFragment overviewFragment;
     private ActivityMainPeertubeBinding binding;
 
-    private boolean keepRemote = false;
-
     private final BroadcastReceiver broadcast_data = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             Bundle b = intent.getExtras();
             if (b != null) {
                 if (b.getBoolean(app.fedilab.android.mastodon.helper.Helper.RECEIVE_RECREATE_PEERTUBE_ACTIVITY, false)) {
-                    keepRemote = true;
                     recreate();
                 }
             }
@@ -149,7 +146,7 @@ public class PeertubeMainActivity extends PeertubeBaseMainActivity {
     public void onDestroy() {
         super.onDestroy();
         binding = null;
-        if (!keepRemote) {
+        if (!isChangingConfigurations()) {
             typeOfConnection = TypeOfConnection.NORMAL;
         }
         try {
@@ -770,6 +767,7 @@ public class PeertubeMainActivity extends PeertubeBaseMainActivity {
         Bundle extras = intent.getExtras();
         if (extras != null && extras.containsKey(Helper.INTENT_ACTION)) {
             if (extras.getInt(Helper.INTENT_ACTION) == Helper.ADD_USER_INTENT) {
+                typeOfConnection = TypeOfConnection.NORMAL;
                 recreate();
             }
         }

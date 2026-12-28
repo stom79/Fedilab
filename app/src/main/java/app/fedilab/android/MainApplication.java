@@ -58,9 +58,11 @@ public class MainApplication extends MultiDexApplication {
         super.onCreate();
         EmojiFontHelper.init(this);
         FontHelper.init(this);
-        try {
-            webView = new WebView(this);
-        } catch (Exception ignored) {
+        if (!ACRA.isACRASenderServiceProcess()) {
+            try {
+                webView = new WebView(this);
+            } catch (Exception ignored) {
+            }
         }
         StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
         StrictMode.setVmPolicy(builder.build());
