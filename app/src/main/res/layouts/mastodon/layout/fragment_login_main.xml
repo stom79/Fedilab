@@ -95,25 +95,34 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/login_token_layout" />
 
+    <androidx.constraintlayout.helper.widget.Flow
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginBottom="12dp"
+        app:constraint_referenced_ids="no_account_q,no_account_a"
+        app:flow_firstHorizontalBias="0"
+        app:flow_firstHorizontalStyle="packed"
+        app:flow_horizontalBias="0"
+        app:flow_horizontalGap="5dp"
+        app:flow_horizontalStyle="packed"
+        app:flow_verticalAlign="center"
+        app:flow_wrapMode="chain"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/no_account_q"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:text="@string/dont_have_an_account"
-        app:layout_constraintTop_toTopOf="@id/no_account_a"
-        app:layout_constraintBottom_toBottomOf="@id/no_account_a"
-        app:layout_constraintStart_toStartOf="parent" />
+        android:text="@string/dont_have_an_account" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/no_account_a"
         style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
-        android:layout_marginBottom="12dp"
-        android:text="@string/join_the_fediverse"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/no_account_q" />
+        android:text="@string/join_the_fediverse" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

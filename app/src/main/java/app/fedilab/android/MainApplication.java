@@ -82,6 +82,9 @@ public class MainApplication extends MultiDexApplication {
         super.attachBaseContext(base);
         MultiDex.install(MainApplication.this);
         SharedPreferences sharedpreferences = PreferenceManager.getDefaultSharedPreferences(MainApplication.this);
+        if (sharedpreferences.getAll().isEmpty()) {
+            useSystemFontScale(sharedpreferences);
+        }
         boolean send_crash_reports = sharedpreferences.getBoolean(getString(R.string.SET_SEND_CRASH_REPORTS), false);
         String currentTheme = sharedpreferences.getString(getString(R.string.SET_THEME_BASE), getString(R.string.SET_DEFAULT_THEME));
         ThemeHelper.switchTo(currentTheme);
@@ -117,6 +120,17 @@ public class MainApplication extends MultiDexApplication {
         }
     }
 
+
+    private void useSystemFontScale(SharedPreferences sharedpreferences) {
+        float systemScale = getResources().getConfiguration().fontScale;
+        if (systemScale > 1.1f) {
+            int progress = Math.min(Math.round(systemScale * 100), 180);
+            SharedPreferences.Editor editor = sharedpreferences.edit();
+            editor.putInt(getString(R.string.SET_FONT_SCALE_INT), progress);
+            editor.putFloat(getString(R.string.SET_FONT_SCALE), progress / 100.0f);
+            editor.apply();
+        }
+    }
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
