@@ -1559,4 +1559,9 @@
     <string name="set_notif_thread">通知关注的对话中的新回复</string>
     <string name="set_followed_threads_delay">隔多久检查关注的对话</string>
     <string name="set_followed_threads_delay_summary">%1$s, 更常用于短关注时长</string>
+    <string name="set_single_bar_bottom">底部单一操作栏</string>
+    <string name="set_custom_font">文本字体</string>
+    <string name="set_custom_font_system">系统字体</string>
+    <string name="set_custom_font_file">字体文件 (ttf 或 otf)</string>
+    <string name="set_custom_font_failure">此文件非有效字体</string>
 </resources>
