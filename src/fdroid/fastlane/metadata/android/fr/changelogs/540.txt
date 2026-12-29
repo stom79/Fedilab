@@ -1,0 +1,9 @@
+Ajouté :
+- Extension des filtres aux messages cités
+
+Modifié :
+- Remplacement de « Personne » par « Moi uniquement » pour la politique d'approbation des citations
+
+Corrigé :
+- Correction d'un plantage lors de la modification de messages
+- Ajout du domaine x.com aux motifs d'URL du frontend alternatif

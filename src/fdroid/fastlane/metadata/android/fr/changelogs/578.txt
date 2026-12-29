@@ -1,0 +1,28 @@
+Ajouts :
+- Suivi des conversations et réception de notifications pour les nouvelles réponses
+- Option pour afficher si vous suivez l'auteur
+- Suggestion de comptes dans la vue de chat
+
+Améliorations :
+- Les compteurs suivent la couleur d'accent
+- Tri des émojis personnalisés par catégorie
+- Affichage de la date des partages
+- Mise à jour du libellé lorsqu'une conversation est développée
+- Lecture du nombre maximal de champs de profil depuis l'instance
+
+Corrections :
+- Correction de la recherche dans les paramètres qui ne faisait pas défiler jusqu'aux types de notifications
+- Correction du clavier qui restait ouvert après une recherche dans les paramètres
+- Correction des demandes d'abonnement masquées pour les comptes publics
+- Correction des entrées de menu perdues après l'ouverture de la liste des comptes
+- Correction des suggestions d'émojis s'arrêtant après 15 caractères
+- Correction de l'autocomplétion qui modifiait le texte
+- Correction des avertissements de contenu restant ouverts dans les fils
+- Correction de l'espace manquant à la fin en ordre inversé
+- Correction du contenu incorrect dans les mentions privées
+- Correction de l'ordre des mentions privées
+- Correction des partages de comptes masqués ou bloqués toujours affichés
+- Correction du compteur de caractères avec Pleroma
+- Correction de l'affichage de « Plus de » sans auteur du Fediverse
+- Correction des brouillons vides enregistrés à la fermeture du clavier
+- Correction du compte non complètement basculé à l'ouverture d'une notification

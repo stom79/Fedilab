@@ -1,0 +1,30 @@
+Ajouts :
+- Inscription via la page web de l'instance
+- Modification des personnes pouvant citer un message après publication
+- Suppression d'une citation de votre message
+- Listes exclusives
+- Action de filtre de flou
+- Retrait d'un abonné depuis son profil
+- Suppression de l'avatar et de l'en-tête
+- Interrupteur distinct pour les notifications de citation
+- Notifications push pour les citations
+- Notifications pour les déménagements, les avertissements de modération et les relations rompues
+- Badges de rôle sur les profils
+- Chargement de réponses supplémentaires trouvées par le serveur dans les fils de discussion
+- Badge mémoriel sur les profils
+- Mise en avant d'un hashtag sur le profil depuis son fil
+
+Améliorations :
+- Affichage des mots-clés filtrés et de l'auteur
+- Suppression immédiate des médias avec les messages supprimés
+- Explication de la raison pour laquelle un fil est vide lorsqu'une connexion est requise
+- Masquage des réactions d'annonces lorsqu'elles sont désactivées par l'administrateur
+- Affichage de « Pseudo indisponible » pour les pseudos non vérifiés
+
+Corrections :
+- Correction de la mise en avant de comptes sur le profil
+- Correction des recherches composées uniquement de « # »
+- Correction des messages masqués par les filtres de flou de média
+- Correction du badge de notification comptant les notifications en cache
+- Correction des comptes d'une même instance répartis en plusieurs groupes
+- Correction des liens de profil ouvrant le mauvais compte

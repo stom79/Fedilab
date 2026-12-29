@@ -1,0 +1,10 @@
+Ajouts :
+- Ajout de la prise en charge du schéma d'URL « web+ap » pour ouvrir les profils avec l'application
+
+Modifications :
+- Mise en page des descriptions de médias
+
+Corrections :
+- Correction d'un plantage lors de la traduction de descriptions de médias
+- Correction de la mention « inclus » apparaissant deux fois lors d'une réponse à un partage d'un utilisateur soi-même
+- Correction de problèmes de couleurs lors de l'utilisation d'un thème personnalisé

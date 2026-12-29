@@ -1,0 +1,13 @@
+Ajouts :
+- Un contour autour des médias
+
+Modifications :
+- Rendre le nom d'utilisateur et le nom affiché cliquables dans le tiroir de navigation
+- Les médias GIF ne sont plus animés par défaut
+- Désactiver par défaut la mention du compte ayant partagé lors d'une réponse. Peut être activé dans Paramètres > Composition (par compte)
+
+Corrections :
+- Aperçu de l'image incorrecte lors d'un partage depuis une autre application
+- Plantage lors de la traduction avec MinT
+- Actualisation et pagination cassées pour le fil « Tendance »
+- Correction des latences / des plantages

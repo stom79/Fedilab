@@ -1,0 +1,19 @@
+Ajouté :
+- Export de la liste des abonnés en CSV
+- Prise en charge de la politique de filtrage des notifications
+- Interface des notifications filtrées (demandes de notification)
+- Alerte de « Keep Android Open » unique au démarrage
+- Prise en charge des médias sensibles et de l'icône de texte alternatif dans les publications citées
+
+Corrigé :
+- Correction des sauts de défilement du fil lors du chargement automatique des publications manquantes
+- Correction du curseur qui saute à la première publication lors de la composition de fils
+- Correction du bouton +/- de fil qui ne se met pas à jour lors d'un collage
+- Correction de l'orientation des images non appliquée lorsque la compression est désactivée
+- Correction du téléchargement/partage de GIF et de vidéos
+- Correction du traitement des marqueurs expirés
+- Correction de la détection de repli des trous lorsque fetchMore est absent
+- Correction du chargement supplémentaire et de la position de défilement dans le fil inversé
+- Correction des notifications non groupées qui disparaissent au rechargement
+- Correction de l'alignement des pages 16 KB pour Google Play
+- Correction de quelques plantages

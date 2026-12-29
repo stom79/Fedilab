@@ -1,0 +1,19 @@
+Ajouté :
+- Ajout de la citation croisée par appui long sur le bouton de citation
+- Ajout des liens tendance aux fils épinglables et aux instances distantes
+- Avertissement lors du dépassement de la limite de 4 hashtags dans le fil combiné
+
+Corrigé :
+- Correction du texte alternatif perdu lors de la modification de publications programmées
+- Correction de l'ordre de tri à l'ouverture d'une réponse intermédiaire dans un fil
+- Correction du bouton de citation et des compteurs d'actions qui ne suivent pas theme_icons_color
+- Correction de l'affichage de toutes les images des publications multi-images dans le fil ART
+- Correction de « No message to display » affiché à tort lors de la pagination des liens tendance
+- Correction du décalage de texte dans les publications tronquées en réinitialisant la position de défilement
+- Correction du bouton Se suivre sur les profils distants en résolvant les comptes localement
+- Correction de la fermeture trop agressive des notifications
+- Correction de l'affichage des emoji personnalisés dans la biographie du profil
+- Correction de plantages dans le cache de statuts et l'assistant de fil
+- Correction de l'animation des emoji personnalisés APNG
+- Correction de la barre supérieure de composition inaccessible après avoir masqué le clavier
+- Correction d'un NPE lorsque media_attachments est nul dans la carte

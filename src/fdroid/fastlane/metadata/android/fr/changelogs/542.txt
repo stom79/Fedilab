@@ -1,0 +1,17 @@
+Ajouté :
+- Ajout d'une vue des discussions pour les liens tendance
+- Ajout de l'affichage des médias pour les messages cités
+- Ajout de la fonctionnalité « Filter this post »
+
+Modifié :
+- La couleur du texte MathJax s'adapte à l'arrière-plan du thème actuel
+
+Corrigé :
+- ANR sur les longs textes sans espaces
+- NPE dans la gestion des citations
+- Respect de la politique de citation par défaut de l'utilisateur lors de la rédaction de nouvelles publications
+- Masquage du contenu protégé par avertissement de contenu dans les publications citées
+- Partage d'images vers d'autres applications
+- Lecture automatique des WebP animés dans le fil
+- Ordre des réponses dans les fils de discussion en vue de conversation
+- Correction du bouton Se désabonner non affiché sur le profil

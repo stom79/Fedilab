@@ -1,0 +1,17 @@
+Ajouts :
+- Ajout de la prise en charge des collections (Mastodon 4.6+)
+    - Création, modification, suppression et consultation de collections
+    - Gestion des membres des collections
+    - Notifications lors de l'ajout à une collection, avec option pour vous en retirer
+    - Entrée dédiée dans le menu principal avec les onglets « Créées par vous » et « Vous figurez dans »
+    - Collections visibles sur les profils d'utilisateurs
+- Ajout d'un badge ALT interactif permettant de lire la description du media sans l'ouvrir
+
+Corrections :
+- Correction de l'épuisement de la batterie et des plantages causés par les émojis animés
+- Correction du rafraîchissement de l'app à chaque ouverture après une passe du ramasse-miettes
+- Correction du défilement épinglé après une sélection de texte ou une pluie d'émojis
+- Correction des émojis personnalisés qui débordent dans les noms d'affichage
+- Correction des lacunes dans le fil et récupération automatique des messages manquants
+- Correction des liens @user qui n'ouvraient que les comptes du Fediverse
+- Correction de la restauration de la position de notification à partir du marqueur

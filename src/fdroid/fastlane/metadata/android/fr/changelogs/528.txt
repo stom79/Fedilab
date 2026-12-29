@@ -1,0 +1,11 @@
+Ajouts :
+Ajout de nouvelles icônes de lanceur (Paramètres > Interface)
+
+Modifications :
+- Rendre le bouton de déconnexion/de proxy plus visible dans le menu principal
+- Suppression de la permission FOREGROUND_SERVICE
+- Amélioration de la mise en page des médias avec les traductions
+
+Corrections :
+- Correction des icônes de la barre d'état non visibles avec le thème clair et une couleur d'accent personnalisée
+- Les boutons de réaction n'étaient pas cliquables pour certaines instances

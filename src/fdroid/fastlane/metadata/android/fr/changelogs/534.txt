@@ -1,0 +1,19 @@
+Ajouts :
+- Mise en évidence des hashtags en bas de l'écran
+- Prise en charge des liens de tendance
+- Épinglage des mots-clés dans les profils
+- Ajout/suppression de mots-clés épinglés depuis l'éditeur de profil
+
+Modifications :
+- Boîte de dialogue de confirmation lors d'un appui long sur le bouton de partage
+- Ouverture des messages en appuyant sur un partage programmé
+- Amélioration du sélecteur de langue lorsqu'il est filtré avec certaines langues
+
+Corrections :
+- Limitation du nombre de requêtes pour les filtres
+- Impossible de sélectionner des médias sur les instances Pleroma
+- Mauvais messages supprimés lors de la programmation (messages et partages)
+- Correction d'un plantage avec les longs fils
+- Correction d'un problème de mémoire potentiel pour les médias non recadrés
+- Correction des citations intégrées non affichées
+- Correction de quelques plantages

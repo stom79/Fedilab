@@ -1,0 +1,6 @@
+Améliorations :
+- Chargement du contenu placé derrière un avertissement de contenu uniquement lorsqu'il est ouvert
+
+Corrections :
+- Correction d'un gel de l'application sur les publications comportant un grand nombre d'émojis personnalisés
+- Correction de l'ouverture des publications citées avec avertissement de contenu dans les notifications

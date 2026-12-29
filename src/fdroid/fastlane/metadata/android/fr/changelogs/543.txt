@@ -1,0 +1,6 @@
+Corrigé :
+- Correction d'un plantage au démarrage de l'application sur l'onglet notifications
+- Correction du paramètre d'ajustement des images en aperçu écrasé par les médias à ratio élevé
+- Correction du filtre de hashtags sur l'instance distante qui n'est pas appliqué
+- Correction de la troncature du texte du menu de filtre de fil
+- Correction du compteur d'onglets de notifications et de l'arrêt du service premier plan

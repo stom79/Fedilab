@@ -1,0 +1,9 @@
+Modifié :
+- Possibilité de filtrer les publications avec des liens intégrés en Markdown
+
+Corrigé :
+- Correction de la restauration de la position du fil inversé, et application aux notifications/conversations
+- Correction des publications en double lors du fractionnement de longs messages
+- Correction de l'échec d'envoi dans un fil
+- Correction d'un plantage lors de la programmation d'un pouet avec une sondée
+- Correction d'un plantage dans la vue de fil

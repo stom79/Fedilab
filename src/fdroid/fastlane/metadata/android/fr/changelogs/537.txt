@@ -1,0 +1,18 @@
+Ajouté :
+- Menu à trois points pour les conversations distantes (Fédération en arrière-plan)
+- Prise en charge des citations pour Mastodon
+- Appui long sur les balises : Suivre / Masquer
+
+Modifié :
+- Amélioration de l'accessibilité dans l'activité des médias
+- Amélioration des descriptions du contenu
+- Mise à jour des langues
+- Mise à jour des icônes du lanceur, ajout d'icônes monochromes supplémentaires
+- Limitation du nombre de hashtags en évidence en bas des messages
+
+Corrigé :
+- Correction de la sélection de texte qui cessait de fonctionner pendant la rédaction
+- Correction d'un plantage avec les fils de discussion
+- Correction des hashtags vides
+- Correction de l'expansion automatique des médias qui ne fonctionne pas avec la présentation Pixelfed
+- Correction d'un plantage avec la fonction d'ajustement des images en aperçu

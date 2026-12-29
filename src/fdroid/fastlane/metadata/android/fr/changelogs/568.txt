@@ -1,0 +1,12 @@
+Améliorations :
+- Affichage de la numérotation des listes ordonnées dans les publications
+
+Corrections :
+- Correction de l'ouverture des mentions dans le navigateur au lieu de l'app
+- Correction des vidéos PeerTube qui ne s'ouvraient pas ou ne se lisaient pas
+- Correction de la perte de mise en forme dans les publications lorsque la prise en charge de Markdown est activée
+- Correction des citations affichées sans leur décorations
+- Correction du bouton « Local uniquement » qui se déplaçait par-dessus le bouton d'envoi pendant la saisie
+- Correction de la position de notification non restaurée après un redémarrage
+- Correction du fil qui remontait en arrière dans le temps avec GoToSocial
+- Correction du chargement limité aux cent premiers hashtags suivis

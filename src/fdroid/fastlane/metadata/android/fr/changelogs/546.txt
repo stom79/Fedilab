@@ -1,0 +1,52 @@
+Ajouté :
+- Prise en charge de Misskey
+- Ajout d'une vue des discussions pour les liens tendance
+- Ajout de l'affichage des médias pour les messages cités
+- Ajout de la fonctionnalité « Filter this post »
+- Ajout des tendances Mastodon distantes comme fil épinglable
+- Ajout d'un paramètre pour autoriser l'envoi de médias non compressés (désactivé par défaut)
+- Ajout d'options pour masquer les indicateurs « contenu sensible » et « description des médias »
+- Ajout d'une option pour changer la forme de la photo de profil dans la page de profil
+- Ajout d'une action d'accessibilité pour traduire le contenu du statut
+- Nouvelle préférence avec plusieurs options pour modifier l'affichage du bouton de citation
+- Ajout d'une option pour mettre en évidence les nouveaux commentaires dans les fils de conversation
+
+Modifié :
+- La couleur du texte MathJax s'adapte à l'arrière-plan du thème actuel
+- Migration vers targetSdk 35
+- Amélioration de la préférence d'aperçu des liens
+- Modification de l'interface du popup partage+citation
+- Retrait du compte de « Home muted » lors du désabonnement
+- Rendu de l'URI de l'instance cliquable dans la boîte de dialogue « About the instance »
+
+Corrigé :
+- Correction d'un plantage au démarrage de l'application sur l'onglet notifications
+- Correction du paramètre d'ajustement des images en aperçu écrasé par les médias à ratio élevé
+- Correction du filtre de hashtags sur l'instance distante qui n'est pas appliqué
+- Correction de la troncature du texte du menu de filtre de fil
+- Correction du compteur d'onglets de notifications et de l'arrêt du service premier plan
+- Correction d'un ANR sur les longs textes sans espaces
+- Correction d'un NPE dans la gestion des citations
+- Respect de la politique de citation par défaut de l'utilisateur lors de la rédaction de nouvelles publications
+- Masquage du contenu protégé par avertissement de contenu dans les publications citées
+- Partage d'images vers d'autres applications
+- Lecture automatique des WebP animés dans le fil
+- Affichage d'un placeholder pour les emoji non fédérés
+- Correction des filtres de messages qui ne fonctionnent pas après le chargement d'un profil distant
+- Correction des WebP animés qui ne se lisent pas dans la visionneuse de médias
+- Correction de l'audio non cliquable lorsque l'ajustement de l'aperçu est activé
+- Cross-posting : utilisation de l'instance correcte pour la limite de caractères et les emoji
+- Correction de la troncature non appliquée aux publications citées
+- Correction de la perte de l'avertissement de contenu lors de la modification de publications programmées
+- Correction de la traduction DeepL avec l'en-tête Authorization
+- Correction de « Open the original message » qui peut ouvrir le mauvais statut
+- Corrections diverses liées aux notifications de citations (type incorrectement exclu, onglet Citations affichant des sondées)
+- Correction du clignotement vidéo
+- Correction d'un problème de lecteur
+- Améliorations des filtres
+- Correction des notifications Android qui ne sont pas fermées
+- Correction des icônes de superposition de médias difficilement visibles sur les fonds clairs
+- Correction de la barre supérieure de composition inaccessible après la suppression d'une pièce jointe
+- Correction du clavier du sélecteur d'emoji qui ne s'ouvre pas et de l'autocomplétion sensible à la casse
+- Correction d'un plantage OutOfMemory sur les contenus HTML très longs
+- Correction de quelques plantages

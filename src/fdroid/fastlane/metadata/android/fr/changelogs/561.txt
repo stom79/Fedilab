@@ -1,0 +1,11 @@
+Ajouts :
+- Ajout d'une vérification de langue lors de la publication (détection des incohérences de langue, désactivée par défaut)
+
+Corrections :
+- Correction du message d'erreur de collection sur le profil
+- Correction de l'ajout de comptes aux collections
+- Correction du bouton d'ajout/suppression de collection pour les membres existants
+- Correction du fil de notifications vide au redémarrage de l'app
+- Correction du bouton « Me retirer » sur les notifications de collection
+- Correction du gel de l'application causé par les émojis animés
+- Correction de l'ouverture de plusieurs fenêtres de l'app lors du partage

@@ -1,0 +1,16 @@
+Améliorations :
+- Ajout d'un paramètre pour inclure les publications publiques dans les résultats de recherche
+- Les types de notifications peuvent désormais être activés par compte
+- Ajout d'un téléchargement facultatif d'une police d'émojis, afin que les émojis récents s'affichent correctement
+- Suppression des restrictions Google Play
+
+Corrections :
+- Correction du bouton « Charger plus de messages » manquant sur les publications filtrées
+- Correction des lacunes dans le fil qui ne pouvaient plus être comblées après une récupération échouée
+- Correction de la fermeture de toutes les autres notifications lors de l'ouverture d'une notification
+- Correction des notifications de l'appareil qui se remplaçaient entre elles
+- Correction d'un plantage pendant la saisie avec la liste d'autocomplétion ouverte
+- Correction de la présentation des médias Pixelfed qui ne pouvait pas être désactivée
+- La présentation de Pixelfed est déplacée vers les paramètres Médias et doit être définie à nouveau
+- Suppression de la redirection vers Instagram, le projet Bibliogram étant abandonné
+- Correction de la perte de mise en forme avec la prise en charge de Markdown lorsque la publication contient des caractères de soulignement dans les émojis, hashtags ou mentions

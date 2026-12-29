@@ -1,0 +1,23 @@
+Ajouté :
+- Réorganisation des paramètres avec des catégories et une recherche
+- Ajout d'une option pour actualiser tous les fils en une fois via le glissement pour actualiser
+- Prise en charge de durées de sondage personnalisées selon max_expiration de l'instance
+- Prise en charge des protocoles web+ap:// et web+activitypub:// avec un sélecteur de compte
+- Possibilité de voir les citations sur n'importe quelle publication
+- Possibilité d'installer sur les appareils ChromeOS sans écran tactile
+- Ajout de Bluesky à la réécriture des liens SkyView
+
+Corrigé :
+- Correction de l'échec de connexion à Pixelfed
+- Correction du saut du curseur lors du masquage du clavier avec des mentions en haut
+- Correction des horodatages de notifications qui ne s'actualisent pas au rechargement
+- Ajout du préfixe « re: » au CW lors d'une réponse à un message avec avertissement de contenu
+- Correction des publications citées qui ne sont pas résolues correctement dans les fils distants
+- Correction de la suppression accidentelle de listes depuis l'écran d'édition des fils
+- Correction de l'ouverture multiple de boîtes de dialogue d'édition de filtres au double appui
+- Correction de la zone de clic du bouton de flou des images sensibles
+- Correction d'un plantage lors du clic sur des résultats de recherche dans les paramètres après navigation
+- Correction de plantages dans la composition de réponse avec des mentions nulles (instances Sharkey)
+- Correction d'un plantage dans les notifications avec des identifiants nuls
+- Correction du gel sur les publications avec des balises HTML imbriquées en profondeur provenant du MFM de Misskey
+- Ajout d'une contrainte réseau au travailleur d'arrière-plan du cache d'accueil

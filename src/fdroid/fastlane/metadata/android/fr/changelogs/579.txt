@@ -1,0 +1,24 @@
+Ajouts :
+- Option pour déplacer la barre d'action unique vers le bas
+- Option pour changer la police du texte ou en importer une
+- Barre de recherche pour choisir une instance PeerTube
+
+Améliorations :
+- Défilement jusqu'à la nouvelle réponse dans les conversations suivies
+- Utilisation de la taille de texte d'Android au premier lancement
+- Utilisation de boîtes de dialogue Material dans les paramètres
+- Affichage des résultats du traducteur hors ligne sous les messages
+
+Corrections :
+- Correction des compteurs de menu restant affichés une fois lus
+- Correction des médias sensibles non floutés dans les profils
+- Correction du partage et du téléchargement de vidéos PeerTube
+- Correction des liens non cliquables dans les commentaires PeerTube
+- Correction d'un plantage après la modification des paramètres PeerTube
+- Correction de l'abonnement à des chaînes PeerTube et de l'actualisation des abonnements
+- Correction des vidéos PeerTube ne lisant que le son
+- Correction des images perdues dans les brouillons
+- Correction de la police d'émojis supprimée lors de la vidange du cache
+- Correction des brouillons envoyés toujours affichés
+- Correction des réponses déjà lues toujours surlignées comme nouvelles
+- Correction de « Développer la conversation » qui n'affichait pas toutes les réponses

@@ -1,0 +1,28 @@
+Ajouts :
+- Traducteur Proton
+- Option pour attendre le serveur sur les j'aime, partages et favoris
+
+Améliorations :
+- Utilisation d'une étoile pour les j'aime à nouveau, le cœur devient une option
+- Utilisation des nouvelles icônes d'action dans les notifications
+- Envoi à l'heure des messages et partages programmés lorsque le téléphone est en veille
+- Affichage du compte dans les notifications groupées
+- Conservation des destinataires dans les fils privés
+- Avertissement avant une réponse directe sans destinataire
+- Ordre de l'accueil calqué sur celui du serveur
+
+Corrections :
+- Correction des émojis personnalisés avec GoToSocial
+- Correction des émojis personnalisés manquants lors d'une publication depuis un autre compte
+- Correction des rapports de plantage avec certaines applications de messagerie
+- Correction du défilement saccadé en ordre inversé
+- Correction de l'icône de j'aime dans les détails d'un message
+- Correction des notifications masquées après la suppression d'un filtre
+- Correction du curseur après le découpage d'un message long
+- Correction des boutons restant colorés lorsqu'une action échoue
+- Correction des fils programmés jamais envoyés
+- Correction des messages programmés envoyés immédiatement avec Pixelfed
+- Correction du rechargement de l'app lors de sa réouverture depuis l'icône
+- Correction du « charger plus » qui ne chargeait pas les messages manquants
+- Correction d'un plantage avec un partage programmé défectueux
+- Correction des compteurs chevauchant les icônes d'action

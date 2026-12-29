@@ -1,0 +1,12 @@
+Ajouts :
+- Suivre des hashtags Twitter
+
+Modifications :
+Suppression de la sauvegarde automatique (Google uniquement)
+
+Corrections :
+- Les notifications push ne fonctionnaient pas sur certains appareils
+- Les filtres n'étaient pas appliqués aux descriptions de médias
+- Correction d'un plantage avec les images animées dans les fils d'actualité
+- Correction d'un plantage avec les longues discussions
+- Correction d'un plantage causé par certains messages (survenant dans différents fils d'actualité)

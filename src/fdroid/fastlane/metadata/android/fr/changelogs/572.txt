@@ -1,0 +1,4 @@
+Corrections :
+- Correction d'un plantage au lancement avec les fils médias uniquement ou Pixelfed
+- Correction des médias masqués qui ne pouvaient pas être affichés alors que les descriptions étaient activées
+- Correction des descriptions de médias affichées sur des messages sans rapport

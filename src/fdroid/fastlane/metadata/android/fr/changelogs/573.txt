@@ -1,0 +1,14 @@
+Ajouts :
+- Envoi d'un rapport lorsque l'app se fige (lorsque les rapports de plantage sont activés)
+
+Améliorations :
+- Sélection automatique d'instances Nitter, Invidious et Redlib fonctionnelles
+
+Corrections :
+- Correction d'un gel à l'ouverture de votre profil
+- Correction d'un gel sur les profils ayant de nombreux abonnés communs
+- Correction de l'absence ou la lenteur de « Afficher plus » sur les messages longs
+- Correction de la perte de la position de lecture après un redémarrage en ordre inversé
+- Correction des fils Nitter n'affichant aucun message
+- Correction des fils Nitter affichant des messages d'autres comptes
+- Correction de l'appui long sur les onglets placés après un fil masqué

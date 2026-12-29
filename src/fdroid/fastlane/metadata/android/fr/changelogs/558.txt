@@ -1,0 +1,12 @@
+Ajout :
+- Ajout d'un avertissement pour les partages programmés expirés au démarrage
+
+Corrections :
+- Correction de la direction du bouton de rédaction et de l'état de la barre d'outils en mode inversé
+- Correction de la pagination des favoris en mode d'ordre inversé
+- Correction de l'utilisation de l'URL distante pour le téléchargement lorsque le media est récupéré à distance
+- Correction du badge de description du media manquant sur les GIF en lecture automatique
+- Correction de la pagination du fil de hashtag
+- Correction des parties en double lors du découpage automatique des messages longs
+- Correction du nettoyage des media temporaires non utilisés lors de la vidange du cache
+- Correction du distributeur push non enregistré dans les paramètres

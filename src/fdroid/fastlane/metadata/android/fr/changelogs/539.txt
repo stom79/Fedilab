@@ -1,0 +1,23 @@
+Ajouté :
+- Prise en charge complète des citations Mastodon
+- Le bouton de citation peut être masqué dans Paramètres > Fil
+- Modification de la politique de citation par défaut dans les paramètres
+- Ajout de couleurs dans la composition selon la discrétion (peut être désactivé, les couleurs peuvent être modifiées)
+- Ajout d'actions d'accessibilité pour déplacer les fils vers le haut/bas dans la page Gestion des fils
+- Ajout d'actions d'accessibilité pour masquer et supprimer des fils dans la page « Gestion des fils »
+
+Modifié :
+- Fusion des boutons partage et citation (peut être désactivé dans les paramètres)
+- Affichage des boutons emoji uniquement sur le statut sélectionné
+- Ajout d'un menu popup pour les actions partage/citation dans le statut
+- Amélioration de l'interface et de l'accessibilité de la page de connexion
+- Déplacement de « Max chars in links » à côté de « Truncate links »
+- Ajout de pronoms traduits supplémentaires pour la prise en charge des clés
+- Lorsque le statut est sélectionné, les informations d'une message sont affichées sur 2 lignes
+
+Corrigé :
+- Correction de la marge gauche non supprimée pour les informations en bas
+- Rendu du texte d'avertissement de contenu sélectionnable
+- Désactivation de l'analyse HTML dans les noms affichés
+- Amélioration de la préférence du bouton de traduction
+- Correction de quelques plantages

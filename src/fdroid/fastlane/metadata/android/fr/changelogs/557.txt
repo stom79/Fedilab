@@ -1,0 +1,11 @@
+Ajouté :
+- Ajout du moteur de traduction Apertium
+- Ajout de l'intégration avec l'application externe Offline Translator
+- Ajout d'une option pour placer le bouton de composition en haut en mode inversé
+
+Corrigé :
+- Correction d'un plantage de validation de sondée
+- Correction d'un plantage lors de la mise à jour des fils épinglés
+- Correction du glissement pour actualiser du fil inversé sur la page de profil
+- Correction de la perte de la position du fil d'images au rafraîchissement en mode inversé
+- Correction du défilement persistant du fil après le retour d'une publication

@@ -1,0 +1,13 @@
+Améliorations :
+- Conservation du contenu du champ de rédaction au redémarrage de l'app ou lors d'un changement de thème
+
+Corrections :
+- Correction du non-enregistrement de la position du fil ou de sa restauration à un mauvais endroit
+- Correction de l'ordre du fil avec les comptes utilisant des identifiants non numériques (GoToSocial)
+- Correction de l'ouverture d'un mauvais contenu dans l'app pour les liens vers des pages non fédérées
+- Correction d'un plantage de mémoire après une longue navigation
+- Correction des problèmes de mémoire avec les émojis personnalisés volumineux
+- Correction d'une fuite de mémoire lors de la fermeture d'un écran contenant des vidéos
+- Correction des problèmes de mémoire avec les vidéos en lecture automatique
+- Correction d'un plantage lors d'une fermeture rapide d'un écran
+- Correction de la lenteur des fils lors du défilement de publications avec des citations

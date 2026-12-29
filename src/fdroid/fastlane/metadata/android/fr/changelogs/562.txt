@@ -1,0 +1,50 @@
+Ajouts :
+- Ajout d'une option de discrétion par partage
+- Ajout d'un bouton de suppression distinct dans la composition de fil de discussion
+- Ajout d'une boîte de dialogue de confirmation pour les conversations distantes
+- Ajout d'un badge de messages privés non lus dans le menu inférieur
+- Ajout d'un mode de conversation mixte : d'abord les réponses locales, puis les réponses distantes uniquement
+- Ajout d'un badge d'annonces dans le tiroir et d'une popup facultative pour les nouvelles annonces
+- Ajout d'une vérification de langue lors de la publication (détection des incohérences de langue, désactivée par défaut)
+- Ajout de la modification des descriptions de la photo de profil et de la bannière
+
+Améliorations :
+- Ouverture automatique de l'onglet Messages pour la recherche d'opérateurs
+- Amélioration des messages d'erreur de l'API
+- Respect des proportions des émojis personnalisés larges
+- Badge ALT : correction du texte tronqué, ajout d'un bouton de traduction, harmonisation sur les citations et les GIF
+- Le paramètre de conversation propose désormais les modes Local / Mixte / Distant
+
+Corrections :
+- Correction du message d'erreur de collection sur le profil
+- Correction de l'ajout de comptes aux collections
+- Correction du bouton d'ajout/suppression de collection pour les membres existants
+- Correction du fil de notifications vide au redémarrage de l'app
+- Correction du bouton « Me retirer » sur les notifications de collection
+- Correction de l'ouverture de plusieurs fenêtres de l'app lors du partage
+- Correction de l'affichage du code de langue au lieu du nom de la locale
+- Correction de l'héritage des statistiques du parent par la réponse après une interaction
+- Correction du media animé qui ne se lance pas en lecture automatique dans le fil d'art
+- Correction des images non cliquables avec l'aperçu ajusté sur les grands écrans
+- Correction de l'icône de favori qui ne se met pas à jour depuis le menu débordé
+- Correction de l'option de média joint grisée après une suppression
+- Correction de la forme plurielle manquante pour le nombre d'utilisateurs
+- Correction de la traduction des codes d'émojis
+- Correction de la position de filigrane coupée
+- Correction du retard du champ d'avertissement de contenu sur les textes longs
+- Correction de l'expression régulière dans l'autocomplétion d'émojis
+- Correction de la notification de confirmation après une programmation
+- Correction des guillemets dans le texte alternatif des publications programmées
+- Correction de l'affichage d'une citation dans le menu lorsque l'accès est refusé
+- Correction de la boîte de dialogue d'évaluation sans compte
+- Correction des émojis personnalisés non affichés sur la page du cache
+- Correction d'un plantage lors de la navigation dans la liste des émojis personnalisés
+- Correction de la perte des fils masqués en mode barre unique
+- Correction de l'icône de lien invisible en mode clair
+- Correction du plantage de Conscrypt sur les appareils avec une taille de page de 16 Ko
+- Correction du gel de l'application et des ANR causés par les émojis animés
+- Correction des émojis animés qui ne s'animent plus après l'ouverture d'une publication
+- Correction de l'affichage d'une entité HTML brute dans le bouton d'avertissement de contenu
+- Correction d'un plantage lors d'une publication avec la vérification de langue activée
+- Correction des rapports de plantage
+- Utilisation de l'instance Nitter de Fedilab et ajout d'un en-tête User-Agent

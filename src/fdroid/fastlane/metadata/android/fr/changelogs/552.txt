@@ -1,0 +1,7 @@
+Corrigé :
+- Correction de l'en-tête de profil bloqué après défilement dans le fil inversé
+- Correction des notifications qui ne chargent pas les nouveaux éléments dans le fil inversé
+- Respect de la préférence de notifications agrégées avec l'API de notifications groupées
+- Correction du libellé « Enabled notifications »
+- Conservation du comportement par défaut du bouton d'action flottant et de la barre d'outils dans le fil inversé
+- Empêchement du balayage des catégories de notifications lors du passage entre les fils

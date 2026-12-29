@@ -1,0 +1,30 @@
+Ajouté :
+- Ajout des tendances Mastodon distantes comme fil épinglable
+- Ajout d'un paramètre pour autoriser l'envoi de médias non compressés (désactivé par défaut)
+- Ajout d'options pour masquer les indicateurs « contenu sensible » et « description des médias »
+- Ajout d'une option pour changer la forme de la photo de profil dans la page de profil
+- Ajout d'une action d'accessibilité pour traduire le contenu du statut
+- Nouvelle préférence avec plusieurs options pour modifier l'affichage du bouton de citation
+
+Modifié :
+- Migration vers targetSdk 35
+- Amélioration de la préférence d'aperçu des liens
+- Modification de l'interface du popup partage+citation
+- Retrait du compte de « Home muted » lors du désabonnement
+- Rendu de l'URI de l'instance cliquable dans la boîte de dialogue « About the instance »
+
+Corrigé :
+- Affichage d'un placeholder pour les emoji non fédérés
+- Correction des filtres de messages qui ne fonctionnent pas après le chargement d'un profil distant
+- Correction des WebP animés qui ne se lisent pas dans la visionneuse de médias
+- Correction de l'audio non cliquable lorsque l'ajustement de l'aperçu est activé
+- Cross-posting : utilisation de l'instance correcte pour la limite de caractères et les emoji
+- Correction de la troncature non appliquée aux publications citées
+- Correction de la perte de l'avertissement de contenu lors de la modification de publications programmées
+- Correction de la traduction DeepL avec l'en-tête Authorization
+- Correction de « Open the original message » qui peut ouvrir le mauvais statut
+- Corrections diverses liées aux notifications de citations (type incorrectement exclu, onglet Citations affichant des sondées)
+- Correction du clignotement vidéo
+- Correction d'un problème de lecteur
+- Améliorations des filtres
+- Correction de quelques plantages

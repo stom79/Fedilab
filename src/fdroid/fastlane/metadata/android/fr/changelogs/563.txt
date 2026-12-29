@@ -1,0 +1,15 @@
+Ajouts :
+- Ajout d'un bouton de traduction pour la biographie du profil
+- Ajout d'une couleur de fond personnalisable pour les messages privés
+- Ajout d'une option pour afficher les résultats d'un sondage sans voter
+
+Améliorations :
+- Limitation de l'espace occupé par les pronoms longs
+- Déplacement de l'ajout de réaction vers une puce, disponible sur toutes les publications
+- Amélioration de la détection de langue : suppression des mentions, URL et émojis
+- Simplification du menu latéral et chargement des notes de version en asynchrone
+
+Corrections :
+- Correction des fils qui ne correspondent plus aux boutons après la réorganisation du menu inférieur
+- Correction du message « Aucun message à afficher » qui persiste sur un profil distant ayant des publications
+- Correction de la citation d'un partage affichant l'auteur du partage au lieu de la publication d'origine

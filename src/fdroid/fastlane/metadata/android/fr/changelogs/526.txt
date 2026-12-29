@@ -1,0 +1,9 @@
+Ajouts :
+- Ajout de la prise en charge du système de traduction automatique MinT
+- Ajout de la prise en charge « instance uniquement » pour GoToSocial
+
+Corrections :
+- Les GIF n'étaient pas affichés dans les fils d'actualité
+- Correction d'un plantation lors du désépinglage de fils d'actualité
+- Coloration de la barre supérieure au défilement pour les conversations
+- Écran noir lors du retour depuis la section PeerTube

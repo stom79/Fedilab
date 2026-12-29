@@ -1,0 +1,14 @@
+Améliorations :
+- Ajout d'un bouton d'aperçu dans l'éditeur de rédaction
+- Filtrage des partages et des réponses dans les fils locaux, publics et de liste également
+- Indication lorsque la modification d'une publication n'est pas prise en charge par l'instance
+
+Corrections :
+- Correction de grandes lacunes dans le fil d'accueil
+- Correction des photos de profil recadrées lorsque la taille du texte est inférieure à 100
+- Envoi du User-Agent de l'app lors de chaque appel à l'API
+- Correction des comptes introuvables lors de leur ajout à une collection
+- Correction d'un plantage à l'ouverture de la page À propos avec un compte Pixelfed
+- Limitation du nombre de messages par chargement à 40, le maximum de l'API
+- Correction des liens Markdown qui n'étaient plus affichés comme des liens
+- Correction des émojis insérés à la mauvaise position du curseur

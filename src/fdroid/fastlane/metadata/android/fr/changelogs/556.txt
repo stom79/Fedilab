@@ -1,0 +1,22 @@
+Ajouté :
+- Possibilité d'épingler des favoris comme onglet de fil
+- Ajout d'un paramètre de taille indépendante pour les emoji personnalisés, avec prévisualisation au toucher
+- Ajout de l'autocomplétion des emoji dans les champs d'avertissement de contenu et de sondée
+- Ajout d'un ordre de tri inversé pour les favoris et les coups de cœur
+- Masquage automatique du bouton de composition lors du défilement d'un fil de hashtag
+- Masquage automatique du fil en bulle lorsque l'instance ne le prend pas en charge
+
+Amélioré :
+- Amélioration du style des cartes du tiroir de publications programmées et de brouillons
+- Tri des publications programmées par date de programmation
+
+Corrigé :
+- Correction de la position du curseur après la première mention dans une réponse
+- Correction d'un plantage en appuyant frénétiquement sur le bouton de choix d'instance
+- Correction des comptes masqués en accueil qui affichent toujours les avertissements de filtre
+- Correction de la disparition des hashtags en bas lors d'un grand nombre de balises
+- Correction du gel sur les publications avec du HTML MFM imbriqué en profondeur
+- Correction de la désynchronisation du bouton de composition et de la barre d'outils en mode de défilement inversé
+- Correction de la suppression de la publication d'origine lors d'une réécriture en brouillon
+- Correction du glissement pour actualiser en mode fil inversé
+- Correction de quelques plantages

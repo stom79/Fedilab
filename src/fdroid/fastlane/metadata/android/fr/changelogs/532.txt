@@ -1,0 +1,4 @@
+Corrections :
+- Sondages non affichés
+- Pagination avec les tendances
+- Notifications push non fonctionnelles sur certains appareils

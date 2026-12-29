@@ -1,0 +1,8 @@
+Corrigé :
+- Correction des trous laissés dans le fil en cache par le chargement d'accueil en arrière-plan
+- Correction de la perte de la position de défilement au retour aux listes de publications programmées/brouillons
+- Correction d'un plantage sur les publications avec des balises HTML imbriquées en profondeur provenant du contenu MFM de Misskey
+- Correction des partages programmés échouant silencieusement en cas d'erreurs réseau/serveur
+- Correction d'un plantage sur expiration du service premier plan sous Android 14+
+- Correction d'un plantage lorsque la boîte de dialogue de traduction contient des codes de langue inconnus
+- Correction du partage de médias qui revient à Glide lorsque DownloadManager échoue

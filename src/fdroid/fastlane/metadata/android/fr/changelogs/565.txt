@@ -1,0 +1,24 @@
+Ajouts :
+- Prise en compte du paramètre du profil « Inclure les réponses dans l'onglet Médias »
+- Paramètre pour joindre les médias via l'explorateur de fichiers au lieu du sélecteur de photos
+- Paramètre pour choisir la durée de conservation des publications en cache
+
+Améliorations :
+- Ouverture de davantage de liens du Fediverse dans l'app au lieu du navigateur
+- Fils plus rapides avec un cache volumineux
+- Utilisation mémoire réduite et meilleure stabilité lors de longues sessions
+- Prise en charge d'Android 16
+
+Corrections :
+- Correction de l'enregistrement des messages vocaux qui ne fonctionnait pas
+- Correction du sélecteur de pièce jointe audio qui ne s'ouvrait pas
+- Correction des GIF animés affichés comme une image noire ou statique
+- Correction d'un plantage lors du changement de compte
+- Correction d'un plantage lors de la traduction d'une publication
+- Correction des notifications push sur les logiciels non Mastodon
+- Correction de la perte de l'onglet sélectionné au retour depuis l'arrière-plan
+- Correction des fils affichant le contenu de fils masqués
+- Correction d'un décalage de la position du fil d'une publication après un redémarrage
+- Correction des paramètres PeerTube dessinés sous la barre d'état
+- Correction de l'onglet Messages qui ne restait pas sélectionné pour les recherches avancées
+- Correction de l'impossibilité de faire défiler la liste des comptes dans les notifications d'abonnement

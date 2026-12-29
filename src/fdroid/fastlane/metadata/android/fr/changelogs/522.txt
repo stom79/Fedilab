@@ -1,0 +1,20 @@
+Ajouts :
+- Permettre de suivre les fils de découverte (discover) des instances Pixelfed
+- Conserver les proportions des médias dans le fil d'actualité pour Pixelfed
+- Ajouter un bouton « J'aime » dans les fils d'actualité pour Pixelfed
+- Permettre de se connecter avec un jeton d'accès
+
+Modifications :
+- Utiliser la mise en page de Pixelfed lors du suivi d'instances Pixelfed
+- Permettre de faire défiler les boutons sur les grands écrans dans les conversations
+- Déplacer le code QR dans l'en-tête
+
+Corrections :
+- URL non cliquables lorsque Markdown est activé
+- Nitter pour suivre des comptes Twitter
+- Le fil d'actualité Pixelfed n'était pas affiché par défaut
+- Correction des signalements d'administration inaccessibles
+- Coloration de la barre supérieure au défilement
+- Brouillons non enregistrés lors de l'ajout ou de la modification de descriptions de médias
+- Doublons dans les suggestions de recherche d'utilisateurs
+- Quelques petits plantages

@@ -1,0 +1,16 @@
+Ajouts :
+- Ajout d'une option pour désactiver la fermeture automatique du bouton de composition
+
+Modifications :
+- Ajout de descriptions de contenu pour davantage de boutons
+- Mise à jour de certains boutons
+- Mise à jour de l'en-tête du tiroir de navigation
+- Réduction des boutons d'action lorsqu'il est nécessaire d'éviter les chevauchements
+
+Corrections :
+- Correction d'un plantage lorsque les médias sont trop lourds
+- Certains émojis personnalisés de la bio ne s'affichaient pas
+- L'envoi de messages ne fonctionnait pas sur certaines instances Friendica
+- Correction d'un plantage avec les messages à découpage automatique
+- Correction d'un plantage lors de l'ouverture de conversations
+- Correction d'un problème de couleur d'arrière-plan lors de l'affichage de médias

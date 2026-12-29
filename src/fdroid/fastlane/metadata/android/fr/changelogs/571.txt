@@ -1,0 +1,25 @@
+Ajouts :
+- Affichage des miniatures de médias dans la liste des brouillons
+- Possibilité d'ajouter une étiquette colorée à un compte dans les fils
+- Basculement entre les thèmes système, clair et sombre depuis l'en-tête du menu
+- Déplacement du raccourci de thème vers une entrée de menu ou masquage de celui-ci
+- Affichage de la description d'un média masqué, désactivé par défaut
+- Avertissement sur les médias sans description, désactivé par défaut
+
+Améliorations :
+- Redimensionnement automatique des images trop volumineuses pour l'instance
+- Aperçu d'une réponse avant son envoi, et publication depuis celui-ci
+- Combler une lacune dans un fil en un seul geste
+
+Corrections :
+- Correction d'un plantage sur la page d'inscription dans certaines langues de l'appareil
+- Correction du partage d'un lien dont l'aperçu ne peut pas être chargé
+- Correction d'une fuite de mémoire dans les fils
+- Les conversations masquées sont désormais cachées dans les fils
+- Combler les trous laissés dans le fil d'accueil
+- Correction de la collection de fond qui pouvait s'arrêter silencieusement
+- Correction du bouton « Charger plus de messages » qui ne ramenait rien
+- Correction des doublons de boutons « Charger plus de messages »
+- Correction de boutons affichés là où rien ne manquait
+- Correction de la perte de la position de lecture au retour
+- Correction d'un gel lors du comblement d'une grande lacune

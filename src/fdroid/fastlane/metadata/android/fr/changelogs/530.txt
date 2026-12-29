@@ -1,0 +1,5 @@
+Corrections :
+- Correction d'un plantage sur certains appareils
+- Masquer le bouton de citation
+- Correction d'un problème de mise en page avec les images en mode paysage
+- Correction d'un plantage à l'ouverture du message d'origine depuis une image

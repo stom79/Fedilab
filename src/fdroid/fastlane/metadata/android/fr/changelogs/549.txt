@@ -1,0 +1,31 @@
+Ajouté :
+- Ajout d'une option d'ordre de lecture inversé du fil
+- Ajout de l'API de notifications groupées (v2) avec repli sur le groupement local
+- Ajout d'un curseur de volume et de contrôles de vitesse de lecture au lecteur vidéo
+- Ajout d'une option de politique de réponses lors de la création/édition de listes
+- Ajout du zoom à deux doigts sur les médias chargés depuis une instance distante
+- Ajout de la prise en charge du créateur fediverse dans les cartes d'aperçu de liens
+- Ajout de la détection des trous inaccessibles dans le fil d'accueil
+- Ajout d'un carrousel de statuts épinglés dans les profils
+
+Modifié :
+- Affichage du nom affiché à la place d'un texte générique dans les notifications de sondage
+- Affichage du shortcode emoji en secours lorsque l'emoji personnalisé ne se charge pas
+- Stabilité du fil maintenue lors des interactions avec les publications
+- Amélioration de la gestion des pronoms et des noms affichés
+- Amélioration de l'ajustement de l'aperçu en limitant la hauteur
+
+Corrigé :
+- Correction des fils d'images qui ne chargeaient pas les nouvelles illustrations et perdaient les publications au redémarrage
+- Correction des modifications de texte alternatif perdues lors de l'édition de publications programmées
+- Correction des citations perdues sur les publications programmées
+- Correction du format inattendu quote_approval provenant des instances GlitchSocial
+- Correction des publications programmées : mauvais élément retiré de la liste et délai minimal appliqué
+- Correction de la pagination de recherche pour les statuts et les comptes
+- Correction des publications en double lorsqu'une publication d'une série échoue
+- Correction d'un plantage lors du masquage/suppression d'un fil après une autre suppression
+- Correction du message d'erreur de composition non affiché immédiatement en vue de fil
+- Correction du bouton de citation non désactivé lorsque les citations sont refusées
+- Correction de la pagination pour les instances avec des identifiants non alphanumériques
+- Correction de la résolution des mentions distantes
+- Correction de la discrétion des citations forcée à « non listée » au lieu d'utiliser la valeur par défaut

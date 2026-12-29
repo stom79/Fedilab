@@ -1,0 +1,10 @@
+Ajouts :
+- Prise en charge des citations pour Mastodon
+- Appui long sur les mots-clés : Suivre / Masquer
+
+Modifications :
+- Limitation du nombre de hashtags mis en évidence en bas des messages
+
+Corrections :
+- Correction d'un plantage avec les fils
+- Correction des hashtags vides

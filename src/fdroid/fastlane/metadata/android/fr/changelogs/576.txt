@@ -1,0 +1,15 @@
+Ajouts :
+- Nouvelles icônes d'action avec un cœur pour les j'aime (désactivable)
+
+Améliorations :
+- Les j'aime, partages et favoris n'attendent plus le serveur
+
+Corrections :
+- Correction des traductions insérant des mots à la place des émojis
+- Correction d'un plantage lors de recherches de messages vides
+- Correction d'un plantage à l'ouverture de certains hashtags
+- Correction d'un plantage du menu de message après un redémarrage
+- Correction d'un plantage au retour sur l'onglet médias d'un profil
+- Correction des tags masqués dupliqués lorsqu'ils contiennent des accents
+- Correction de l'ouverture du mauvais onglet lors d'une recherche
+- Correction du démarrage lent de l'accueil et de la synchronisation de la position

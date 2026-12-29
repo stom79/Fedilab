@@ -1,0 +1,26 @@
+Ajouté :
+- Ajout de descriptions du contenu aux onglets de la barre supérieure
+- Ajout d'une action d'accessibilité pour activer/désactiver la sensibilité des médias des publications dans les fils
+- Ajout d'actions d'accessibilité pour traduire, télécharger et partager dans la visionneuse de médias
+- Ajout d'un indicateur de langue au statut sélectionné
+- Ajout de la langue persane à la préférence « Change the language »
+- Ajout d'un nouveau logo de l'application
+
+Modifié :
+- Affichage de placeholders pendant le chargement des photos de profil
+- Mise à jour des titres des onglets de navigation inférieure
+- Amélioration de l'accessibilité du contenu traduit
+- Mise à jour de la liste des paramètres de suivi utilisés pour « Remove UTM parameters »
+- Utilisation de « pistage » plutôt que « UTM »
+- Amélioration de l'accessibilité de la page Gestion des fils
+- Agrandissement du bouton afficher/masquer les médias
+- Mise à jour de la page À propos
+
+Corrigé :
+- Correction des hashtags en bas des biographies qui disparaissent lorsque « Highlight bottom hashtags » est activé
+- Correction du lien Medium cassé par « Use an alternative frontend »
+- Correction de la publication multiple du statut lors de plusieurs appuis sur le bouton de publication
+- Correction de la fenêtre de texte alternatif qui ne redimensionne pas lors du balayage
+- Correction des commandes vidéo invisibles dans le thème clair
+- Correction de la photo de profil affichée à gauche du titre dans la page de conversation en mode RTL
+- Correction de quelques plantages

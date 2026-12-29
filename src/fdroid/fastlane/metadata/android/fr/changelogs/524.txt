@@ -1,0 +1,17 @@
+Ajouts :
+- Fil « Tendance » épinglé (peut être masqué dans « Gérer les fils »)
+- Ajout d'une solution de repli vers le traducteur par défaut
+- Nouvelle entrée Pixelfed dans les Paramètres pour désactiver l'affichage en plein écran des médias
+- Ajout d'info-bulles pour les onglets dans les profils
+
+Modifications :
+- Augmentation de la zone tactile des boutons de réponse
+- Affichage d'une boîte de dialogue après l'exportation des paramètres
+
+Corrections :
+- Correction de la description de média non mise à jour lorsqu'il y en a plusieurs
+- Seule une partie des traductions DeepL était affichée
+- Correction des traductions Lingva tronquées
+- Correction d'un plantation lors de la récupération de profils distants
+- Correction d'un plantation avec les émojis animés
+- Correction d'un plantation lors de l'affichage des graphiques du cache d'accueil

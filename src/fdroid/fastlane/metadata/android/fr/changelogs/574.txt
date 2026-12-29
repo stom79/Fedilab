@@ -1,0 +1,16 @@
+Ajouts :
+- Holos Discover : messages, hashtags, comptes et liens tendance, avec recherche et recherches épinglables
+- Option pour afficher les descriptions des médias sous ceux-ci
+- Partage d'un profil depuis son menu
+
+Améliorations :
+- Prise en compte du point de focus des médias dans les aperçus
+- Affichage des hashtags qui ne se trouvent pas dans le texte du message
+
+Corrections :
+- Correction du fil décalé d'un message après un redémarrage en ordre inversé
+- Correction des messages filtrés qui disparaissaient après « Afficher quand même »
+- Correction des mentions distantes perdant leur instance lors de la modification du profil
+- Correction des rapports envoyés sans le message signalé
+- Correction d'un rapport affiché comme envoyé alors qu'il avait échoué
+- Correction d'un plantage à l'ouverture d'un média sans URL
