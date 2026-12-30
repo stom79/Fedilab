@@ -1546,4 +1546,17 @@
     <string name="also_liked_by">"次の人からもいいね: "</string>
     <string name="notif_like">あなたのいいねの状態</string>
     <string name="set_wait_server_actions">確認待ち</string>
+    <string name="set_like_heart_description">スターやお気に入りの代わりにハートマークと “いいね” を押そう</string>
+    <string name="set_wait_server_actions_description">いいね、ブーストとブックマークボタンなどは操作をインスタンスが確認してから初めて表示されます</string>
+    <string name="kw_wait_server_actions">インスタンス、サーバー、待機、確認、色合い、いいね、ブースト、ブックマーク</string>
+    <string name="display_relationship">作者をフォローしている場合は表示</string>
+    <string name="display_relationship_summary">作者があなたをフォローしているかどうかも表示</string>
+    <string name="mutual">共通</string>
+    <string name="toot_error_no_recipient">誰もメンションされておらず、あなたのリプライは見る人が誰もいません</string>
+    <string name="kw_display_relationship">フォロー、フォロー中、フォロワー、共通、関連、作者</string>
+    <string name="kw_like_heart">ハート、スター、いいね、お気に入り</string>
+    <string name="followed_threads">フォローされた会話</string>
+    <string name="followed_threads_empty">あなたは会話を何もフォローしていません！</string>
+    <string name="follow_thread">会話をフォロー</string>
+    <string name="followed_thread">フォロー済みの会話</string>
 </resources>
