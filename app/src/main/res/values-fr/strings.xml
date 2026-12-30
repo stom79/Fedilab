@@ -434,7 +434,8 @@
     <string name="join_mastodon">Rejoindre Mastodon</string>
     <string name="pickup_instance_category">Choisissez une instance dans l\'une des catégories puis cliquez sur un bouton de vérification.</string>
     <plurals name="users">
-        <item quantity="one">%1$s utilisateur·rice·s</item>
+        <item quantity="one">%1$s utilisateur·rice</item>
+        <item quantity="many">%1$s utilisateur·rice·s</item>
     </plurals>
     <string name="password_confirm">Confirmer le mot de passe</string>
     <string name="agreement_check">J\'accepte les %1$s et les %2$s</string>
@@ -617,7 +618,7 @@
     <string name="type_of_notifications">Type de notifications</string>
     <string name="pref_custom_theme_new_summary">Autoriser à créer votre thème personnalisé</string>
     <string name="type_of_notifications_title">Choisissez le type de notifications</string>
-    <string name="disable_notifications">Désactiver les notifications</string>
+    <string name="disable_notifications">Notifications actives</string>
     <string name="notifications_are">Pendant ce créneau horaire</string>
     <string name="pref_theme_base">Base du thème</string>
     <string name="pref_contributor">Thèmes des contributeur·rice·s</string>
@@ -952,7 +953,7 @@
     <string name="version">Version</string>
     <string name="post_format">Format de publication</string>
     <string name="set_pixelfed_presentation">Présentation de Pixelfed pour les médias</string>
-    <string name="set_display_quote_indication">Afficher le bouton « Citer »</string>
+    <string name="set_display_quote_indication">Bouton Citer</string>
     <string name="set_display_reaction_indication">Afficher les boutons \"Réactions\"</string>
     <string name="set_post_format">Format du message</string>
     <string name="exclude_visibility">Exclure la visibilité</string>
@@ -1049,7 +1050,7 @@
     <string name="about_peertube">\"PeerTube est un outil de partage de vidéos en ligne développé par Framasoft, une association française à but non-lucratif ... PeerTube permet à ses plate-formes d\'être connectées les unes aux autres, créant un grand réseau de plate-formes qui sont autonomes et inter-connectées.\"</string>
     <string name="self">Soi-même</string>
     <string name="exit">Sortir</string>
-    <string name="set_remote_conversation_title">Conversations distantes</string>
+    <string name="set_remote_conversation_title">Conversations</string>
     <string name="markdown_support">Prise en charge de Markdown</string>
     <string name="lemmy_instance">Instance Lemmy</string>
     <string name="show_self_boosts">Afficher les messages que j\'ai partagés</string>

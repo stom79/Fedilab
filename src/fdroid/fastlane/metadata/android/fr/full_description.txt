@@ -1,7 +1,7 @@
-Il prend en charge :
+Il prend en charge :
 - Mastodon, Peertube, Pixelfed, Misskey, GNU Social, Pleroma et Friendica.
 
-L’application possède des fonctionnalités avancées :
+L’application possède des fonctionnalités avancées :
 - Composition de fils
 - Support multicomptes
 - Planification de messages depuis l'application
@@ -9,9 +9,9 @@ L’application possède des fonctionnalités avancées :
 - Actions entre comptes grâce aux appuis longs
 - Option de traduction
 - Plusieurs options de notification
-  - Notifications push via UnifiedPush (y compris ntfy sur FDroid)
-  - Notifications en direct en restant connecté
-  - Notifications différées (se connecte toutes les 30 secondes)
+- Notifications push via UnifiedPush (y compris ntfy sur FDroid)
+- Notifications en direct en restant connecté
+- Notifications différées (se connecte toutes les 30 secondes)
 - Remplacement des liens youtube et twitter par des liens vers des instances invidious et nitter
 - Thèmes personnalisés, import export, et définition
 - Import et export de la base de donnée de l'application
